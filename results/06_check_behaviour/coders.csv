@@ -1,0 +1,10 @@
+trait,half,n,raw_agreement,kappa_model_vs_claude
+travel_party,random,100,0.9,0.345
+travel_party,enriched,100,0.75,0.422
+travel_party,all,200,0.825,0.429
+loyalty_status,random,100,0.99,0.796
+loyalty_status,enriched,100,0.92,0.705
+loyalty_status,all,200,0.955,0.731
+airline_familiarity,random,100,0.88,0.351
+airline_familiarity,enriched,100,0.74,0.314
+airline_familiarity,all,200,0.81,0.341

@@ -1,6 +1,6 @@
 # plan.md: Synthetic passengers vs. real passengers
 
-> Status: **v0.4, lean scope** (2026-11-12). Items marked **[OPEN]** need a decision before the code that depends on them runs.
+> Status: **v0.4, lean scope** (2026-11-12). All open decisions were settled on 2026-11-18 (§13, §14).
 > Under AGENTS.md rule 4, any change to this file needs the user's approval first.
 > v0.4 narrows v0.3 to what the brief needs, so every part can be checked properly. What was cut, and why, is in §11 and §13.
 
@@ -53,7 +53,7 @@ All CIs are 95%, from a cluster bootstrap by airline (§6).
 - **H4 rejected** if Spearman's ρ between real and synthetic airline means is below **0.5**.
 - **H5 rejected** if the CI of the MAE difference L2 − L3 on the trait subset (§5.3) includes 0 or is negative.
 
-**Verdict rule.** "Usable for ranking airlines" if ρ ≥ **0.7**. "Usable for predicting levels" only if, in addition, the MAE of airline mean ratings is ≤ **0.5** points. [OPEN] confirm 0.5 / 0.7 / 0.5.
+**Verdict rule.** "Usable for ranking airlines" if ρ ≥ **0.7**. "Usable for predicting levels" only if, in addition, the MAE of airline mean ratings is ≤ **0.5** points. (Confirmed by the user 2026-11-18, before any full-run persona answer.)
 
 ---
 
@@ -85,18 +85,21 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
   - `loyalty_status`: member with status / member / not mentioned
   - `airline_familiarity`: first time on this airline / repeat customer / not mentioned
 - **Never extracted:** anything about how the flight went (delays, food, staff, comfort). That is the outcome, and it would leak the answer.
-- **Extraction:** the local model (§5.4) reads all ~3,000 sampled reviews, at temperature 0. It answers in JSON, and each value is checked against the taxonomy. An invalid answer is retried once; if it is still invalid, it is stored as `invalid` and counted, never fixed by hand.
+- **Extraction (method v4, approved 2026-11-18; why: mistakes.md M5):** the local model (§5.4) reads the sampled reviews at temperature 0, with codebook §1–2 as instructions and `not_mentioned` named as the usual answer.
+  - *Cue gate:* it is asked only about the traits whose broad cue words (`05_extract_behaviour.py`) occur in the review; a review with no cue word is not sent and gets `not_mentioned`. What the gate misses is measured on the random half of the check set.
+  - *Evidence rule:* every code other than `not_mentioned` needs a verbatim quote (≥ 3 words) that is in the review and contains a cue word of that trait; otherwise the code is downgraded to `not_mentioned` and counted.
+  - It answers in JSON, and each value is checked against the taxonomy. An invalid answer is retried once; if it is still invalid, it is stored as `invalid` and counted, never fixed by hand.
 - **L3 persona** = L2 + the traits found. It is generated **only for the trait subset**: reviews with at least one trait other than `not_mentioned`. For all other reviews, L3 would be identical to L2. The size of the trait subset is reported, and is itself a finding: how much persona detail public reviews contain.
 - **Check set (verification).** **200 reviews**: **100 random** + **100 enriched** (reviews containing a trigger word from the taxonomy, because behaviours are rare: ~6% mention children, ~2% a status tier).
   - *Changed 2026-11-18 (§14):* instead of the user labelling all 200 full reviews (~31,000 words, 2–3 h), two coders label them independently: the local model and a **blind Claude second coder** (prompt `src/prompts/second_coder.md`, codebook §1–2 only, no access to model labels).
   - The user then codes, **blind** (a short passage and the question only, not which coder said what), **every disagreement** plus a check sample of **agreements** (5 per trait on a found trait, 5 per trait on `not_mentioned` in reviews with a trigger word). Sheet: `data/derived/check_sheet.xlsx` from `06_check_behaviour.py --build`.
   - Truth = the user's code where checked, otherwise the code both coders agreed on. The overturn rate of the checked agreements is reported, because errors both models share are only caught there.
-  - Accuracy and Cohen's κ of the model vs. truth are reported per trait, separately for each half. A trait with κ < 0.6 on the enriched half is dropped from L3. [OPEN] confirm 0.6.
+  - Accuracy and Cohen's κ of the model vs. truth are reported per trait, separately for each half. A trait with κ < 0.6 on the enriched half is dropped from L3 (confirmed 2026-11-18, before the check was scored).
 - **Leakage check.** Mentions can carry mood ("Gold member for 20 years, never again"). Regress the real rating on L2 attributes, then add the traits. If the traits add more than 0.10 R², the L3 result is reported with that caveat.
 
 ### 5.4 Model
 - **`llama3.1:8b`** via Ollama 0.40.16 (digest `46e0c10c039e`, Q4_K_M, Llama 3.1 Community Licence), on the user's M2 MacBook (16 GB). Nothing leaves the laptop.
-- Persona answers: temperature **0.8** ([OPEN] confirm after the pilot), a **fixed seed per call** derived from the review ID, and JSON output. Same seed + same prompt = same answer (checked 2026-11-12).
+- Persona answers: temperature **0.8** (confirmed 2026-11-18 after the pilot), a **fixed seed per call** derived from the review ID, and JSON output. Same seed + same prompt = same answer (checked 2026-11-12).
 - **Prompt:** a fixed template in `src/prompts/`. It contains persona and flight attributes only, **never a real rating or review text**. A script asserts this for every prompt.
 - **Logging and cache:** every call goes to `data/derived/model_calls.jsonl` (time, model + digest, parameters, seed, prompt, raw answer, parsed answer, review ID). A call already in the log is never sent again.
 
@@ -183,7 +186,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 10. Review text is never shown to a persona; it is read only for the behaviour extraction.
 11. Haul from great-circle distance via OurAirports; unmatched routes stay `unknown`.
 12. All categories live in `docs/taxonomy.json`, frozen before any model label is seen; an invalid answer is retried once, then stored as `invalid`.
-13. Verdict thresholds fixed before any persona answer is seen. [OPEN]
+13. Verdict thresholds fixed before any full-run persona answer is seen (2026-11-18).
 
 ---
 
@@ -215,9 +218,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 
 ## 13. Open decisions
 
-1. Verdict thresholds (§3).
-2. κ threshold for keeping a trait (§5.3).
-3. Temperature 0.8, after the pilot (§5.4).
+None. Settled on 2026-11-18: verdict thresholds (§3), κ threshold (§5.3), temperature (§5.4), extraction method v4 (§5.3).
 
 ## 14. Decision log
 
@@ -237,3 +238,5 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | 2026-11-12 | `docs/taxonomy.json` v1.0 and `docs/codebook.md` v1.0 frozen (before any model label and before sampling) | User |
 | 2026-11-12 | Airline business models checked: all 30 agent drafts accepted unchanged | User |
 | 2026-11-18 | Behaviour check changed: no full hand-labelling of 200 reviews (too long). Blind Claude second coder + the user codes all disagreements and 30 sampled agreements from short passages (§5.3, §7.3). Codebook §1–2 unchanged; §3 marked as superseded (mistakes.md M7) | User |
+| 2026-11-18 | Extraction method v4 (cue gate + verbatim evidence rule) approved as the method of §5.3 | User |
+| 2026-11-18 | Temperature 0.8; κ ≥ 0.6 to keep a trait (fixed before the check was scored); verdict thresholds ρ 0.7 / MAE 0.5 / H4 ρ 0.5 confirmed before any full-run persona answer | User |

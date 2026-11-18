@@ -34,7 +34,7 @@ SAMPLE = Path("data/derived/sample.csv")
 BUSINESS = Path("data/raw/airline_business_model.csv")
 SEED, N_BOOT = 20595, 2000
 MIN_CELL = 5          # airline x seat cells need >= 5 reviews for a within-cell SD ratio
-# Thresholds fixed in plan.md §3 ([OPEN] there: confirm 0.5 / 0.7 / 0.5)
+# Thresholds fixed in plan.md §3 (confirmed 2026-11-18)
 H4_MIN_RHO, RANK_RHO, LEVEL_MAE = 0.5, 0.7, 0.5
 LEISURE = ["solo_leisure", "couple_leisure", "family_leisure"]
 GAPS = {  # name: (column, group A, group B)  gap = mean(A) - mean(B)

@@ -21,20 +21,12 @@ For a new chat: read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file is 
 | Behaviour labels for the 200 (Llama) | `05 --handlabel` | done |
 | Blind second coder for the 200 (Claude) | `src/prompts/second_coder.md` | done |
 | Blind check sheet, filled by the user | `06 --build` → `data/raw/check_sheet_done.xlsx` | done (109 items) |
-| Score the check → which traits go into L3 | `06` | **next (after the κ decision)** |
+| Score the check → which traits go into L3 | `06` | done: only `loyalty_status` kept (κ 0.73 enriched); `travel_party` 0.45 and `airline_familiarity` 0.41 dropped |
 | L2 prompts, L2 answers, extraction of all 3,000, L3 prompts and answers, analysis | `src/run_overnight.sh` (07 → 08 → 05 → 06 → 07 → 08 → 09) | **tonight** |
 
-## Before tonight's run
+## Tonight's run (all decisions settled 2026-11-18, plan.md §14)
 
-**Decisions (the user), fixed before any persona answer is seen:**
-1. Approve extraction method v4 (verbatim quote + cue-word gate, mistakes.md M5) as the method in plan §5.3.
-2. Temperature 0.8 for the persona answers.
-3. κ ≥ 0.6 on the enriched half to keep a trait in L3.
-4. Verdict thresholds: ρ ≥ 0.7 "usable for ranking", MAE ≤ 0.5 "usable for levels" (H4 rejected if ρ < 0.5).
-
-**Then (the agent):** write the decisions into plan.md §3/§5/§13/§14, run `06` (scoring), report κ and the kept traits, commit and push.
-
-**Then (the user):** plug in the Mac, keep the Ollama app running, open Terminal in `my-analysis/` and run `bash src/run_overnight.sh`. Expected ~7–8 h (L2 first, so H1–H4 are safe even if it stops early). If it stops, run the same command again: everything done is cached.
+**The user:** plug in the Mac, keep the Ollama app running, open Terminal in `my-analysis/` and run `bash src/run_overnight.sh`. Expected ~7–8 h (L2 first, so H1–H4 are safe even if it stops early). If it stops, run the same command again: everything done is cached. L3 = L2 + loyalty status only (the other two traits failed the check).
 
 ## After the run (19 Nov onwards)
 

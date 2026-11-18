@@ -1,0 +1,7 @@
+trait,kind,checked,overturned_by_user
+travel_party,agree_found,5,0
+travel_party,agree_none,5,1
+loyalty_status,agree_found,5,1
+loyalty_status,agree_none,5,1
+airline_familiarity,agree_found,5,0
+airline_familiarity,agree_none,2,1

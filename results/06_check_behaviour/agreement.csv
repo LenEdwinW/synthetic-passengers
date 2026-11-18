@@ -1,0 +1,10 @@
+trait,half,n,accuracy,kappa,cases_truth,cases_model,both_found_same_code,claude_accuracy,claude_kappa
+travel_party,random,100,0.9,0.446,14,5,4,0.97,0.868
+travel_party,enriched,100,0.76,0.445,35,18,13,0.96,0.921
+travel_party,all,200,0.83,0.468,49,23,17,0.965,0.911
+loyalty_status,random,100,0.99,0.796,3,2,2,1.0,1.0
+loyalty_status,enriched,100,0.92,0.728,18,16,12,0.95,0.826
+loyalty_status,all,200,0.955,0.75,21,18,14,0.975,0.861
+airline_familiarity,random,100,0.87,0.331,15,6,4,0.99,0.96
+airline_familiarity,enriched,100,0.76,0.412,32,18,12,0.96,0.911
+airline_familiarity,all,200,0.815,0.401,47,24,16,0.975,0.931

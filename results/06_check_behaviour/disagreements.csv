@@ -1,0 +1,4 @@
+trait,disagreements,user_sided_with_model,user_sided_with_claude,user_chose_neither,needed_full_review
+travel_party,35,2,29,4,12
+loyalty_status,9,2,6,1,7
+airline_familiarity,38,2,34,2,8

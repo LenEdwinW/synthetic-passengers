@@ -1,0 +1,4 @@
+trait,kappa_enriched,keep_in_L3
+travel_party,0.445,False
+loyalty_status,0.728,True
+airline_familiarity,0.412,False

@@ -9,7 +9,7 @@ Run from the project root:
   uv run python src/08_run_personas.py --pilot 50     50 random L2 prompts (seed 20595)
   uv run python src/08_run_personas.py                all prompts (pilot calls are reused from the cache)
 
-Settings: llama3.1:8b, temperature 0.8 ([OPEN] plan.md §13), seed = raw_row (same seed for L2
+Settings: llama3.1:8b, temperature 0.8 (plan.md §5.4, confirmed 2026-11-18), seed = raw_row (same seed for L2
 and L3 of the same review, so the two levels differ only in the prompt), JSON schema output.
 """
 
