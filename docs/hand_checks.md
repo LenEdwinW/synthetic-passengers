@@ -19,10 +19,9 @@ Two coders (the local model and a blind Claude second coder) labelled the 200 ch
 2. Rows are grouped by trait. For each row, read the `question` and the `passage`, then pick a code in `your_code` (column F). Use `not_mentioned` when the passage doesn't state it (G1, G6).
 3. If the passage isn't enough, look the review up by `review_ref` in the second sheet `full_reviews` and write `yes` in `needed_full_review`.
 4. Hard case? A few words in `note`.
-5. Note your start and end time.
-6. When done, **save a copy as `data/raw/check_sheet_done.xlsx`**.
+5. When done, **save a copy as `data/raw/check_sheet_done.xlsx`**.
 
-- Start / end time: … (please add)
+- Time: not recorded (the user's choice, 2026-11-18).
 - Result (2026-11-18): **done.** All 109 items coded; 27 needed the full review; no notes. Saved as `data/raw/check_sheet_done.xlsx`. Scores: `results/06_check_behaviour/report.md`.
 
 ## Task 2: Check the airline business-model table (~15 min)

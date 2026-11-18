@@ -37,7 +37,7 @@ For a new chat: read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file is 
 4. Repo for the professor: setup guide (Ollama, model digest, `uv sync`), what to do on a digest mismatch, which outputs to commit (see below), README note that other hardware may match on metrics but not answer for answer.
 
 **The user:**
-1. Hand checks 3, 4, 5 in `docs/hand_checks.md` (~30 min together) and the start/end time of Task 1.
+1. Hand checks 3, 4, 5 in `docs/hand_checks.md` (~30 min together).
 2. **Headline recomputed without the agent:** mean paired difference and Spearman ρ in Excel from `results/09_compare/pairs.csv` (plan §7.5).
 3. Decide: where the proposed rules from M4, M6, M7, M8 go (`AGENTS.md` or `CLAUDE.md`), or not at all.
 4. Ask the professor what "generalisable agents" means; give him access to the private repo.
