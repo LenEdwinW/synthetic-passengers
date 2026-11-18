@@ -18,14 +18,14 @@ Read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file holds what is not w
 
 - The GitHub repo is **private**. The user has to give the professor access.
 - `data/raw/` and `data/derived/` are git-ignored, so no data, hand labels or model outputs are on GitHub. A decision is needed:
-  - commit the small outputs (`behaviour.csv`, `synthetic.csv`, `model_calls.jsonl`, the hand labels)
+  - commit the small outputs (`behaviour.csv`, `synthetic.csv`, `model_calls.jsonl`, the second-coder labels and the check sheet)
   - for the large files (`reviews_clean.csv` is 63 MB), give download links and MD5 checksums instead
 - `llm_log.py` stops if the model digest isn't `46e0c10c039e`. If the professor's download of `llama3.1:8b` has a different digest, his run stops. Write a setup guide, and decide whether a mismatch stops the run or only warns.
 - On other hardware, results may match on the metrics but not answer for answer. Say this in the README.
 
 ## Waiting on the user
 
-- **Hand checks** (`docs/hand_checks.md`): Task 1 (200 labels; save as `data/raw/handlabels_200.xlsx`), and Tasks 3, 4 and 5. Task 2 is done.
+- **Hand checks** (`docs/hand_checks.md`): Task 1 (blind check sheet, ~30–45 min; changed 2026-11-18, M7; save as `data/raw/check_sheet_done.xlsx`), and Tasks 3, 4 and 5. Task 2 is done.
 - **Decisions:**
   - approve extraction method v4 (then update plan §5.3; this is a real design change)
   - temperature 0.8
@@ -36,7 +36,7 @@ Read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file holds what is not w
 ## Order of the remaining model work (only after the user's OK)
 
 1. Finish `05` (extraction).
-2. After the hand labels exist, run `06`, which decides which traits go into L3.
+2. After the check sheet is done, run `06` (scoring), which decides which traits go into L3.
 3. Rerun `07` to build the L3 prompts.
 4. Run `08` in full: ~3,000 L2 + several hundred L3 prompts, overnight.
 5. Run `09` without `--pilot`.

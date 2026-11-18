@@ -1,0 +1,10 @@
+trait,kind,n
+airline_familiarity,agree_found,5
+airline_familiarity,agree_none,2
+airline_familiarity,disagreement,38
+loyalty_status,agree_found,5
+loyalty_status,agree_none,5
+loyalty_status,disagreement,9
+travel_party,agree_found,5
+travel_party,agree_none,5
+travel_party,disagreement,35

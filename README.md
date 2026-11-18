@@ -14,7 +14,7 @@ my-analysis/
 │
 ├── docs/            definitions written by hand (with the agent), not generated
 │   ├── taxonomy.json    every category and its allowed codes; scripts and prompts read it
-│   ├── codebook.md      labelling rules for the 3 behaviours (for the 200 hand labels and the model)
+│   ├── codebook.md      labelling rules for the 3 behaviours (for the model, the second coder and the user's check)
 │   ├── hand_checks.md   the user's hand tasks and what they found (verification evidence)
 │   └── handover.md      state and open points for a new chat
 │
@@ -29,11 +29,12 @@ my-analysis/
 │   ├── 03_describe.py        first data report (describes only, changes no data)
 │   ├── 04_sample.py          30 airlines × 100 reviews; the 200 hand-label reviews
 │   ├── 05_extract_behaviour.py  local model codes the 3 behaviours (quote + cue-word check)
-│   ├── 06_check_behaviour.py your 200 hand labels vs. the model (accuracy, κ, cue-gate misses, leakage)
+│   ├── 06_check_behaviour.py --build: blind check sheet (model vs. Claude second coder); then model vs. checked truth (κ, cue-gate misses, leakage)
 │   ├── 07_make_personas.py   builds the L2/L3 persona prompts; automatic leak check
 │   ├── 08_run_personas.py    sends the prompts to the model (--pilot 50 for a test run)
 │   ├── 09_compare.py         the analysis: H1–H5 with cluster-bootstrap CIs, figures (--pilot for a test)
-│   └── llm_log.py            helper: the only way scripts call the model; logs and caches every call
+│   ├── llm_log.py            helper: the only way scripts call the model; logs and caches every call
+│   └── prompts/second_coder.md  the logged prompt for the blind Claude second coder (plan.md §5.3)
 │
 ├── results/         tables and figures; one subfolder per script, named like the script
 │   ├── 01_clean_reviews/     cleaning log, column summary, rows flagged for a hand check

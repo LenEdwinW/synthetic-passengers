@@ -72,6 +72,8 @@ The codes are copied from `docs/taxonomy.json`. If the two ever disagree, the ta
 
 ## 3. Hand-labelling procedure (for the 200 reviews)
 
+> **Superseded on 2026-11-18** (plan.md §5.3, §14). The user no longer labels the 200 full reviews. The procedure now is in `docs/hand_checks.md` Task 1: a blind Claude second coder labels the 200, and the user codes every disagreement and a sample of agreements from short passages. Sections 1 and 2 are unchanged. The text below is kept as the record of the original procedure.
+
 1. `src/04_sample.py` writes `data/derived/handlabel_200.csv`: 100 random reviews and 100 "enriched" reviews that contain a trigger word from the taxonomy, shuffled together. It shows `raw_row`, `review_header`, `review_text` and one empty column per variable, and nothing else: no rating, no model output. You don't see which half a review is in, so label every review the same way. A trigger word is **not** a label: most hits don't count (G1, G3).
 2. Label **all 200 before opening any model output**. The model labels are written to a separate file you don't open until you're done.
 3. Use only the codes from the taxonomy. Leave nothing empty: use `not_mentioned`.

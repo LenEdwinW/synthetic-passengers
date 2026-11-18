@@ -87,7 +87,11 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
 - **Never extracted:** anything about how the flight went (delays, food, staff, comfort). That is the outcome, and it would leak the answer.
 - **Extraction:** the local model (§5.4) reads all ~3,000 sampled reviews, at temperature 0. It answers in JSON, and each value is checked against the taxonomy. An invalid answer is retried once; if it is still invalid, it is stored as `invalid` and counted, never fixed by hand.
 - **L3 persona** = L2 + the traits found. It is generated **only for the trait subset**: reviews with at least one trait other than `not_mentioned`. For all other reviews, L3 would be identical to L2. The size of the trait subset is reported, and is itself a finding: how much persona detail public reviews contain.
-- **Hand labels (verification).** The user labels **200 reviews** before seeing any model label: **100 random** + **100 enriched** (reviews containing a trigger word from the taxonomy, because behaviours are rare: ~6% mention children, ~2% a status tier). Accuracy and Cohen's κ are reported per trait, separately for each half. A trait with κ < 0.6 on the enriched half is dropped from L3. [OPEN] confirm 0.6.
+- **Check set (verification).** **200 reviews**: **100 random** + **100 enriched** (reviews containing a trigger word from the taxonomy, because behaviours are rare: ~6% mention children, ~2% a status tier).
+  - *Changed 2026-11-18 (§14):* instead of the user labelling all 200 full reviews (~31,000 words, 2–3 h), two coders label them independently: the local model and a **blind Claude second coder** (prompt `src/prompts/second_coder.md`, codebook §1–2 only, no access to model labels).
+  - The user then codes, **blind** (a short passage and the question only, not which coder said what), **every disagreement** plus a check sample of **agreements** (5 per trait on a found trait, 5 per trait on `not_mentioned` in reviews with a trigger word). Sheet: `data/derived/check_sheet.xlsx` from `06_check_behaviour.py --build`.
+  - Truth = the user's code where checked, otherwise the code both coders agreed on. The overturn rate of the checked agreements is reported, because errors both models share are only caught there.
+  - Accuracy and Cohen's κ of the model vs. truth are reported per trait, separately for each half. A trait with κ < 0.6 on the enriched half is dropped from L3. [OPEN] confirm 0.6.
 - **Leakage check.** Mentions can carry mood ("Gold member for 20 years, never again"). Regress the real rating on L2 attributes, then add the traits. If the traits add more than 0.10 R², the L3 result is reported with that caveat.
 
 ### 5.4 Model
@@ -129,7 +133,7 @@ One overnight run.
 
 1. **Cleaning check.** 30 random rows of `reviews_clean.csv` compared by hand with the raw file.
 2. **Haul check.** 30 random matched routes: the script's distance vs. a manual lookup (`results/02_add_haul/haul_check_sample.csv`).
-3. **Behaviour labels.** 200 hand labels vs. model labels (accuracy, κ, per half); plus the invalid-answer count.
+3. **Behaviour labels.** Model labels on the 200 check reviews vs. truth from the second coder + the user's blind check of all disagreements and sampled agreements (accuracy, κ, per half; agreement overturn rate); plus the invalid-answer count.
 4. **Leak check.** An automated assertion that no prompt contains a rating or review text; 10 prompts read by hand; plus the leakage regression (§5.3).
 5. **Headline recomputed without the agent.** Mean paired difference and ρ recomputed in a spreadsheet from `results/09_compare/pairs.csv`.
 6. **Fresh-session re-run.** A new agent session re-runs the analysis from `plan.md` alone; the differences are explained.
@@ -150,7 +154,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | `03_describe.py` | First data report: counts, distributions, missing values | `results/03_describe/data_report.md` ✅ |
 | `04_sample.py` ✅ | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 hand-label reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200.xlsx` (dropdowns from the taxonomy), `airline_business_model_draft.csv` ✅ |
 | `05_extract_behaviour.py` | Extract the 3 traits (local model, logged, checked against the taxonomy) | `data/derived/behaviour.csv` |
-| `06_check_behaviour.py` | Hand labels vs. model labels; leakage regression | `results/06_check_behaviour/` |
+| `06_check_behaviour.py` | `--build`: blind check sheet from model vs. second-coder labels; then: model vs. checked truth; leakage regression | `data/derived/check_sheet.xlsx`, `results/06_check_behaviour/` |
 | `07_make_personas.py` | Build L2 and L3 prompts; leak check | `data/derived/prompts.jsonl` |
 | `08_run_personas.py` | Cached, logged model calls | `data/derived/model_calls.jsonl`, `synthetic.csv` |
 | `09_compare.py` | Analysis 6.1–6.5 with bootstrap CIs; figures | `results/09_compare/` |
@@ -170,7 +174,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 1. Unit = one review; paired digital-twin design.
 2. Outcome = overall rating 1–10; recommended yes/no is secondary.
 3. Personas copy whole real profiles; no invented demographics.
-4. Three pre-flight behaviours extracted from text, checked against 200 stratified hand labels; κ threshold on the enriched half.
+4. Three pre-flight behaviours extracted from text, checked on 200 stratified reviews (Claude second coder + the user's blind check of disagreements and sampled agreements); κ threshold on the enriched half.
 5. Two persona levels: L2 (context) for all; L3 (+ behaviours) for the trait subset only.
 6. Airline always named.
 7. Model `llama3.1:8b`, temperature 0.8, seed per review; extraction at temperature 0.
@@ -232,3 +236,4 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | 2026-11-12 | **v0.4 lean scope:** H1–H5 as above; L2 + L3 only; airline always named; no second model (fresh-session re-run instead); 3 behaviours, extracted for all 3,000; L3 only for the trait subset; airline table = business model only; calibration and UI optional. Reason: keep the project at the brief's size so every part can be checked | User |
 | 2026-11-12 | `docs/taxonomy.json` v1.0 and `docs/codebook.md` v1.0 frozen (before any model label and before sampling) | User |
 | 2026-11-12 | Airline business models checked: all 30 agent drafts accepted unchanged | User |
+| 2026-11-18 | Behaviour check changed: no full hand-labelling of 200 reviews (too long). Blind Claude second coder + the user codes all disagreements and 30 sampled agreements from short passages (§5.3, §7.3). Codebook §1–2 unchanged; §3 marked as superseded (mistakes.md M7) | User |

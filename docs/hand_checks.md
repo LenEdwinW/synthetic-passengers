@@ -6,16 +6,21 @@ Open the CSV and xlsx files in Excel. The data files are in `data/derived/` and 
 
 ---
 
-## Task 1: Label the 200 reviews (the big one, ~2–3 h)
+## Task 1: Blind check of the behaviour labels (~30–45 min)
 
-**File:** `data/derived/handlabel_200.xlsx`
-**Rules:** `docs/codebook.md`. Read sections 1 and 2 once before you start, and keep them open.
+*Changed 2026-11-18 (plan.md §5.3, §14; mistakes.md M7). The old task, labelling all 200 full reviews (~2–3 h), is dropped; `handlabel_200.xlsx` is no longer used.*
 
-1. **Don't open** `data/derived/handlabel_200_key.csv` (it says which reviews were picked by trigger words), and don't look at any model output until all 200 are done.
-2. For each row, read `review_header` and `review_text`, then pick a code in each of the three dropdown columns (E, F, G). Every cell gets a code; use `not_mentioned` when the review doesn't say.
-3. Hard case? Write a few words in `note` (column H).
-4. Note your start and end time.
-5. When all 200 are done, **save a copy as `data/raw/handlabels_200.xlsx`**. Your labels are original data, so they go into `raw/`, where no script can change them.
+**File:** `data/derived/check_sheet.xlsx` (made by `06_check_behaviour.py --build`)
+**Rules:** `docs/codebook.md` sections 1 and 2. Keep them open.
+
+Two coders (the local model and a blind Claude second coder) labelled the 200 check reviews. The sheet holds every case where they disagree, plus some where they agree, mixed together. You don't see who said what.
+
+1. **Don't open** `check_sheet_key.csv`, `handlabel_200_key.csv`, `behaviour*.csv`, `model_calls.jsonl` or anything in `data/derived/second_coder/` until you're done.
+2. Rows are grouped by trait. For each row, read the `question` and the `passage`, then pick a code in `your_code` (column F). Use `not_mentioned` when the passage doesn't state it (G1, G6).
+3. If the passage isn't enough, look the review up by `review_ref` in the second sheet `full_reviews` and write `yes` in `needed_full_review`.
+4. Hard case? A few words in `note`.
+5. Note your start and end time.
+6. When done, **save a copy as `data/raw/check_sheet_done.xlsx`**.
 
 - Start / end time: …
 - Result: …

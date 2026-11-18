@@ -9,8 +9,11 @@ Output  data/derived/behaviour.csv                 raw_row, travel_party, loyalt
 Run from the project root:
   uv run python src/05_extract_behaviour.py                     all 3,000 (resumes from the cache)
   uv run python src/05_extract_behaviour.py --test 20           20 reviews NOT in the hand-label set
+  uv run python src/05_extract_behaviour.py --handlabel         only the 200 check reviews ->
+                                                                data/derived/behaviour_200.csv
+  (--handlabel uses the same prompts as the full run, so its calls are reused from the cache later.)
 
-The user must not open behaviour.csv before all 200 hand labels are done (plan.md §5.3).
+The user must not open behaviour.csv / behaviour_200.csv: the check sheet (06 --build) is blind.
 
 Method (plan.md §5.3):
   - Instructions = sections 1 and 2 of docs/codebook.md, copied verbatim at run time, so the model
@@ -120,6 +123,7 @@ def build_prompt(row, asked):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", type=int, default=0, help="run on N reviews outside the hand-label set")
+    ap.add_argument("--handlabel", action="store_true", help="run only on the 200 check reviews")
     args = ap.parse_args()
 
     tax = json.loads(TAXONOMY.read_text())
@@ -141,6 +145,12 @@ def main():
         n = len(sample)
         sample = sample[~sample["raw_row"].isin(hl)].sample(args.test, random_state=1)
         print(f"[test] {n:,} -> {len(sample):,} rows: test reviews outside the hand-label set")
+    if args.handlabel:
+        hl = set(pd.read_csv(KEY)["raw_row"])
+        n = len(sample)
+        sample = sample[sample["raw_row"].isin(hl)]
+        print(f"[handlabel] {n:,} -> {len(sample):,} rows: only the 200 check reviews")
+        assert len(sample) == 200
 
     llm = LLM()
     rows, secs, t0 = [], [], time.time()
@@ -194,6 +204,10 @@ def main():
         out.merge(sample[["raw_row", "airline_name", "review_header", "review_text"]],
                   on="raw_row").to_csv(test_file, index=False)
         print(f"wrote {test_file} (test reviews only, none from the hand-label set)")
+        return
+    if args.handlabel:
+        out.to_csv(OUT_CSV.with_name("behaviour_200.csv"), index=False)
+        print(f"wrote {OUT_CSV.with_name('behaviour_200.csv')} ({len(out)} rows); summary.csv is left to the full run")
         return
 
     out.to_csv(OUT_CSV, index=False)

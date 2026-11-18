@@ -82,3 +82,12 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **Fix.** I left the raw file unchanged (AGENTS.md rule 1). Its format (`;`) and the gaps are documented in `data/README.md`. Code reads it with `sep=";"`. The user's statement that they agreed with all 30 rows is recorded in `docs/hand_checks.md`.
 - **Lesson.** A file the user edits by hand should be an `.xlsx` (as the hand-label file already is), or at least contain no separator characters in text.
 - **New rule?** Proposed for the user: *"Files for the user to edit by hand are written as .xlsx, never as CSV."*
+
+## M7 (2026-11-18) Hand-label task designed without weighing the user's time
+
+- **What happened.** I (Claude Code) planned the verification of the behaviour labels as the user labelling 200 full reviews: about 31,000 words, which I estimated at 2–3 h in `docs/hand_checks.md`. When the user opened the file for the first time, they found it far too long to do carefully.
+- **Cause.** I took the brief's "200 items you labelled yourself" as fixed and designed for rigour, without asking whether the effort fitted the user's time, or whether the model's own design (every found code comes with a verbatim quote) allowed a cheaper check. Same pattern as M4: defensible one step at a time, not weighed against the cost.
+- **How it was caught.** The user, when opening `handlabel_200.xlsx`.
+- **Fix.** A blind Claude second coder labels the 200 reviews. The user codes, blind and from short passages, every disagreement and 30 sampled agreements (`06_check_behaviour.py --build`, plan.md §5.3, §14). Estimated user time: 30–45 min. Cost: the truth now rests partly on agreement between two models; the checked agreements measure how often that fails.
+- **Lesson.** A verification task is only useful if the human will actually do it carefully. State the human time of every hand check up front and look for the smallest check that still tests the output.
+- **New rule?** Proposed for the user: *"Before giving the user a hand task, state its size (items, words, minutes) and propose the smallest version that still tests the output."*
