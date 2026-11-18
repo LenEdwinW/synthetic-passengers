@@ -1,6 +1,7 @@
 """07_make_personas.py: build the persona prompts (plan.md §5.2-5.4) and check them for leaks.
 
-Input   data/derived/sample.csv, docs/taxonomy.json, data/derived/behaviour.csv (for L3, if present)
+Input   data/derived/sample.csv, docs/taxonomy.json, data/derived/behaviour.csv (for L3, if present),
+        results/06_check_behaviour/kept_traits.csv (which traits passed the check; required for L3)
 Output  data/derived/prompts.jsonl                   one line per prompt: raw_row, level, seed, system, prompt
         results/07_make_personas/example_prompts.md  10 random L2 prompts (+ up to 5 L3) to read by hand
         results/07_make_personas/leak_check.csv      result of the automated leak check per level
@@ -9,7 +10,7 @@ Run from the project root:  uv run python src/07_make_personas.py
 
 L2 = digital twin: airline name + traveller type + seat + route + connecting/direct + haul +
      month and year flown + aircraft (when the free-text field names an aircraft type). All traits come from ONE real reviewer.
-L3 = L2 + the behaviours found in the review (only for reviews with at least one; plan.md §5.3).
+L3 = L2 + the KEPT behaviours found in the review (kappa >= 0.6 in 06; only for reviews with at least one; plan.md §5.3).
 The prompt never contains the review text, its title, or any rating (leak check below).
 Prompt wording for each code comes from docs/taxonomy.json ('prompt_text').
 """
@@ -22,6 +23,7 @@ import pandas as pd
 
 SAMPLE = Path("data/derived/sample.csv")
 BEHAV = Path("data/derived/behaviour.csv")
+KEPT = Path("results/06_check_behaviour/kept_traits.csv")
 TAXONOMY = Path("docs/taxonomy.json")
 OUT_JSONL = Path("data/derived/prompts.jsonl")
 OUT = Path("results/07_make_personas")
@@ -99,9 +101,9 @@ def l2_text(r, tax):
     return " ".join(parts)
 
 
-def l3_text(base, b, tax):
+def l3_text(base, b, tax, kept):
     v = tax["variables"]
-    adds = [v[t]["values"][b[t]]["prompt_text"] for t in TRAITS
+    adds = [v[t]["values"][b[t]]["prompt_text"] for t in kept
             if b[t] not in ("not_mentioned", "invalid") and v[t]["values"][b[t]]["prompt_text"]]
     return base + " " + " ".join(adds) if adds else None
 
@@ -133,13 +135,19 @@ def main():
         if len(behav) != len(s):
             print(f"behaviour.csv has {len(behav):,} of {len(s):,} rows (extraction not finished): no L3 yet")
             behav = None
+    kept = []
+    if behav is not None:
+        assert KEPT.exists(), "run 06_check_behaviour.py first: L3 may only use traits that passed the check"
+        k = pd.read_csv(KEPT)
+        kept = [t for t in TRAITS if bool(k.set_index("trait").loc[t, "keep_in_L3"])]
+        print(f"[L3] traits kept by 06: {kept or 'none'}; dropped: {[t for t in TRAITS if t not in kept] or 'none'}")
 
     lines, checks = [], []
     for r in s.itertuples(index=False):
         base = l2_text(r, tax)
         items = [("L2", base)]
-        if behav is not None:
-            l3 = l3_text(base, behav.loc[r.raw_row], tax)
+        if behav is not None and kept:
+            l3 = l3_text(base, behav.loc[r.raw_row], tax, kept)
             if l3:
                 items.append(("L3", l3))
         for level, p in items:

@@ -13,7 +13,7 @@
 | "Sounds like a plan." | Core design kept. |
 | Use an open-source model if possible; otherwise Claude Haiku is fine. | Local open-source model `llama3.1:8b` via Ollama (§5.4). |
 | "Be explicit on the technique." Q1: demographic variables from a joint distribution? | Yes: each persona is a **digital twin** of one real reviewer, so all its traits come **together** from the empirical joint distribution, never drawn one by one (§5.2). |
-| Q2: how will you derive behavioural variables? | Three pre-flight behaviours are extracted from the review text with a codebook, checked against 200 hand labels (§5.3), and tested as an experiment (H5). |
+| Q2: how will you derive behavioural variables? | Three pre-flight behaviours are extracted from the review text with a codebook, checked on 200 reviews by a blind second coder and the user (§5.3), and tested as an experiment (H5). |
 
 ---
 
@@ -104,13 +104,13 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
 - **30 airlines** with the most reviews (at least 300 each), **100 reviews per airline = 3,000**, stratified by seat type × traveller type within each airline. Only reviews with a known seat type, traveller type and overall rating. Seed `20595`.
 - **Pilot first:** 50 reviews, to check parsing, speed and the answer spread. The full run starts only after the user approves.
 
-| Run | Calls | Time (at ~2.5 s) |
+| Run | Calls | Time (measured speed, 2026-11-18) |
 |---|---|---|
-| L2 personas, all 3,000 | 3,000 | ~2 h |
-| Behaviour extraction, all 3,000 | 3,000 | ~2 h |
+| L2 personas, all 3,000 | 3,000 (50 cached from the pilot) | ~3–4 h (pilot: 11 s/call while extraction ran in parallel; alone faster, not yet measured) |
+| Behaviour extraction, all 3,000 | ~2,250 (the cue gate skips ~20%; 330 cached) | ~3–3.5 h (5.6 s/call) |
 | L3 personas, trait subset only | ~400–600 (estimate) | ~0.5 h |
 
-One overnight run.
+One overnight run (`src/run_overnight.sh`), L2 first so that H1–H4 are safe even if the night is too short. Every call is cached, so an interrupted run resumes where it stopped.
 
 ---
 
@@ -149,10 +149,10 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 
 | Script | Does | Main output |
 |---|---|---|
-| `01_clean_reviews.py` | Load the raw xlsx, deduplicate, recode, strip artefacts, parse route and dates | `data/derived/reviews_clean.csv` ✅ |
-| `02_add_haul.py` | Route distance and haul class via OurAirports | `data/derived/route_haul.csv` ✅ |
-| `03_describe.py` | First data report: counts, distributions, missing values | `results/03_describe/data_report.md` ✅ |
-| `04_sample.py` ✅ | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 hand-label reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200.xlsx` (dropdowns from the taxonomy), `airline_business_model_draft.csv` ✅ |
+| `01_clean_reviews.py` | Load the raw xlsx, deduplicate, recode, strip artefacts, parse route and dates | `data/derived/reviews_clean.csv` |
+| `02_add_haul.py` | Route distance and haul class via OurAirports | `data/derived/route_haul.csv` |
+| `03_describe.py` | First data report: counts, distributions, missing values | `results/03_describe/data_report.md` |
+| `04_sample.py` | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 check reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200_key.csv`, `airline_business_model_draft.csv` |
 | `05_extract_behaviour.py` | Extract the 3 traits (local model, logged, checked against the taxonomy) | `data/derived/behaviour.csv` |
 | `06_check_behaviour.py` | `--build`: blind check sheet from model vs. second-coder labels; then: model vs. checked truth; leakage regression | `data/derived/check_sheet.xlsx`, `results/06_check_behaviour/` |
 | `07_make_personas.py` | Build L2 and L3 prompts; leak check | `data/derived/prompts.jsonl` |
@@ -207,11 +207,11 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 
 | When | Target |
 |---|---|
-| Thu 12 Nov | Data report, sample, frozen taxonomy and codebook, airline table drafted |
-| Fri 13 – Sat 14 Nov | 200 hand labels (user); extraction; pilot; overnight main run |
-| Sun 15 Nov | Analysis; run twice; headline recomputed by hand; fresh-session re-run |
-| Mon 16 Nov | `mistakes.md` complete; first draft |
-| After | Optional §9, final write-up |
+| 5–18 Nov | Done: data, cleaning, haul, sample, frozen taxonomy and codebook, airline table, pilot, behaviour check of the 200 |
+| Night of 18–19 Nov | Overnight run: L2 personas, behaviour extraction, L3 personas, analysis (§5.5) |
+| 19–22 Nov | Read the results; run twice (brief); headline recomputed by hand; fresh-session re-run; hand checks 3–5 |
+| 23–30 Nov | `mistakes.md` complete; write-up; repo ready for the professor |
+| Beginning of Dec | Final hand-in |
 
 ## 13. Open decisions
 

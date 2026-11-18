@@ -1,50 +1,71 @@
-# Handover for a new chat (2026-11-18)
+# Handover: the whole project on one page (updated 2026-11-18, evening)
 
-Read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file holds what is not written down anywhere else yet.
+For a new chat: read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file is the current state and the road to the hand-in.
 
-## Where the project stands
+## The project in five lines
 
-- Done and committed: scripts `01`–`09` and `llm_log.py`. `06` and `09` have only been tested on dummy data and on the 50-persona pilot.
-- Model runs: only the pilot (50 L2 personas) has run. The behaviour extraction (`05`) was stopped part-way. 182 v4 calls are cached; about 1,500 are needed, which takes ~3 h. Nothing is running.
-- Final deadline: beginning of December 2026. **Don't start long model runs unless the user asks.** The user prefers work that doesn't load the laptop.
+1. **Question:** do LLM "synthetic passengers" rate their flights like the real passengers did? (brief idea 12)
+2. **Data:** 64,740 Skytrax reviews → 3,000 sampled (30 airlines × 100). Each sampled review is one real passenger.
+3. **Personas:** each review gets a digital twin that copies its trip facts (airline, seat, traveller type, route, haul, date, aircraft). L2 = those facts; L3 = L2 + pre-flight behaviours read from the review text (travel party, loyalty status, airline familiarity).
+4. **Model:** `llama3.1:8b`, local via Ollama, every call logged and cached.
+5. **Test:** H1 positivity bias, H2 smaller spread, H3 compressed segment gaps, H4 airline ranking, H5 does L3 beat L2; cluster-bootstrap CIs by airline. Rejection rules fixed in `plan.md` §3.
+
+## Pipeline and status
+
+| Step | Script | Status |
+|---|---|---|
+| Clean the reviews | `01_clean_reviews.py` | done |
+| Route distance / haul | `02_add_haul.py` | done |
+| Data report | `03_describe.py` | done |
+| Sample 3,000 + the 200 check reviews | `04_sample.py` | done |
+| Behaviour labels for the 200 (Llama) | `05 --handlabel` | done |
+| Blind second coder for the 200 (Claude) | `src/prompts/second_coder.md` | done |
+| Blind check sheet, filled by the user | `06 --build` → `data/raw/check_sheet_done.xlsx` | done (109 items) |
+| Score the check → which traits go into L3 | `06` | **next (after the κ decision)** |
+| L2 prompts, L2 answers, extraction of all 3,000, L3 prompts and answers, analysis | `src/run_overnight.sh` (07 → 08 → 05 → 06 → 07 → 08 → 09) | **tonight** |
+
+## Before tonight's run
+
+**Decisions (the user), fixed before any persona answer is seen:**
+1. Approve extraction method v4 (verbatim quote + cue-word gate, mistakes.md M5) as the method in plan §5.3.
+2. Temperature 0.8 for the persona answers.
+3. κ ≥ 0.6 on the enriched half to keep a trait in L3.
+4. Verdict thresholds: ρ ≥ 0.7 "usable for ranking", MAE ≤ 0.5 "usable for levels" (H4 rejected if ρ < 0.5).
+
+**Then (the agent):** write the decisions into plan.md §3/§5/§13/§14, run `06` (scoring), report κ and the kept traits, commit and push.
+
+**Then (the user):** plug in the Mac, keep the Ollama app running, open Terminal in `my-analysis/` and run `bash src/run_overnight.sh`. Expected ~7–8 h (L2 first, so H1–H4 are safe even if it stops early). If it stops, run the same command again: everything done is cached.
+
+## After the run (19 Nov onwards)
+
+**The agent:**
+1. Check the log (`data/derived/logs/`), the invalid-answer counts, the leakage check, and the 10 example prompts in `results/07_make_personas/`.
+2. Read `results/09_compare/report.md` with the user; interpret H1–H5 without causal claims.
+3. Brief requirements: (a) **run twice**: once step by step with approval (workflow), once by the agent alone, and list the choices the agent made without asking; (b) **fresh-session re-run** from `plan.md` alone, differences explained.
+4. Repo for the professor: setup guide (Ollama, model digest, `uv sync`), what to do on a digest mismatch, which outputs to commit (see below), README note that other hardware may match on metrics but not answer for answer.
+
+**The user:**
+1. Hand checks 3, 4, 5 in `docs/hand_checks.md` (~30 min together) and the start/end time of Task 1.
+2. **Headline recomputed without the agent:** mean paired difference and Spearman ρ in Excel from `results/09_compare/pairs.csv` (plan §7.5).
+3. Decide: where the proposed rules from M4, M6, M7, M8 go (`AGENTS.md` or `CLAUDE.md`), or not at all.
+4. Ask the professor what "generalisable agents" means; give him access to the private repo.
+5. Write-up (with the agent), `mistakes.md` complete. Hand-in: beginning of December.
 
 ## The professor's answers (Teams, 2026-11-17)
 
-1. Digital twins (each persona copies one real reviewer's trip facts) instead of population means: **"Its fine."**
-2. Storing the model outputs so the analysis can be rerun from them: **fine. He may rerun the model himself.**
-3. What the hand-in needs: **"code in GitHub with generalisable agents, reflection, and verification checks"**. What "generalisable agents" means is unclear; the user still has to ask him.
+1. Digital twins instead of population means: **"Its fine."**
+2. Storing the model outputs so the analysis can be rerun from them: **fine; he may rerun the model himself.**
+3. The hand-in needs **"code in GitHub with generalisable agents, reflection, and verification checks"**. "Generalisable agents" is still unclear.
 
-## Not ready for the professor's rerun (the user said "not now" on 2026-11-18)
+## Open for the professor's rerun (the user said "not now" on 2026-11-18)
 
-- The GitHub repo is **private**. The user has to give the professor access.
-- `data/raw/` and `data/derived/` are git-ignored, so no data, hand labels or model outputs are on GitHub. A decision is needed:
-  - commit the small outputs (`behaviour.csv`, `synthetic.csv`, `model_calls.jsonl`, the second-coder labels and the check sheet)
-  - for the large files (`reviews_clean.csv` is 63 MB), give download links and MD5 checksums instead
-- `llm_log.py` stops if the model digest isn't `46e0c10c039e`. If the professor's download of `llama3.1:8b` has a different digest, his run stops. Write a setup guide, and decide whether a mismatch stops the run or only warns.
-- On other hardware, results may match on the metrics but not answer for answer. Say this in the README.
-
-## Waiting on the user
-
-- **Hand checks** (`docs/hand_checks.md`): Task 1 (blind check sheet, ~30–45 min; changed 2026-11-18, M7; save as `data/raw/check_sheet_done.xlsx`), and Tasks 3, 4 and 5. Task 2 is done.
-- **Decisions:**
-  - approve extraction method v4 (then update plan §5.3; this is a real design change)
-  - temperature 0.8
-  - the verdict thresholds (ρ 0.7, MAE 0.5) and κ 0.6
-  - OK to start the full model runs
-- **Later:** the write-up draft (the user said "not now").
-
-## Order of the remaining model work (only after the user's OK)
-
-1. Finish `05` (extraction).
-2. After the check sheet is done, run `06` (scoring), which decides which traits go into L3.
-3. Rerun `07` to build the L3 prompts.
-4. Run `08` in full: ~3,000 L2 + several hundred L3 prompts, overnight.
-5. Run `09` without `--pilot`.
-6. Brief requirements: run everything twice, recompute the headline numbers by hand, do a fresh-session rerun, and list the choices the agent made without asking.
+- The GitHub repo is **private**.
+- `data/raw/` and `data/derived/` are git-ignored. Decide: commit the small outputs (`behaviour.csv`, `synthetic.csv`, `model_calls.jsonl`, `second_coder/`, `check_sheet_done.xlsx`), and give download links + MD5 checksums for the large ones (`reviews_clean.csv` is 63 MB).
+- `llm_log.py` stops if the model digest isn't `46e0c10c039e`: decide stop vs. warn.
 
 ## Rules that are easy to forget
 
-- Never show the user a model label for a hand-label review before they've finished labelling.
 - Don't edit `plan.md` for bookkeeping, only for real design changes, and ask first.
-- Log your own mistakes in `mistakes.md` (M1–M6 so far).
+- Log your own mistakes in `mistakes.md` (M1–M8 so far).
+- Files the user edits by hand are `.xlsx` (M6). Files in `data/derived/` have no version history: anything the user made by hand goes into `data/raw/`.
 - Commit and push straight to `main`.

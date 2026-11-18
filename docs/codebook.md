@@ -1,10 +1,11 @@
 # codebook.md: how to label pre-flight behaviours in a review
 
-**Version 1.0, FROZEN on 2026-11-12** together with `docs/taxonomy.json`, before any model label was seen (plan.md §5.3). A rule may be clarified after the hand-labelling (from your `note` column), but every change is logged in plan.md §14 with the reason.
+**Version 1.0, FROZEN on 2026-11-12** together with `docs/taxonomy.json`, before any model label was seen (plan.md §5.3). Sections 1 and 2 (the rules) have not changed since. Sections 3 and 4 were rewritten on 2026-11-18, when the checking procedure changed (plan.md §14). Every change is logged in plan.md §14 with the reason.
 
-This codebook covers the **3 extracted behaviours** in `docs/taxonomy.json`. It does two jobs:
-1. the **200 hand labels** (you, before seeing any model label), and
-2. the **instructions in the extraction prompt** (the model gets the same rules).
+This codebook covers the **3 extracted behaviours** in `docs/taxonomy.json`. Sections 1 and 2 are used three ways, word for word:
+1. the **instructions in the extraction prompt** of the local model (`05_extract_behaviour.py` copies them at run time),
+2. the instructions of the blind **Claude second coder** (`src/prompts/second_coder.md`), and
+3. the rules **you** follow when you settle the check items (`docs/hand_checks.md` Task 1).
 
 The codes are copied from `docs/taxonomy.json`. If the two ever disagree, the taxonomy wins and this file is corrected.
 
@@ -70,18 +71,15 @@ The codes are copied from `docs/taxonomy.json`. If the two ever disagree, the ta
 
 ---
 
-## 3. Hand-labelling procedure (for the 200 reviews)
+## 3. Checking procedure (the 200 check reviews)
 
-> **Superseded on 2026-11-18** (plan.md §5.3, §14). The user no longer labels the 200 full reviews. The procedure now is in `docs/hand_checks.md` Task 1: a blind Claude second coder labels the 200, and the user codes every disagreement and a sample of agreements from short passages. Sections 1 and 2 are unchanged. The text below is kept as the record of the original procedure.
-
-1. `src/04_sample.py` writes `data/derived/handlabel_200.csv`: 100 random reviews and 100 "enriched" reviews that contain a trigger word from the taxonomy, shuffled together. It shows `raw_row`, `review_header`, `review_text` and one empty column per variable, and nothing else: no rating, no model output. You don't see which half a review is in, so label every review the same way. A trigger word is **not** a label: most hits don't count (G1, G3).
-2. Label **all 200 before opening any model output**. The model labels are written to a separate file you don't open until you're done.
-3. Use only the codes from the taxonomy. Leave nothing empty: use `not_mentioned`.
-4. Add a short note in a `note` column when a case was hard. Hard cases are where codebook rules get improved, and the improvement is logged in plan.md §14.
-5. Time yourself. Report the minutes per review in the write-up.
+1. `src/04_sample.py` draws the **200 check reviews**: 100 random reviews from the sample and 100 "enriched" reviews that contain a trigger word from the taxonomy (`handlabel_200_key.csv` says which half). A trigger word is **not** a label: most hits don't count (G1, G3).
+2. Two coders label all 200 independently, each following sections 1 and 2: the local model (`05_extract_behaviour.py --handlabel`) and a blind Claude second coder (`src/prompts/second_coder.md`), which never sees the model's labels.
+3. `06_check_behaviour.py --build` writes the blind check sheet: every (review, trait) where the coders disagree, plus 5 agreements on a found trait and 5 agreements on `not_mentioned` (in reviews with a trigger word) per trait, mixed together. You see a short passage and the question, never who said what.
+4. You pick a code for every item, using only the taxonomy codes (`not_mentioned` when the passage doesn't state it), open the full review when needed, and save the sheet as `data/raw/check_sheet_done.xlsx`.
 
 ## 4. How agreement is measured
 
-For each variable: accuracy and Cohen's κ between your labels and the model's labels (`src/06_check_behaviour.py`). This is reported **separately for the random half** (accuracy under real conditions) and **the enriched half** (enough real cases for a stable κ). A variable with κ < 0.6 on the enriched half is dropped from persona level L3 ([OPEN] threshold, plan.md §13).
+Truth = your code where you checked an item, otherwise the code both coders agreed on. For each variable, `src/06_check_behaviour.py` reports the model's accuracy and Cohen's κ against that truth, **separately for the random half** (accuracy under real conditions) and **the enriched half** (enough real cases for a stable κ). A variable with κ < 0.6 on the enriched half is dropped from persona level L3 (plan.md §5.3). How often you overturned a checked agreement shows how far "both coders agree" can be trusted.
 
 **Why the two halves:** a keyword scan found that behaviours are mentioned in only ~1–6% of reviews. A purely random 200 would contain too few real cases for a stable κ.

@@ -22,8 +22,8 @@ Two coders (the local model and a blind Claude second coder) labelled the 200 ch
 5. Note your start and end time.
 6. When done, **save a copy as `data/raw/check_sheet_done.xlsx`**.
 
-- Start / end time: …
-- Result: …
+- Start / end time: … (please add)
+- Result (2026-11-18): **done.** All 109 items coded; 27 needed the full review; no notes. Saved as `data/raw/check_sheet_done.xlsx`. Scores: `results/06_check_behaviour/report.md`.
 
 ## Task 2: Check the airline business-model table (~15 min)
 

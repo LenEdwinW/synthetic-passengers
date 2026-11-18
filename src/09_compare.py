@@ -3,7 +3,6 @@
 Input   data/derived/synthetic.csv              (08_run_personas.py) raw_row, level, overall, recommended, valid
         data/derived/sample.csv                 (04_sample.py) the real answers and segments
         data/raw/airline_business_model.csv     (user-checked; semicolon-separated)
-        data/derived/behaviour.csv              (05) only to define the trait subset for H5, if present
 Output  results/09_compare/pairs.csv            one row per review x level: real and synthetic answer
         results/09_compare/metrics.csv          every metric with its 95% cluster-bootstrap CI
         results/09_compare/hypotheses.csv       verdict per hypothesis, by the rules fixed in plan.md §3
@@ -33,8 +32,6 @@ SYNTH = Path("data/derived/synthetic.csv")
 PILOT = Path("results/08_run_personas/pilot_pairs.csv")
 SAMPLE = Path("data/derived/sample.csv")
 BUSINESS = Path("data/raw/airline_business_model.csv")
-BEHAV = Path("data/derived/behaviour.csv")
-TRAITS = ["travel_party", "loyalty_status", "airline_familiarity"]
 SEED, N_BOOT = 20595, 2000
 MIN_CELL = 5          # airline x seat cells need >= 5 reviews for a within-cell SD ratio
 # Thresholds fixed in plan.md §3 ([OPEN] there: confirm 0.5 / 0.7 / 0.5)
@@ -68,12 +65,10 @@ def load(pilot):
     df["diff"] = df["overall"] - df["overall_rating"]
     df["syn_rec"] = df["recommended"].astype(str).str.lower().eq("true")
     df["real_rec"] = df["real_recommended"].eq("yes")
-    if BEHAV.exists():
-        b = pd.read_csv(BEHAV)
-        trait = b[TRAITS].apply(lambda c: ~c.isin(["not_mentioned", "invalid"])).any(axis=1)
-        df = df.merge(pd.DataFrame({"raw_row": b["raw_row"], "in_trait_subset": trait}), on="raw_row", how="left")
-    else:
-        df["in_trait_subset"] = False
+    # Trait subset = the reviews that have an L3 prompt, i.e. at least one KEPT trait found
+    # (07_make_personas.py uses only the traits in results/06_check_behaviour/kept_traits.csv).
+    df["in_trait_subset"] = df.raw_row.isin(set(syn.loc[syn.level == "L3", "raw_row"]))
+    print(f"[H5] trait subset: {df.loc[df.in_trait_subset, 'raw_row'].nunique():,} reviews with an L3 answer")
     return df
 
 

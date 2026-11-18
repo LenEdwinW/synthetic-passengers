@@ -91,3 +91,12 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **Fix.** A blind Claude second coder labels the 200 reviews. The user codes, blind and from short passages, every disagreement and 30 sampled agreements (`06_check_behaviour.py --build`, plan.md §5.3, §14). Estimated user time: 30–45 min. Cost: the truth now rests partly on agreement between two models; the checked agreements measure how often that fails.
 - **Lesson.** A verification task is only useful if the human will actually do it carefully. State the human time of every hand check up front and look for the smallest check that still tests the output.
 - **New rule?** Proposed for the user: *"Before giving the user a hand task, state its size (items, words, minutes) and propose the smallest version that still tests the output."*
+
+## M8 (2026-11-18) The L3 personas ignored the result of the behaviour check
+
+- **What happened.** `06_check_behaviour.py` writes `kept_traits.csv`: the traits with κ ≥ 0.6, the only ones allowed into L3 (plan.md §5.3). But `07_make_personas.py` built L3 from **all three** traits and never read that file, and `09_compare.py` defined the H5 trait subset from all three too. A trait that failed the check would have gone into the personas anyway.
+- **Cause.** I (Claude Code) wrote `06` after `07` and `09` and didn't go back to connect the output of one script to the input of the next. Each script ran on its own, so nothing failed.
+- **How it was caught.** By me, while cleaning up the repo before the overnight run: I read `07` to plan the run order and searched it for `kept`. Nothing had run with the wrong traits yet.
+- **Fix.** `07` now reads `kept_traits.csv`, uses only the kept traits for L3, and stops if the file is missing. `09` takes the trait subset from the reviews that actually have an L3 answer, so the two can't drift apart. Checked: the 3,000 L2 prompts are byte-identical after the change.
+- **Lesson.** A decision rule that lives in one script's output is only real if the next script reads it. Same pattern as Galiani et al. (2026): code that runs but gives a wrong answer.
+- **New rule?** Proposed for the user: *"When a script writes a file that a later step must obey, make the later script read it and stop if it is missing."*

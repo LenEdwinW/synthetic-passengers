@@ -139,16 +139,15 @@ The agent drafted one row per sampled airline with a Wikipedia source; the user 
 | `agent_confidence`, `agent_note` | The agent's confidence and reason. The notes for Aer Lingus and JetBlue are cut off at a `;` (mistakes.md M6) |
 | `user_checked` | `yes` for 29 rows; empty for Aer Lingus (lost in the same Excel split; the user confirmed all 30 in chat) |
 
-## 6. Planned files (not yet created)
+## 6. Files made by the overnight run
 
-- `data/raw/check_sheet_done.xlsx`: the user's filled blind check sheet (saved here by the user when finished; replaces the dropped `handlabels_200.xlsx`, plan.md §14 2026-11-18).
-- `data/derived/behaviour.csv`, `prompts.jsonl`, `synthetic.csv` (plan.md §8).
+- `data/raw/check_sheet_done.xlsx`: the user's filled blind check sheet (109 items, done 2026-11-18). Original data, so it lives in `raw/`.
+- `data/derived/behaviour.csv` (05), `prompts.jsonl` (07), `synthetic.csv` (08); log in `data/derived/logs/` (`src/run_overnight.sh`).
 
 ## 7. Sample files (made by `src/04_sample.py`)
 
 - `sample.csv`: the 3,000 sampled reviews (30 airlines × 100), with all columns of `reviews_clean.csv` plus `distance_km` and `haul`.
-- `handlabel_200.xlsx`: 200 reviews to label by hand (`label_id`, airline, title, text, 3 dropdown columns, `note`). No longer filled in (plan.md §14, 2026-11-18); the 200 reviews are now the check set.
-- `handlabel_200_key.csv`: `label_id`, `raw_row`, `half` (random / enriched). Not to be opened while labelling.
+- `handlabel_200_key.csv`: the 200 check reviews: `label_id`, `raw_row`, `half` (random / enriched). The name is kept from the original hand-label plan.
 - `airline_list.csv`: the 30 sampled airlines.
 - `airline_business_model_draft.csv`: agent's draft (`business_model`, `source_url`, `agent_confidence`, `agent_note`, `user_checked`).
 - `data/derived/model_calls.jsonl`: log of every model call (prompt, output, model, seed).
@@ -158,5 +157,5 @@ The agent drafted one row per sampled airline with a Wikipedia source; the user 
 - `behaviour_200.csv` (`05_extract_behaviour.py --handlabel`): local-model labels for the 200 check reviews; same columns as `behaviour.csv`.
 - `second_coder/input_200.csv`: what the Claude second coder saw (`label_id`, airline, title, text).
 - `second_coder/part1-4.jsonl`: its labels, one line per review (`label_id`, per trait `code` + verbatim `evidence`). Prompt: `src/prompts/second_coder.md`; model: Claude Opus 5.5 (`claude-opus-5-5`) as a Claude Code subagent, run once on 2026-11-18. **Not regenerable by a script** (a subagent is not seeded), so this file is the record.
-- `check_sheet.xlsx` (`06 --build`): the blind sheet for the user. Sheet `check`: `check_id`, `review_ref`, `airline`, `question`, `passage`, `your_code` (dropdown), `needed_full_review`, `note`. Sheet `full_reviews`: `review_ref`, title, text.
-- `check_sheet_key.csv`: `check_id` → `label_id`, `raw_row`, `half`, `trait`, `kind` (disagreement / agree_found / agree_none), both coders' codes. Not to be opened by the user before the sheet is done.
+- `check_sheet.xlsx` (`06 --build`; deleted after the user filled it, rebuilt identically by `--build`): the blind sheet for the user. Sheet `check`: `check_id`, `review_ref`, `airline`, `question`, `passage`, `your_code` (dropdown), `needed_full_review`, `note`. Sheet `full_reviews`: `review_ref`, title, text.
+- `check_sheet_key.csv`: `check_id` → `label_id`, `raw_row`, `half`, `trait`, `kind` (disagreement / agree_found / agree_none), both coders' codes.

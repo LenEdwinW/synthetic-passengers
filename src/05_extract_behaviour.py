@@ -25,7 +25,7 @@ Method (plan.md §5.3):
     code is set to not_mentioned and the downgrade is counted.
   - Cue gate: the model is asked only about the traits whose cue words occur in the review; the
     other traits are not_mentioned. A review with no cue word at all is not sent. The cue lists are broad on purpose (recall); whether the gate misses real
-    cases is measured on the random half of the hand labels (06_check_behaviour.py).
+    cases is measured on the random half of the 200 check reviews (06_check_behaviour.py).
   - temperature 0, seed = raw_row. An answer outside the codes is retried once with a note listing
     the allowed codes; if still invalid it is stored as 'invalid' and counted, never repaired.
 """
@@ -50,7 +50,7 @@ TRAITS = ["travel_party", "loyalty_status", "airline_familiarity"]
 PURPOSE = "behaviour_extraction_v4_gated"
 
 # Broad cue words per trait (whole words, case-insensitive). Fixed 2026-11-12 before any
-# comparison with the hand labels; any later change is logged in plan.md §14.
+# comparison with the check labels; any later change is logged in plan.md §14.
 CUES = {
     "travel_party": ["child", "children", "kid", "kids", "son", "sons", "daughter", "daughters", "baby",
                      "infant", "toddler", "family", "wife", "husband", "partner", "spouse", "boyfriend",
@@ -74,7 +74,7 @@ def codebook_rules():
     """Sections 1 and 2 of the codebook, verbatim."""
     text = CODEBOOK.read_text()
     start = text.index("## 1. General rules")
-    end = text.index("## 3. Hand-labelling procedure")
+    end = text.index("## 3. Checking procedure")
     return text[start:end].strip()
 
 

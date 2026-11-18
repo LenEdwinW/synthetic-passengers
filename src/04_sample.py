@@ -1,8 +1,7 @@
-"""04_sample.py: the analysis sample and the hand-label set (plan.md §5.3, §5.5).
+"""04_sample.py: the analysis sample and the 200-review check set (plan.md §5.3, §5.5).
 
 Input   data/derived/reviews_clean.csv, data/derived/route_haul.csv, docs/taxonomy.json (frozen v1.0)
 Output  data/derived/sample.csv                  3,000 reviews: 30 airlines x 100
-        data/derived/handlabel_200.xlsx          200 reviews to label by hand, with dropdowns
         data/derived/handlabel_200_key.csv       which half (random / enriched) each item is in.
                                                  DO NOT open while labelling.
         data/derived/airline_list.csv            the 30 airlines (input for the business-model table)
@@ -26,9 +25,6 @@ import re
 from pathlib import Path
 
 import pandas as pd
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.worksheet.datavalidation import DataValidation
 
 CLEAN = Path("data/derived/reviews_clean.csv")
 HAUL = Path("data/derived/route_haul.csv")
@@ -112,44 +108,6 @@ def main():
     pd.DataFrame([{"half": "random", "n": N_RANDOM}, {"half": "enriched", "n": N_ENRICHED},
                   {"half": "enriched_pool_size", "n": len(pool)},
                   {"half": "remaining_sample", "n": len(rest)}]).to_csv(OUT / "handlabel_summary.csv", index=False)
-    write_label_sheet(hl, tax)
-
-
-def write_label_sheet(hl, tax):
-    """Excel sheet: id, airline, title, text, one dropdown column per trait, note."""
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "labels"
-    cols = ["label_id", "airline_name", "review_header", "review_text"] + TRAITS + ["note"]
-    ws.append(cols)
-    for r in hl.itertuples(index=False):
-        ws.append([r.label_id, r.airline_name, r.review_header, r.review_text] + [None] * len(TRAITS) + [None])
-    head = PatternFill("solid", fgColor="DDE6F0")
-    for c in ws[1]:
-        c.font, c.fill = Font(bold=True), head
-    widths = {"A": 8, "B": 22, "C": 30, "D": 90, "E": 24, "F": 22, "G": 24, "H": 30}
-    for col, w in widths.items():
-        ws.column_dimensions[col].width = w
-    for row in ws.iter_rows(min_row=2):
-        for c in row:
-            c.alignment = Alignment(wrap_text=True, vertical="top")
-    ws.freeze_panes = "E2"
-    # Dropdowns: the allowed codes, read from the frozen taxonomy
-    codes = wb.create_sheet("codes")
-    for j, t in enumerate(TRAITS):
-        vals = list(tax["variables"][t]["values"])
-        codes.cell(row=1, column=j + 1, value=t)
-        for i, v in enumerate(vals):
-            codes.cell(row=i + 2, column=j + 1, value=v)
-        letter = "ABC"[j]
-        dv = DataValidation(type="list", formula1=f"=codes!${letter}$2:${letter}${len(vals) + 1}",
-                            allow_blank=False, showErrorMessage=True,
-                            errorTitle="Not an allowed code", error="Pick a code from the list (docs/codebook.md).")
-        ws.add_data_validation(dv)
-        col = "EFG"[j]
-        dv.add(f"{col}2:{col}{len(hl) + 1}")
-    wb.save(DERIVED / "handlabel_200.xlsx")
-    print(f"wrote {DERIVED / 'handlabel_200.xlsx'} ({len(hl)} rows, dropdowns from docs/taxonomy.json)")
 
 
 if __name__ == "__main__":
