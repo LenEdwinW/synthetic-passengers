@@ -15,7 +15,8 @@ my-analysis/
 ├── docs/            definitions written by hand (with the agent), not generated
 │   ├── taxonomy.json    every category and its allowed codes; scripts and prompts read it
 │   ├── codebook.md      labelling rules for the 3 behaviours (for the 200 hand labels and the model)
-│   └── hand_checks.md   the user's hand tasks and what they found (verification evidence)
+│   ├── hand_checks.md   the user's hand tasks and what they found (verification evidence)
+│   └── handover.md      state and open points for a new chat
 │
 ├── data/
 │   ├── README.md        every data file and column: meaning, units, missing share, cleaning rules

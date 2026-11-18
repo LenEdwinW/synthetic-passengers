@@ -12,6 +12,7 @@ A data-analysis project for the course 20595 Business Analytics (Bocconi), "Indi
 
 - Chosen idea: brief idea 12, "Synthetic customers". LLM personas (digital twins of real Skytrax reviewers) rate their flights, and the answers are compared with the real reviews. `plan.md` v0.4 is the **lean scope** (H1–H5); don't add scope back without asking. Its **[OPEN]** items need the user's decision.
 - Data is in `data/raw/` (Skytrax xlsx, OurAirports `airports.csv`), documented in `data/README.md`. Done so far: scripts `01`–`05`, `07`, `08` (+ helper `llm_log.py`); the extraction run is stopped part-way (calls cached) and only the 50-persona pilot has run. **Final deadline: beginning of December 2026. Don't start long model runs unless the user asks.** `docs/taxonomy.json` and `docs/codebook.md` are FROZEN (v1.0); changes need the user's OK and a §14 entry. The local model is `llama3.1:8b` via Ollama.
+- **New chat? Read `docs/handover.md` first** (professor's answers, open decisions, what is not ready yet).
 - `mistakes.md` has entries (M1–M6); `README.md` is the file map; `docs/hand_checks.md` tracks the user's hand checks.
 - There are no tests, linter or CI.
 
