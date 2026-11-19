@@ -46,7 +46,7 @@ Filter: `seat_type` and `type_of_traveller` not empty, `has_text` = TRUE. Then:
 3. The airline with the most rows (expected american-airlines, 5,747).
 
 - First attempt (2026-11-19), on `reviews_clean.csv` converted to xlsx in Excel: 38.1%; 5.966; american-airlines with **5,585** rows. The user noticed text in some number columns and suspected the conversion. Cause (agent): Excel split rows at the review text's quotation marks and line breaks, so ~160 American Airlines rows were shifted or lost. The same three numbers recomputed in code from the CSV: 38.0%, 5.962, 5,747. Logged as mistakes.md M10. Not counted as a pass; redone on `task3_check.xlsx`.
-- Result (second attempt): …
+- Result (second attempt, 2026-11-19, on `task3_check.xlsx`): **done, all three match.** Share with rating 1 = 0.379672841 (38.0%); business-class mean = 5.96236927 (5.96); american-airlines with 5,747 rows. Identical to the code values to the last digit shown.
 
 ## Task 4: Cleaning check, 10 of 30 rows (~10 min)
 
