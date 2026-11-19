@@ -9,8 +9,10 @@ my-analysis/
 ├── README.md        this map
 ├── plan.md          the research question, hypotheses, design, and decision log (the plan governs the analysis)
 ├── mistakes.md      where the agent went wrong, how it was caught, the lesson (graded: reflection)
-├── AGENTS.md        working rules for any AI agent in this project (the brief's system prompt)
-├── CLAUDE.md        extra notes and rules for Claude Code specifically
+├── AGENTS.md        the single instruction file for any AI agent: project, commands, all rules, the skills list
+├── CLAUDE.md        one line, `@AGENTS.md`, so Claude Code loads AGENTS.md
+├── .claude/skills/  repeatable procedures, one SKILL.md each: log-mistake, trace-number, design-hand-check,
+│                    long-model-run, fresh-rerun, handover (each turns a lesson from mistakes.md into steps)
 │
 ├── docs/            definitions written by hand (with the agent), not generated
 │   ├── taxonomy.json    every category and its allowed codes; scripts and prompts read it

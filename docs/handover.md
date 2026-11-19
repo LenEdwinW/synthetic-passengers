@@ -1,6 +1,6 @@
 # Handover: the whole project on one page (updated 2026-11-18, evening)
 
-For a new chat: read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file is the current state and the road to the hand-in.
+For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only imports it) and `plan.md` first. This file is the current state and the road to the hand-in.
 
 ## The project in five lines
 
@@ -62,6 +62,7 @@ If it stops, run the same command again: everything done is cached. L3 = L2 + lo
 ## Rules that are easy to forget
 
 - Don't edit `plan.md` for bookkeeping, only for real design changes, and ask first.
-- Log your own mistakes in `mistakes.md` (M1–M8 so far).
+- Log your own mistakes in `mistakes.md` (M1–M9 so far; skill `log-mistake`).
+- Procedures live in `.claude/skills/` (listed in `AGENTS.md`); `long-model-run` before tonight's run.
 - Files the user edits by hand are `.xlsx` (M6). Files in `data/derived/` have no version history: anything the user made by hand goes into `data/raw/`.
 - Commit and push straight to `main`.

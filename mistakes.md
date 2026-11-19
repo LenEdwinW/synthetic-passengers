@@ -41,7 +41,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
   - Coverage went from 94% (with wrong matches) to 92% (checked).
 - **Lesson.** A higher match rate isn't better if the extra matches are wrong. For every matching or recoding rule, look at what it matched, not only how much.
 - **New rule:** *"For every rule that maps text to categories or entities, print the most frequent matches per rule and check a random sample against an outside truth before using the result. Report the coverage only together with that check."*
-- **Adopted 2026-11-12** as Claude-specific rule 1 in `CLAUDE.md`, not `AGENTS.md` (the user's choice).
+- **Adopted 2026-11-12** as Claude-specific rule 1 in `CLAUDE.md`, not `AGENTS.md` (the user's choice). Moved on 2026-11-19 to `AGENTS.md` rule 7, when `CLAUDE.md` was merged into `AGENTS.md`.
 
 ## M4 (2026-11-12) Scope creep: the plan grew far beyond what the brief needs
 
@@ -58,7 +58,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 
   The project files were also tidied: `docs/`, one `results/` subfolder per script, the placeholder package removed, and a file map in `README.md`.
 - **Lesson.** An agent tends to add scope that is defensible one step at a time. Each addition should be checked against what is graded and against the deadline, not only against "is it rigorous?".
-- **New rule?** Proposed for the user: *"Before adding a hypothesis, condition, model or tool to plan.md, say what it costs (calls, hours, checks) and which grading axis it serves; add it only with the user's OK."*
+- **New rule?** Proposed for the user: *"Before adding a hypothesis, condition, model or tool to plan.md, say what it costs (calls, hours, checks) and which grading axis it serves; add it only with the user's OK."* Adopted 2026-11-19, together with M7's rule, as `AGENTS.md` rule 8.
 
 ## M5 (2026-11-12) Behaviour extraction: the first prompt made the model fill in defaults
 
@@ -81,7 +81,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **How it was caught.** Reading `data/raw/airline_business_model.csv` back failed with a parser error. Comparing it row by row with the draft showed the cut-off notes and the empty `user_checked`.
 - **Fix.** I left the raw file unchanged (AGENTS.md rule 1). Its format (`;`) and the gaps are documented in `data/README.md`. Code reads it with `sep=";"`. The user's statement that they agreed with all 30 rows is recorded in `docs/hand_checks.md`.
 - **Lesson.** A file the user edits by hand should be an `.xlsx` (as the hand-label file already is), or at least contain no separator characters in text.
-- **New rule?** Proposed for the user: *"Files for the user to edit by hand are written as .xlsx, never as CSV."*
+- **New rule?** Proposed for the user: *"Files for the user to edit by hand are written as .xlsx, never as CSV."* Adopted 2026-11-19 as `AGENTS.md` rule 9.
 
 ## M7 (2026-11-18) Hand-label task designed without weighing the user's time
 
@@ -90,7 +90,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **How it was caught.** The user, when opening `handlabel_200.xlsx`.
 - **Fix.** A blind Claude second coder labels the 200 reviews. The user codes, blind and from short passages, every disagreement and 30 sampled agreements (`06_check_behaviour.py --build`, plan.md §5.3, §14). Estimated user time: 30–45 min. Cost: the truth now rests partly on agreement between two models; the checked agreements measure how often that fails.
 - **Lesson.** A verification task is only useful if the human will actually do it carefully. State the human time of every hand check up front and look for the smallest check that still tests the output.
-- **New rule?** Proposed for the user: *"Before giving the user a hand task, state its size (items, words, minutes) and propose the smallest version that still tests the output."*
+- **New rule?** Proposed for the user: *"Before giving the user a hand task, state its size (items, words, minutes) and propose the smallest version that still tests the output."* Adopted 2026-11-19, merged into `AGENTS.md` rule 8.
 
 ## M8 (2026-11-18) The L3 personas ignored the result of the behaviour check
 
@@ -99,7 +99,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **How it was caught.** By me, while cleaning up the repo before the overnight run: I read `07` to plan the run order and searched it for `kept`. Nothing had run with the wrong traits yet.
 - **Fix.** `07` now reads `kept_traits.csv`, uses only the kept traits for L3, and stops if the file is missing. `09` takes the trait subset from the reviews that actually have an L3 answer, so the two can't drift apart. Checked: the 3,000 L2 prompts are byte-identical after the change.
 - **Lesson.** A decision rule that lives in one script's output is only real if the next script reads it. Same pattern as Galiani et al. (2026): code that runs but gives a wrong answer.
-- **New rule?** Proposed for the user: *"When a script writes a file that a later step must obey, make the later script read it and stop if it is missing."*
+- **New rule?** Proposed for the user: *"When a script writes a file that a later step must obey, make the later script read it and stop if it is missing."* Adopted 2026-11-19 as `AGENTS.md` rule 10.
 
 ## M9 (2026-11-19) The overnight run was killed by an app restart, and the log showed nothing
 
@@ -108,4 +108,4 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **How it was caught.** By the user's morning check. I read the log (empty after step 2), counted the calls in the cache, read the power log (`caffeinate ... ClientDied` at 01:41:57) and the process start times (Claude app started 01:42:01), and compared the conflict copy with the main log key by key.
 - **Fix.** No answers were lost: every finished call is in the cache, and the one record only in the conflict copy was appended back (both files backed up first; 2,432 unique calls after the merge, the copy fully contained). The runner now sets `PYTHONUNBUFFERED=1`, and its header says to start it in the macOS Terminal app (not the Claude panel) and to pause OneDrive syncing while it runs.
 - **Lesson.** A long run must not depend on the tool that started it. And a log that only shows output when a step ends is useless exactly when a step dies.
-- **New rule?** Proposed for the user: *"Start long runs in a process that outlives the agent's app (the macOS Terminal app), with unbuffered logging, and check the log after the first few minutes."*
+- **New rule?** Proposed for the user: *"Start long runs in a process that outlives the agent's app (the macOS Terminal app), with unbuffered logging, and check the log after the first few minutes."* Adopted 2026-11-19 as `AGENTS.md` rule 11, and turned into the skill `long-model-run`.

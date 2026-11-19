@@ -1,0 +1,34 @@
+---
+name: log-mistake
+description: Write an entry in mistakes.md when an agent (including you) got something wrong in this project - a bug, a wrong method, a wrong claim, a broken run, a task badly designed for the user. Use as soon as the error is understood, before moving on.
+---
+
+# log-mistake
+
+`mistakes.md` is graded (reflection, 30%): *what went wrong, why, and what that implies for relying on the agent next time*. An honest entry about your own error is worth more than a clean record.
+
+## Steps
+
+1. **Find the next number.** Read the last `## M<n>` heading in `mistakes.md`; use `M<n+1>`.
+2. **Get the facts before writing.** Which file, script, run or claim; the date; what the wrong output was. If you don't know the cause yet, find it first (logs, git history, a test). Don't guess.
+3. **Append the entry** in exactly this shape:
+
+```markdown
+## M<n> (<YYYY-MM-DD>) <short title: what went wrong, not the fix>
+
+- **What happened.** The concrete error and its effect, with numbers. Who made it: "I (Claude Code)", or the tool or user.
+- **Cause.** Why it happened: the assumption that was wrong, not just the line of code.
+- **How it was caught.** Who noticed, and by which check. "By the user" is a valid answer.
+- **Fix.** What was changed, and how the fix was verified (re-run, comparison, sample).
+- **Lesson.** One or two sentences that generalise beyond this case.
+- **New rule?** Either "No: covered by AGENTS.md rule <k>" or a proposed rule in one sentence, in italics.
+```
+
+4. **Ask the user** where a proposed rule goes (`AGENTS.md` core rules, or nowhere). Never add a rule to `AGENTS.md` without their OK. When they agree, add it with its source in brackets, e.g. `(M9)`, and write "Adopted <date> as AGENTS.md rule <k>" into the entry.
+5. Commit `mistakes.md` (and `AGENTS.md` if changed) and push to `main`.
+
+## Don'ts
+
+- Don't soften it ("a small issue"). Say what the wrong result would have been.
+- Don't log only crashes. The dangerous mistakes are the ones that ran and gave a wrong answer.
+- Don't rewrite old entries; add a note under them if something new is learned.
