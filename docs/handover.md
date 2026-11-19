@@ -24,7 +24,7 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 1. **Tonight:** plug in the Mac, keep Ollama open, pause OneDrive syncing (menu bar → Pause syncing → 24 h), then in the **macOS Terminal app** (not the Claude panel):
    `cd ~/Library/CloudStorage/OneDrive-Personal/1_Studium/2_Master/20595_BusinessAnalytics/Individual_AI_Assignment/my-analysis && bash src/run_overnight.sh`
    Then tell the agent it started. If it stops, the same command resumes from the cache.
-2. After the run: hand checks 3, 4, 5 (~30 min) and Task 6, the headline recomputed in Excel (~10 min), all in `docs/hand_checks.md`.
+2. After the run: Task 6, the headline recomputed in Excel (~10 min, `docs/hand_checks.md`). Hand checks 3, 4, 5 are done (2026-11-19, all match; filled files in `data/raw/`).
 3. Ask the professor what "generalisable agents" means; give him access to the private repo.
 
 ## What the agent does next

@@ -54,7 +54,7 @@ Filter: `seat_type` and `type_of_traveller` not empty, `has_text` = TRUE. Then:
 
 For 10 rows, open the raw file `data/raw/Skytrax Airline Review Data.xlsx` at the row in `excel_row`. Check that the airline, date, rating, seat type, traveller type and route match.
 
-- Result (2026-11-19): **done**, user reports all checked rows match. The user added a column `checked`; 10 rows are marked `Yes` (excel_row 2364, 7883, 11901, 13331, 21357, 31842, 35232, 38811, 47140, 51887; the first read showed 8 because the file wasn't saved yet). To be saved as `data/raw/cleaning_check_done.xlsx` (a rerun of 01 overwrites the copy in `results/`).
+- Result (2026-11-19): **done**, user reports all checked rows match. The user added a column `checked`; 10 rows are marked `Yes` (excel_row 2364, 7883, 11901, 13331, 21357, 31842, 35232, 38811, 47140, 51887; the first read showed 8 because the file wasn't saved yet). Saved as `data/raw/cleaning_check_done.xlsx`.
 
 ## Task 5: Haul check, 10 of 30 routes (~10 min)
 
@@ -64,7 +64,7 @@ For 10 routes, look up the distance between the two airports on a distance calcu
 
 How the distance is defined (`02_add_haul.py`): straight line from the **origin to the final destination; a stopover (`via`) is ignored**. Where a city has several airports (e.g. `london -> LGW,LHR,STN`), the midpoint of those airports is used, so compare with the city's main airport and allow a little more slack. Mark each checked route `yes` in a column `checked`; when done, the agent copies the file to `data/raw/haul_check_done.xlsx`.
 
-- Result: …
+- Result (2026-11-19): **done, all 10 match** (distance within ~5%, haul label right). Checked: sxm_to_dtw, lax_to_adl_via_akl, johannesburg_to_amsterdam_via_london, hba_to_syd, nashville_to_long_beach, san_francisco_to_shanghai_via_taipei, lhr_to_lax_via_ist, cork_to_moscow_via_paris, kef_to_ord, antalya_to_sydney_via_istanbul_/_bangkok (6 via routes, 3 city-name routes with several airports, all 3 haul classes). Saved as `data/raw/haul_check_done.xlsx`.
 
 ## Task 6: Headline numbers recomputed without the agent (after the full run, ~10 min)
 
