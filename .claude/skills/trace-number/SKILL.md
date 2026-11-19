@@ -14,7 +14,7 @@ AGENTS.md rule 3: every number in a write-up comes from a file in `results/`, an
 3. **Check it is current.** The results file must be newer than the script and its inputs (`ls -l`). If not, rerun the script before quoting.
 4. **Recompute once, independently.** Don't call the script's own function. Recompute from the closest input file (usually `results/09_compare/pairs.csv` or a `data/derived/` file) in a few lines of pandas. Report both values. If they differ beyond rounding, stop and find out why (it may be a mistake: skill `log-mistake`).
 5. **Cite it.** In the text: the number with its CI or n, then the source in brackets, e.g. `0.84 points (95% CI 0.61–1.07; results/09_compare/metrics.csv, src/09_compare.py)`.
-6. **Keep a list.** Add a row to `results/numbers_traced.md` (create it if missing): number, meaning, file, script, independent recomputation, date. The user's own recomputation in Excel (plan.md §7.5) goes in the same table.
+6. **Keep a list.** Add a row to `docs/numbers_traced.md` (create it if missing; it is a hand-kept verification record like `docs/hand_checks.md`, so it lives in `docs/`, not in `results/`): number, meaning, file, script, independent recomputation, date. The user's own recomputation in Excel (plan.md §7.5) goes in the same table.
 
 ## Don'ts
 

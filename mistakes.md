@@ -1,6 +1,24 @@
 # mistakes.md: where the agent went wrong
 
-Each entry: what happened, the cause, how it was caught, the lesson, and whether a new AGENTS.md rule is needed.
+Each entry: what happened, the cause, how it was caught, the fix, the lesson, and whether a new rule is needed. Since 2026-11-19 entries are written with the skill `log-mistake` (`.claude/skills/log-mistake/SKILL.md`), which fixes this format.
+
+## From mistakes to rules and skills
+
+A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a procedure of several steps that will be needed again, it also becomes a skill in `.claude/skills/`. The skills were written on 2026-11-19 and put into words procedures that had already been done by hand in the cases below.
+
+| Mistake | Rule in `AGENTS.md` | Skill | Procedure first done by hand in |
+|---|---|---|---|
+| M1 missing values crashed / could turn into False | none yet (proposed if it recurs) | | |
+| M2, M9 OneDrive changed files behind the tools | 11 | `long-model-run` | M9: cache check and merge of the conflict copy |
+| M3, M5 a match rate hid wrong matches | 7 | | M3: top matches + 30-route sample; M5: reading every non-default code |
+| M4 scope grew step by step | 8 | | M4: plan v0.4 re-checked against the brief |
+| M6 CSV broke in the user's Excel | 9 | `design-hand-check` | M7: the check sheet as .xlsx |
+| M7 a 2–3 h hand task | 8 | `design-hand-check` | M7: second coder + blind 109-item sheet |
+| M8 L3 ignored the check result | 10 | | M8: `07` reads `kept_traits.csv` |
+| M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
+| all (the reflection itself) | | `log-mistake` | M1–M9 |
+
+The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
 
 ---
 
@@ -20,6 +38,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **How it was caught.** The error message. `find .venv -name "* 2*"` showed the copy.
 - **Fix.** I deleted the copy and set `[tool.uv] package = false` in `pyproject.toml`. The scripts are run as files, so nothing needs to be installed as a package. Two `uv run` calls in a row then worked with no rebuild.
 - **Lesson.** Check the environment works before blaming the code. A synced folder can change files behind the tools' backs.
+- **New rule?** Not at the time: a one-off setup problem. *Note 2026-11-19:* the same cause came back in M9 (a OneDrive conflict copy of the call log), and is now covered by `AGENTS.md` rule 11.
 
 ## M3 (2026-11-12) Haul matching: four wrong-airport rules, caught by checking the output
 
@@ -40,7 +59,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
   - A trailing code is accepted only if the rest names a city in the same country.
   - Coverage went from 94% (with wrong matches) to 92% (checked).
 - **Lesson.** A higher match rate isn't better if the extra matches are wrong. For every matching or recoding rule, look at what it matched, not only how much.
-- **New rule:** *"For every rule that maps text to categories or entities, print the most frequent matches per rule and check a random sample against an outside truth before using the result. Report the coverage only together with that check."*
+- **New rule?** *"For every rule that maps text to categories or entities, print the most frequent matches per rule and check a random sample against an outside truth before using the result. Report the coverage only together with that check."*
 - **Adopted 2026-11-12** as Claude-specific rule 1 in `CLAUDE.md`, not `AGENTS.md` (the user's choice). Moved on 2026-11-19 to `AGENTS.md` rule 7, when `CLAUDE.md` was merged into `AGENTS.md`.
 
 ## M4 (2026-11-12) Scope creep: the plan grew far beyond what the brief needs
@@ -64,7 +83,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 
 - **What happened.** In a 20-review test (none from the hand-label set), my first extraction prompt gave `repeat_customer` for 20 of 20 reviews and `adults_only` for 19 of 20. Almost none of those reviews say anything of the kind. With a second version (a verbatim quote required), only 1 of the 6 remaining non-default codes was right: the quotes existed but didn't state the behaviour (e.g. "we had to go via Melbourne" → adults only).
 - **Cause.** I (Claude Code) assumed an 8B model would follow the codebook's "explicit only" rule (G1) if it got the codebook. It doesn't: a small model tends to pick a plausible default rather than "not mentioned". I also listed `not_mentioned` last among the codes.
-- **How it was caught.** By reading every non-default code in the 20-review test before starting the full run (CLAUDE.md rule 1), not by looking at the match rate.
+- **How it was caught.** By reading every non-default code in the 20-review test before starting the full run (then CLAUDE.md rule 1, now `AGENTS.md` rule 7), not by looking at the match rate.
 - **Fix (v4).** In three steps:
   - `not_mentioned` is listed first and named as the usual answer.
   - Every other code needs a short verbatim quote. A script checks that the quote is in the review and contains a cue word of that trait, and otherwise downgrades the code to `not_mentioned`.
@@ -72,7 +91,7 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 
   On 40 test reviews, 7 of the 9 resulting non-default codes look right. Calls also got faster: 6.7 s instead of 14 s. The hand labels will measure the real accuracy, and the random half shows what the cue gate misses.
 - **Lesson.** A model can produce valid, well-formed output (100% valid JSON here) that is still systematically wrong. Read the output, not the validity rate.
-- **New rule?** Covered by CLAUDE.md rule 1 (check what was matched). No new rule.
+- **New rule?** No: covered by the rule from M3 (then CLAUDE.md rule 1, now `AGENTS.md` rule 7).
 
 ## M6 (2026-11-12) Airline table: notes cut off when the user opened the CSV in Excel
 

@@ -62,3 +62,15 @@ For 10 rows, open the raw file `data/raw/Skytrax Airline Review Data.xlsx` at th
 For 10 routes, look up the distance between the two airports on a distance calculator (e.g. search "<code> to <code> distance"). Check that it's within ~5% of `distance_km`, and that `haul` is right (short < 1,500 km, medium 1,500–4,000 km, long > 4,000 km).
 
 - Result: …
+
+## Task 6: Headline numbers recomputed without the agent (after the full run, ~10 min)
+
+**File:** `results/09_compare/pairs.csv` (one row per review × persona level: real and synthetic rating)
+
+In Excel, filter `level` = L2, then:
+1. The mean of (`overall` − `overall_rating`): the mean paired difference (H1).
+2. Per airline, the mean of `overall_rating` and of `overall`; then Spearman's ρ between the two columns of 30 airline means (H4): rank both columns with `RANK.AVG` and take `CORREL` of the ranks.
+
+Compare with `results/09_compare/metrics.csv`. The agent records both values in `docs/numbers_traced.md` (skill `trace-number`).
+
+- Result: …

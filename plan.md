@@ -136,13 +136,13 @@ One overnight run (`src/run_overnight.sh`), L2 first so that H1–H4 are safe ev
 
 1. **Cleaning check.** 30 random rows of `reviews_clean.csv` compared by hand with the raw file.
 2. **Haul check.** 30 random matched routes: the script's distance vs. a manual lookup (`results/02_add_haul/haul_check_sample.csv`).
-3. **Behaviour labels.** Model labels on the 200 check reviews vs. truth from the second coder + the user's blind check of all disagreements and sampled agreements (accuracy, κ, per half; agreement overturn rate); plus the invalid-answer count.
+3. **Behaviour labels.** Model labels on the 200 check reviews vs. truth from the second coder + the user's blind check of all disagreements and sampled agreements (accuracy, κ, per half; agreement overturn rate); plus the invalid-answer count. Designed as in skill `design-hand-check`.
 4. **Leak check.** An automated assertion that no prompt contains a rating or review text; 10 prompts read by hand; plus the leakage regression (§5.3).
-5. **Headline recomputed without the agent.** Mean paired difference and ρ recomputed in a spreadsheet from `results/09_compare/pairs.csv`.
-6. **Fresh-session re-run.** A new agent session re-runs the analysis from `plan.md` alone; the differences are explained.
+5. **Headline recomputed without the agent.** Mean paired difference and ρ recomputed in a spreadsheet from `results/09_compare/pairs.csv` (skill `trace-number`; record in `docs/numbers_traced.md`).
+6. **Fresh-session re-run.** A new agent session re-runs the analysis from `plan.md` alone; the differences are explained (skill `fresh-rerun`).
 7. **Run twice (brief).** Once step by step, approving each step, and once by the agent alone; the choices the agent made without asking are listed.
 
-Everything found goes into `mistakes.md`.
+Everything found goes into `mistakes.md` (skill `log-mistake`).
 
 ---
 
