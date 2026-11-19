@@ -6,6 +6,7 @@ Output  data/derived/reviews_clean.csv               one row per kept review
         results/01_clean_reviews/column_summary.csv   missing share and type per column
         results/01_clean_reviews/flagged_rows.csv     rows kept but repaired/flagged, for hand review
         results/01_clean_reviews/cleaning_check_sample.csv  30 random rows to compare by hand with the raw xlsx
+        results/01_clean_reviews/cleaning_check_sample.xlsx the same rows, the copy the user opens in Excel
 
 Run from the project root:  uv run python src/01_clean_reviews.py
 
@@ -135,7 +136,9 @@ def main():
                                            "verified", "review_header"]].copy()
     chk.insert(1, "excel_row", chk["raw_row"] + 2)
     chk["review_date"] = chk["review_date"].dt.date
-    chk.sort_values("excel_row").to_csv(RESULTS / "cleaning_check_sample.csv", index=False)
+    chk = chk.sort_values("excel_row")
+    chk.to_csv(RESULTS / "cleaning_check_sample.csv", index=False)
+    chk.to_excel(RESULTS / "cleaning_check_sample.xlsx", index=False)  # the copy the user opens (rule 9, M10)
     pd.DataFrame(log_rows).to_csv(RESULTS / "cleaning_log.csv", index=False)
 
     print(f"final: {len(df):,} rows x {df.shape[1]} columns -> {DERIVED / 'reviews_clean.csv'}")

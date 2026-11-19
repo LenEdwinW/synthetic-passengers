@@ -50,7 +50,7 @@ Filter: `seat_type` and `type_of_traveller` not empty, `has_text` = TRUE. Then:
 
 ## Task 4: Cleaning check, 10 of 30 rows (~10 min)
 
-**File:** `results/01_clean_reviews/cleaning_check_sample.csv`
+**File:** `results/01_clean_reviews/cleaning_check_sample.xlsx` (the same 30 rows as the `.csv`, as xlsx under rule 9)
 
 For 10 rows, open the raw file `data/raw/Skytrax Airline Review Data.xlsx` at the row in `excel_row`. Check that the airline, date, rating, seat type, traveller type and route match.
 
@@ -58,7 +58,7 @@ For 10 rows, open the raw file `data/raw/Skytrax Airline Review Data.xlsx` at th
 
 ## Task 5: Haul check, 10 of 30 routes (~10 min)
 
-**File:** `results/02_add_haul/haul_check_sample.csv`
+**File:** `results/02_add_haul/haul_check_sample.xlsx` (the same 30 routes as the `.csv`, as xlsx under rule 9)
 
 For 10 routes, look up the distance between the two airports on a distance calculator (e.g. search "<code> to <code> distance"). Check that it's within ~5% of `distance_km`, and that `haul` is right (short < 1,500 km, medium 1,500–4,000 km, long > 4,000 km).
 

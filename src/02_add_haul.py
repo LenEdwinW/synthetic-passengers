@@ -6,6 +6,7 @@ Input   data/derived/reviews_clean.csv      (from 01_clean_reviews.py)
 Output  data/derived/route_haul.csv          one row per distinct route: matched airports, km, haul
         results/02_add_haul/haul_match.csv   match rates (routes and reviews) and haul shares
         results/02_add_haul/haul_check_sample.csv  30 random matched routes for the hand check (§7)
+        results/02_add_haul/haul_check_sample.xlsx the same routes, the copy the user opens in Excel
 
 Run from the project root:  uv run python src/02_add_haul.py
 
@@ -231,9 +232,10 @@ def main():
     pd.DataFrame(summary).to_csv(RESULTS / "haul_match.csv", index=False)
 
     matched = out[out["matched"]]
-    matched.sample(30, random_state=SEED)[
-        ["route", "origin_airport", "destination_airport", "distance_km", "haul"]
-    ].to_csv(RESULTS / "haul_check_sample.csv", index=False)
+    hchk = matched.sample(30, random_state=SEED)[
+        ["route", "origin_airport", "destination_airport", "distance_km", "haul"]]
+    hchk.to_csv(RESULTS / "haul_check_sample.csv", index=False)
+    hchk.to_excel(RESULTS / "haul_check_sample.xlsx", index=False)  # the copy the user opens (rule 9, M10)
 
     rev_share = matched["n_reviews"].sum() / out["n_reviews"].sum()
     print(f"matched routes: {len(matched):,} of {len(out):,} ({len(matched) / len(out):.1%}); "
