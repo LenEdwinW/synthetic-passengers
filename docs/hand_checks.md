@@ -54,7 +54,7 @@ Filter: `seat_type` and `type_of_traveller` not empty, `has_text` = TRUE. Then:
 
 For 10 rows, open the raw file `data/raw/Skytrax Airline Review Data.xlsx` at the row in `excel_row`. Check that the airline, date, rating, seat type, traveller type and route match.
 
-- Result: …
+- Result (2026-11-19): **done**, user reports all checked rows match. The user added a column `checked`; 8 rows are marked `Yes` (excel_row 2364, 7883, 11901, 13331, 21357, 31842, 35232, 38811); the user said 10, so 2 marks are open. To be saved as `data/raw/cleaning_check_done.xlsx` (a rerun of 01 overwrites the copy in `results/`).
 
 ## Task 5: Haul check, 10 of 30 routes (~10 min)
 
