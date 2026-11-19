@@ -24,9 +24,13 @@ For a new chat: read `CLAUDE.md`, `AGENTS.md` and `plan.md` first. This file is 
 | Score the check → which traits go into L3 | `06` | done: only `loyalty_status` kept (κ 0.73 enriched); `travel_party` 0.45 and `airline_familiarity` 0.41 dropped |
 | L2 prompts, L2 answers, extraction of all 3,000, L3 prompts and answers, analysis | `src/run_overnight.sh` (07 → 08 → 05 → 06 → 07 → 08 → 09) | **tonight** |
 
-## Tonight's run (all decisions settled 2026-11-18, plan.md §14)
+## The model run (resume on the night of 19–20 Nov)
 
-**The user:** plug in the Mac, keep the Ollama app running, open Terminal in `my-analysis/` and run `bash src/run_overnight.sh`. Expected ~7–8 h (L2 first, so H1–H4 are safe even if it stops early). If it stops, run the same command again: everything done is cached. L3 = L2 + loyalty status only (the other two traits failed the check).
+The first attempt (18 Nov, 22:58) was killed at 01:41 by a Claude app restart (mistakes.md M9). All 1,991 finished L2 answers are cached; about 960 L2 calls, the extraction (~2,250 calls), L3 and the analysis remain, ~4.5 h.
+
+**The user:** plug in the Mac, keep the Ollama app running, **pause OneDrive syncing** (menu bar → Pause syncing → 24 h), and start the run in the **macOS Terminal app** (not the Claude panel):
+`cd ~/Library/CloudStorage/OneDrive-Personal/1_Studium/2_Master/20595_BusinessAnalytics/Individual_AI_Assignment/my-analysis && bash src/run_overnight.sh`
+If it stops, run the same command again: everything done is cached. L3 = L2 + loyalty status only (the other two traits failed the check).
 
 ## After the run (19 Nov onwards)
 
