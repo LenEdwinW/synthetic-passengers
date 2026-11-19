@@ -28,7 +28,7 @@ my-analysis/
 ├── src/             the analysis, one script per step, numbered in run order
 │   ├── 01_clean_reviews.py   raw reviews → data/derived/reviews_clean.csv
 │   ├── 02_add_haul.py        route distances → data/derived/route_haul.csv
-│   ├── 03_describe.py        first data report (describes only, changes no data)
+│   ├── 03_describe.py        first data report (describes only, changes no data); task3_check.xlsx
 │   ├── 04_sample.py          30 airlines × 100 reviews; the 200 check reviews
 │   ├── 05_extract_behaviour.py  local model codes the 3 behaviours (quote + cue-word check)
 │   ├── 06_check_behaviour.py --build: blind check sheet (model vs. Claude second coder); then model vs. checked truth (κ, cue-gate misses, leakage)

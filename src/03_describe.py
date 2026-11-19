@@ -8,6 +8,8 @@ Output  results/03_describe/data_report.md        the report, every number gener
         results/03_describe/rating_by_segment.csv mean / SD / n of overall rating per segment
         results/03_describe/trigger_rates.csv     share of eligible reviews with a trigger word
         results/03_describe/fig_rating_hist.png, fig_reviews_per_year.png, fig_rating_by_seat.png
+        data/derived/task3_check.xlsx              all rows, only the 5 columns hand check Task 3 needs
+                                                   (no free text, so Excel can't split rows; M10)
 
 Run from the project root:  uv run python src/03_describe.py
 
@@ -27,6 +29,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 CLEAN = Path("data/derived/reviews_clean.csv")
+TASK3 = Path("data/derived/task3_check.xlsx")
+TASK3_COLS = ["raw_row", "airline_name", "overall_rating", "seat_type", "type_of_traveller", "has_text"]
 HAUL = Path("data/derived/route_haul.csv")
 TAXONOMY = Path("docs/taxonomy.json")
 OUT = Path("results/03_describe")
@@ -54,6 +58,10 @@ def main():
                       & df["overall_rating"].notna() & df["has_text"])
     el = df[df["eligible"]]
     print(f"eligible reviews: {len(el):,} of {len(df):,}")
+
+    # --- hand check Task 3: an xlsx without free text (M10: Excel misreads the CSV's text) --
+    df[TASK3_COLS].to_excel(TASK3, index=False, sheet_name="reviews")
+    print(f"[export] {TASK3}: {len(df):,} rows (all rows, unfiltered), columns {TASK3_COLS}")
 
     # --- airlines -------------------------------------------------------------------------
     air = (df.groupby("airline_name")
@@ -190,7 +198,7 @@ Mean ratings range from **{top['mean_rating'].min():.2f}** to **{top['mean_ratin
 
 ## 7. Three claims for the hand check (brief, session 1)
 
-Check these yourself in `data/derived/reviews_clean.csv` (e.g. in Excel). "Eligible" means: `seat_type` and `type_of_traveller` not empty and `has_text` = TRUE (all rows already have a rating). Filter those first, then:
+Check these yourself in Excel in `data/derived/task3_check.xlsx` (all rows of `reviews_clean.csv`, only the columns needed; the CSV itself breaks in Excel because of its review text, M10). "Eligible" means: `seat_type` and `type_of_traveller` not empty and `has_text` = TRUE (all rows already have a rating). Filter those first, then:
 1. The share of eligible reviews with overall rating 1 is {pct((r == 1).mean())}.
 2. The mean overall rating of business-class reviews is {seat.loc['business_class', 'mean']:.2f}.
 3. `{top.iloc[0]['airline_name']}` has the most eligible reviews: {top.iloc[0]['eligible']:,}.

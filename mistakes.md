@@ -12,11 +12,11 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M2, M9 OneDrive changed files behind the tools | 11 | `long-model-run` | M9: cache check and merge of the conflict copy |
 | M3, M5 a match rate hid wrong matches | 7 | | M3: top matches + 30-route sample; M5: reading every non-default code |
 | M4 scope grew step by step | 8 | | M4: plan v0.4 re-checked against the brief |
-| M6 CSV broke in the user's Excel | 9 | `design-hand-check` | M7: the check sheet as .xlsx |
+| M6, M10 CSV broke in the user's Excel | 9 | `design-hand-check` | M7: the check sheet as .xlsx |
 | M7 a 2–3 h hand task | 8 | `design-hand-check` | M7: second coder + blind 109-item sheet |
 | M8 L3 ignored the check result | 10 | | M8: `07` reads `kept_traits.csv` |
 | M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
-| all (the reflection itself) | | `log-mistake` | M1–M9 |
+| all (the reflection itself) | | `log-mistake` | M1–M10 |
 
 The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
 
@@ -128,3 +128,12 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 - **Fix.** No answers were lost: every finished call is in the cache, and the one record only in the conflict copy was appended back (both files backed up first; 2,432 unique calls after the merge, the copy fully contained). The runner now sets `PYTHONUNBUFFERED=1`, and its header says to start it in the macOS Terminal app (not the Claude panel) and to pause OneDrive syncing while it runs.
 - **Lesson.** A long run must not depend on the tool that started it. And a log that only shows output when a step ends is useless exactly when a step dies.
 - **New rule?** Proposed for the user: *"Start long runs in a process that outlives the agent's app (the macOS Terminal app), with unbuffered logging, and check the log after the first few minutes."* Adopted 2026-11-19 as `AGENTS.md` rule 11, and turned into the skill `long-model-run`.
+
+## M10 (2026-11-19) Hand check Task 3 given as a CSV with free text, which broke in Excel
+
+- **What happened.** Task 3 told the user to check three claims of the data report in `data/derived/reviews_clean.csv` "e.g. in Excel". The user converted the CSV to xlsx in Excel and got 38.1% (claim 38.0%), 5.966 (claim 5.96, in code 5.962) and 5,585 American Airlines rows (claim 5,747). They also saw text in some number columns. A check meant to confirm the numbers could neither confirm nor reject them.
+- **Cause.** I (Claude Code) wrote the task. The CSV has the full review text: quotation marks in 58,180 headers and 5,861 reviews, and line breaks in 55 cells. Excel's import splits such rows in the wrong places, so columns shift and rows are lost. This is the same failure as M6. Rule 9 ("files the user edits by hand are .xlsx") only covered files the user edits, and this file was only read, so I didn't apply it.
+- **How it was caught.** By the user, who saw text in number columns and suspected the conversion. I then recomputed the three numbers in code (all three as claimed) and counted the quote and line-break cells.
+- **Fix.** `03_describe.py` now also writes `data/derived/task3_check.xlsx`: all 64,540 rows, only `raw_row`, `airline_name`, `overall_rating`, `seat_type`, `type_of_traveller`, `has_text`, no free text. Read back in code it gives 61,927 eligible rows, 38.0%, 5.962 and american-airlines 5,747. The user redoes Task 3 on that file.
+- **Lesson.** The risk is not who edits a file but that Excel opens it at all. Any file handed to the user for Excel must be an xlsx with only the columns the task needs.
+- **New rule?** Proposed: widen rule 9 to *"Every file the user opens in Excel, to edit or only to read, is an .xlsx with only the columns the task needs, never a CSV (M6, M10)."*

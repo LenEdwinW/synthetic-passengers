@@ -104,7 +104,7 @@ Mean ratings range from **2.28** to **7.99**. A wide range makes the ranking tes
 
 ## 7. Three claims for the hand check (brief, session 1)
 
-Check these yourself in `data/derived/reviews_clean.csv` (e.g. in Excel). "Eligible" means: `seat_type` and `type_of_traveller` not empty and `has_text` = TRUE (all rows already have a rating). Filter those first, then:
+Check these yourself in Excel in `data/derived/task3_check.xlsx` (all rows of `reviews_clean.csv`, only the columns needed; the CSV itself breaks in Excel because of its review text, M10). "Eligible" means: `seat_type` and `type_of_traveller` not empty and `has_text` = TRUE (all rows already have a rating). Filter those first, then:
 1. The share of eligible reviews with overall rating 1 is 38.0%.
 2. The mean overall rating of business-class reviews is 5.96.
 3. `american-airlines` has the most eligible reviews: 5,747.

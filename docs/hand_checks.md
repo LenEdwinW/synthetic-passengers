@@ -38,14 +38,15 @@ Two coders (the local model and a blind Claude second coder) labelled the 200 ch
 ## Task 3: Three claims from the data report (~10 min)
 
 **Claims:** section 7 of `results/03_describe/data_report.md`
-**File to check them in:** `data/derived/reviews_clean.csv`
+**File to check them in:** `data/derived/task3_check.xlsx` (made by `03_describe.py`: all 64,540 rows of `reviews_clean.csv`, only the six columns needed, no review text). *Changed 2026-11-19 (M10): the CSV itself breaks in Excel.*
 
 Filter: `seat_type` and `type_of_traveller` not empty, `has_text` = TRUE. Then:
 1. The share with `overall_rating` = 1 (expected 38.0%).
 2. The mean `overall_rating` where `seat_type` = business_class (expected 5.96).
 3. The airline with the most rows (expected american-airlines, 5,747).
 
-- Result: …
+- First attempt (2026-11-19), on `reviews_clean.csv` converted to xlsx in Excel: 38.1%; 5.966; american-airlines with **5,585** rows. The user noticed text in some number columns and suspected the conversion. Cause (agent): Excel split rows at the review text's quotation marks and line breaks, so ~160 American Airlines rows were shifted or lost. The same three numbers recomputed in code from the CSV: 38.0%, 5.962, 5,747. Logged as mistakes.md M10. Not counted as a pass; redone on `task3_check.xlsx`.
+- Result (second attempt): …
 
 ## Task 4: Cleaning check, 10 of 30 rows (~10 min)
 
