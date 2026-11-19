@@ -137,3 +137,12 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 - **Fix.** `03_describe.py` now also writes `data/derived/task3_check.xlsx`: all 64,540 rows, only `raw_row`, `airline_name`, `overall_rating`, `seat_type`, `type_of_traveller`, `has_text`, no free text. Read back in code it gives 61,927 eligible rows, 38.0%, 5.962 and american-airlines 5,747. The user redoes Task 3 on that file.
 - **Lesson.** The risk is not who edits a file but that Excel opens it at all. Any file handed to the user for Excel must be an xlsx with only the columns the task needs.
 - **New rule?** Proposed: widen rule 9 to *"Every file the user opens in Excel, to edit or only to read, is an .xlsx with only the columns the task needs, never a CSV (M6, M10)."* Adopted 2026-11-19 as the widened `AGENTS.md` rule 9.
+
+## M11 (2026-11-19) Wrong instruction for the haul check: "add the legs" of a via route
+
+- **What happened.** In chat I (Claude Code) told the user, for Task 5, that the code adds the legs of a route with a stopover, so they should search each leg and add them up. The code does the opposite: `02_add_haul.py` measures origin to final destination and ignores the stopover (its docstring says so). Followed as told, about half of the 30 sample routes (all `via` routes) would have looked wrong by 5–40%, e.g. `lax_to_adl_via_akl` 13,150 km against ~13,700 km via Auckland.
+- **Cause.** I wrote the instruction from what seemed natural instead of reading the script that defines the number. The written task in `hand_checks.md` didn't define the distance either.
+- **How it was caught.** By me, when I read the sample file and the script before re-explaining Task 5, before the user had checked any route.
+- **Fix.** Corrected in chat; `hand_checks.md` Task 5 now states the definition (origin to final destination, stopover ignored; several airports in a city → their midpoint).
+- **Lesson.** An instruction for a hand check is a claim about the code and needs the same check as any other claim: read the line that computes the number before describing it.
+- **New rule?** No: covered by the skill `design-hand-check` and rule 3 in spirit; if it recurs, propose "describe a number to the user only after reading the code that computes it".

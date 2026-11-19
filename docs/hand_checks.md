@@ -62,6 +62,8 @@ For 10 rows, open the raw file `data/raw/Skytrax Airline Review Data.xlsx` at th
 
 For 10 routes, look up the distance between the two airports on a distance calculator (e.g. search "<code> to <code> distance"). Check that it's within ~5% of `distance_km`, and that `haul` is right (short < 1,500 km, medium 1,500–4,000 km, long > 4,000 km).
 
+How the distance is defined (`02_add_haul.py`): straight line from the **origin to the final destination; a stopover (`via`) is ignored**. Where a city has several airports (e.g. `london -> LGW,LHR,STN`), the midpoint of those airports is used, so compare with the city's main airport and allow a little more slack. Mark each checked route `yes` in a column `checked`; when done, the agent copies the file to `data/raw/haul_check_done.xlsx`.
+
 - Result: …
 
 ## Task 6: Headline numbers recomputed without the agent (after the full run, ~10 min)
