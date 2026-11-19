@@ -41,7 +41,7 @@ There are no tests, linter or CI.
 6. No causal claims unless the design supports them. Say "I am not sure" when you are not.
 7. **Check what a matching rule matched, not only how much** (M3, M5). For every rule that maps text to categories or entities (airport matching, recoding, trigger words, model labels, parsing model answers): print the most frequent matches per rule, and check a random sample against an outside truth before using the result. Never report a coverage or match rate without that check. Save the sample in `results/` so the user can check it too.
 8. **State the cost before adding anything** (M4, M7). Before adding a hypothesis, condition, model, tool or a hand task for the user, say what it costs (model calls, hours, the user's minutes) and which grading axis it serves, propose the smallest version that still does the job, and add it only with the user's OK.
-9. **Files the user edits by hand are `.xlsx`, never CSV** (M6).
+9. **Every file the user opens in Excel, to edit or only to read, is `.xlsx` with only the columns the task needs, never CSV** (M6, M10).
 10. **A decision written by one script must be read by the next** (M8). When a script writes a file that a later step must obey, the later script reads it and stops if it is missing.
 11. **Long runs must outlive the agent** (M9). Start them in the macOS Terminal app, not in the agent's own terminal panel; with unbuffered logging; with OneDrive syncing paused; and check the log after the first few minutes.
 

@@ -51,6 +51,6 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 
 - `plan.md` changes only for real design changes, and only after asking.
 - Log your own mistakes (M1–M9 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
-- Files the user edits by hand are `.xlsx` (rule 9); anything the user made by hand goes into `data/raw/` (no version history in `data/derived/`).
+- Every file the user opens in Excel is `.xlsx` with only the needed columns, never CSV (rule 9); anything the user made by hand goes into `data/raw/` (no version history in `data/derived/`).
 - Long runs: macOS Terminal app, OneDrive paused (rule 11).
 - Commit and push straight to `main`.
