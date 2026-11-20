@@ -24,7 +24,7 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 ## What the user does next
 
 1. All hand checks 1–6 are done (filled files in `data/raw/`); Task 6 matched H1 and H4 to every digit.
-2. Results read with the agent (2026-11-20). **Edit `writeup.md` draft 1**: the `[USER: …]` places (the reflection in your own voice, references). UI stays optional until after the draft (your decision, 2026-11-20).
+2. Results read with the agent (2026-11-20). **Edit `writeup.md` draft 1**: the `[USER: …]` places (the reflection in your own voice, references). UI built on 2026-11-20 at your request (`src/10_app.py`; start: `uv run streamlit run src/10_app.py`).
 3. Ask the professor what "generalisable agents" means; give him access to the private repo.
 
 ## What the agent does next
@@ -33,6 +33,10 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 3. Brief requirements: **run twice** (step by step with approval, then by the agent alone; list the choices made without asking) and the **fresh-session re-run** (skill `fresh-rerun`).
 4. Repo for the professor: setup guide (Ollama, model digest, `uv sync`), what happens on a digest mismatch, which outputs to commit, a README note that other hardware may match on the metrics but not answer for answer.
 5. Write-up with the user; `mistakes.md` kept current (skill `log-mistake`, M1–M11 so far). Hand-in: beginning of December.
+
+## The UI (`src/10_app.py`, optional, plan.md §9 and §14 2026-11-20)
+
+Results tab (reads `results/09_compare/`) and a new-product test: N twins from filtered real reviewers are re-asked with one added product sentence; their answers without it come from the cache, so the change is paired. Calls logged as `app_product_v1`; nothing written to `results/`. Tested headless (Streamlit `AppTest`) and in the browser. First observation (2 tests, n = 10 each): any described new feature raised ratings (lie-flat beds +0.50, free Wi-Fi +1.30, recommend 40% → 100%). Possibly the same agreeableness as H1; untested. A "placebo" product (something neutral or negative) would show whether the twins just reward any mention of something new.
 
 ## Open decisions (the user decides)
 

@@ -27,6 +27,7 @@ uv sync                          # create/refresh .venv from uv.lock
 uv run python src/01_<name>.py   # run one script
 uv add <package>                 # add a dependency (updates pyproject.toml + uv.lock = the version record)
 bash src/run_overnight.sh        # the full model run (see rule 11)
+uv run streamlit run src/10_app.py   # the optional UI (results + new-product test; needs Ollama)
 ```
 
 There are no tests, linter or CI.
