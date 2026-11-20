@@ -1,8 +1,15 @@
-# Theme for src/10_app.py. Primary colour = series slot 1 (blue) of the validated chart palette.
+# Theme for src/10_app.py. Light and dark are both defined, so the app's own toggle can switch between them
+# (it drives Streamlit's built-in theme menu). Primary colour = series slot 1 (blue) of the validated chart
+# palette, in its light and dark step.
 [theme]
-primaryColor = "#2a78d6"
 font = "sans serif"
 baseRadius = "medium"
+
+[theme.light]
+primaryColor = "#2a78d6"
+
+[theme.dark]
+primaryColor = "#3987e5"
 
 [server]
 headless = true

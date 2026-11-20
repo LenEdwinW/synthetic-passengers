@@ -39,6 +39,7 @@ import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).parent))
 make_personas = importlib.import_module("07_make_personas")   # airline display names
@@ -56,6 +57,14 @@ PURPOSE = "app_product_v1"
 MIN_TWINS = 30
 
 BLUE, ORANGE, AQUA, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#9a9993"
+LIGHT_SLOTS = ("#2a78d6", "#eb6834", "#1baf7a")   # dataviz reference palette, light steps (validated)
+DARK_SLOTS = ("#3987e5", "#d95926", "#199e70")    # same hues, dark steps (validated against the dark surface)
+
+
+def set_palette(dark):
+    """Charts use the light or the dark steps of the same three hues, following the app theme."""
+    global BLUE, ORANGE, AQUA
+    BLUE, ORANGE, AQUA = DARK_SLOTS if dark else LIGHT_SLOTS
 REAL, TWIN = "Real passengers", "Synthetic twins"
 SEAT = {"economy_class": "Economy", "premium_economy": "Premium economy", "business_class": "Business",
         "first_class": "First"}
@@ -71,16 +80,108 @@ EXAMPLES = {"📶 Free Wi-Fi": "free high-speed Wi-Fi for the whole flight",
 
 CSS = """
 <style>
-.block-container {max-width: 1150px; padding-top: 2rem;}
+/* hide Streamlit's own toolbar (Deploy button, ⋮ menu); the app's toolbar drives the same menu items */
+[data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stToolbarActions"] {display: none !important;}
+[data-testid="stMainMenuPopover"], div[data-baseweb="popover"]:has([data-testid^="stMainMenuItem"]) {opacity: 0 !important;}
+.block-container {max-width: 1150px; padding-top: 3.4rem;}
 .lead {font-size: 1.15rem; line-height: 1.55; opacity: .9;}
 .kicker {text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 600; opacity: .6;
          margin-bottom: .2rem;}
 .pill {display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600;}
-.pill.yes {background: rgba(27,175,122,.15);}
-.pill.no {background: rgba(227,73,72,.15);}
-.step {font-size: 1.6rem; font-weight: 700; color: #2a78d6; line-height: 1;}
+.pill.yes {background: rgba(27,175,122,.18);}
+.pill.no {background: rgba(227,73,72,.18);}
+.pill.maybe {background: rgba(237,161,0,.22);}
+.pill.na {background: rgba(154,153,147,.25);}
+.cards {display: grid; gap: 1rem; margin: .4rem 0 1.1rem;}
+.cards.c2 {grid-template-columns: repeat(2, minmax(0, 1fr));}
+.cards.c3 {grid-template-columns: repeat(3, minmax(0, 1fr));}
+@media (max-width: 760px) {.cards.c2, .cards.c3 {grid-template-columns: 1fr;}}
+.card {border-radius: 14px; padding: 1rem 1.15rem 1.05rem; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+       border-top: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent);}
+.card-head {display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem;}
+.card-icon {display: inline-flex; align-items: center; justify-content: center; flex: 0 0 2.1rem; height: 2.1rem;
+            border-radius: 10px; background: color-mix(in srgb, var(--accent) 22%, transparent); font-size: 1.1rem;
+            font-weight: 700;}
+.card-title {font-weight: 700; font-size: 1.03rem; line-height: 1.25;}
+.card-body {font-size: .94rem; line-height: 1.5;}
+.card-body p {margin: 0 0 .45rem;}
+.card-body ul {margin: .2rem 0 .2rem 1.1rem; padding: 0;}
+.card-here {margin-top: .55rem; padding-top: .55rem; border-top: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent);}
+.card-foot {margin-top: .6rem;}
+.banner {border-radius: 14px; padding: 1rem 1.2rem; margin: .3rem 0 1rem; font-size: 1.02rem; line-height: 1.5;
+         background: linear-gradient(90deg, rgba(42,120,214,.14), rgba(235,104,52,.12));}
 </style>
 """
+
+TOOLBAR_HTML = """
+<style>
+  body {margin: 0; background: transparent; font-family: "Source Sans Pro", "Source Sans 3", sans-serif;}
+  .bar {display: flex; gap: .4rem; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 2px;}
+  button {display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .34rem .85rem;
+          font: inherit; font-size: .86rem; cursor: pointer; border: 1px solid var(--bd); background: var(--bg);
+          color: var(--fg); transition: border-color .15s, color .15s, transform .1s;}
+  button:hover {border-color: var(--ac); color: var(--ac);}
+  button:active {transform: scale(.97);}
+  .theme {font-weight: 600; background: var(--ac); color: #fff; border-color: var(--ac);}
+  .theme:hover {color: #fff; filter: brightness(1.1);}
+  .sep {width: 1px; height: 22px; background: var(--bd); margin: 0 .25rem;}
+  .ic {font-size: 1rem; line-height: 1;}
+</style>
+<div class="bar">
+  <button data-item="rerun" title="Run the app again (shortcut R)"><span class="ic">↻</span>Rerun</button>
+  <button data-item="autoRerun" title="Rerun by itself whenever the code is saved"><span class="ic">⚡</span>Auto rerun</button>
+  <button data-item="clearCache" title="Clear the cached data (shortcut C)"><span class="ic">🧹</span>Clear cache</button>
+  <button data-item="print" title="Print this page or save it as a PDF"><span class="ic">🖨️</span>Print</button>
+  <button data-item="recordScreencast" title="Record a video of this tab"><span class="ic">⏺</span>Record screen</button>
+  <span class="sep"></span>
+  <button class="theme" id="theme" title="Switch between light and dark mode"></button>
+</div>
+<script>
+  const P = window.parent.document;
+  function isDark() {
+    const app = P.querySelector('.stApp'); if (!app) return false;
+    const m = getComputedStyle(app).backgroundColor.match(/\\d+/g);
+    return !!m && (+m[0] + +m[1] + +m[2]) / 3 < 128;
+  }
+  function paint() {
+    const d = isDark(), r = document.documentElement.style;
+    r.setProperty('--bg', d ? '#262624' : '#ffffff'); r.setProperty('--fg', d ? '#f0efec' : '#31333f');
+    r.setProperty('--bd', d ? '#4a4945' : '#d6d6d3'); r.setProperty('--ac', d ? '#3987e5' : '#2a78d6');
+    document.getElementById('theme').innerHTML = d ? '<span class="ic">☀️</span>Light mode' : '<span class="ic">🌙</span>Dark mode';
+  }
+  async function menu(item) {   // open Streamlit's hidden menu and click one of its own items
+    const b = P.querySelector('[data-testid="stMainMenuButton"]'); if (!b) return false;
+    b.click();
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 25));
+      const el = P.querySelector('[data-testid="stMainMenuItem-' + item + '"]');
+      if (el) { el.click(); return true; }
+    }
+    b.click(); return false;
+  }
+  // run after the click has finished, and from the main page: a dialog opened during the click (Record screen)
+  // would otherwise take the same click as a click outside and close at once
+  document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
+    b.blur(); window.parent.focus(); setTimeout(() => menu(b.dataset.item), 200);
+  });
+  document.getElementById('theme').onclick = async () => {
+    await menu(isDark() ? 'theme-Light' : 'theme-Dark');
+    setTimeout(() => { paint(); menu('rerun'); }, 250);   // rerun so the charts switch to that mode's colours
+  };
+  paint(); setInterval(paint, 800);
+</script>
+"""
+
+
+def cards(items, cols=3):
+    """Equal-height cards in a CSS grid. items: (icon, title, body_html, accent colour)."""
+    html = [f"<div class='cards c{cols}'>"]
+    for icon, title, body, accent in items:
+        html.append(f"<div class='card' style='--accent:{accent}'><div class='card-head'><span class='card-icon'>"
+                    f"{icon}</span><span class='card-title'>{title}</span></div><div class='card-body'>{body}</div></div>")
+    html.append("</div>")
+    st.markdown("".join(html), unsafe_allow_html=True)
+
 
 
 # ---------------------------------------------------------------------------------------------- data
@@ -90,10 +191,11 @@ def load_results():
     hyp = pd.read_csv(RES / "hypotheses.csv")
     pairs = pd.read_csv(RES / "pairs.csv")
     air = pd.read_csv(RES / "exploratory_airline_means.csv")
+    band = pd.read_csv(RES / "exploratory_by_real_band.csv", dtype={"real_band": str})
     air["airline"] = air["airline_name"].map(make_personas.airline_name)
     air["model"] = air["business_model"].map(MODEL_NAMES)
     placebo = pd.read_csv(PLACEBO) if PLACEBO.exists() else None
-    return m, hyp, pairs, air, placebo
+    return m, hyp, pairs, air, band, placebo
 
 
 @st.cache_data
@@ -208,12 +310,13 @@ def chart_gaps(m):
             rows.append({"gap": label, "who": who, "value": est(m, key),
                          "lo": m.loc[key, "ci_low"], "hi": m.loc[key, "ci_high"]})
     d = pd.DataFrame(rows)
-    enc = dict(y=alt.Y("gap:N", title=None, sort=[g for g, _ in gaps], axis=alt.Axis(labelLimit=220)),
+    enc = dict(y=alt.Y("gap:N", title=None, sort=[g for g, _ in gaps], axis=alt.Axis(labelLimit=220, labelPadding=12)),
                yOffset=alt.YOffset("who:N", sort=[REAL, TWIN]))
     bars = alt.Chart(d).mark_bar(cornerRadiusEnd=4, height={"band": 0.38}).encode(
-        x=alt.X("value:Q", title="Gap in mean rating (points)", axis=alt.Axis(gridOpacity=.3)),
+        x=alt.X("value:Q", title="Gap in mean rating (points)", axis=alt.Axis(gridOpacity=.3),
+                scale=alt.Scale(domain=[-0.5, 2.5])),
         color=alt.Color("who:N", scale=alt.Scale(domain=[REAL, TWIN], range=[BLUE, ORANGE]),
-                        legend=alt.Legend(orient="top-right", title=None, direction="vertical")),
+                        legend=alt.Legend(orient="top", title=None)),
         tooltip=[alt.Tooltip("gap:N", title="Gap"), alt.Tooltip("who:N", title=" "),
                  alt.Tooltip("value:Q", title="Points", format="+.2f"),
                  alt.Tooltip("lo:Q", title="95% CI from", format="+.2f"),
@@ -406,15 +509,13 @@ def product_tab(m, twins, placebo):
     st.markdown("<p class='lead'>Describe a new product or service. The app asks real passengers' twins about "
                 "their flight again, this time with your product on board, and shows how their answers change.</p>",
                 unsafe_allow_html=True)
-    steps = [("1", "Pick the passengers", "Choose who should answer: airline, seat class, flight length, "
-                                          "traveller type. The app draws real reviewers from the 3,000."),
-             ("2", "Add one sentence", "Each twin gets its usual prompt plus “On this flight, the airline offered "
-                                       "something new: …”. Nothing else changes, not even the random seed."),
-             ("3", "Compare", "Their answer without the product is already known. The difference per twin is the "
-                              "product's effect on <b>this model</b>.")]
-    for col, (n, t, txt) in zip(st.columns(3), steps):
-        with col.container(border=True):
-            st.markdown(f"<div class='step'>{n}</div><b>{t}</b><br>{txt}", unsafe_allow_html=True)
+    cards([("👥", "1 · Pick the passengers", "Choose who should answer: airline, seat class, flight length and "
+                                              "traveller type. The app draws real reviewers from the 3,000.", BLUE),
+           ("✍️", "2 · Add one sentence", "Each twin gets its usual prompt plus <i>“On this flight, the airline "
+                                         "offered something new: …”</i>. Nothing else changes, not even the random "
+                                         "seed.", ORANGE),
+           ("⚖️", "3 · Compare", "The twin's answer without the product is already known. The difference per twin is "
+                                "the product's effect on <b>this model</b>.", AQUA)], cols=3)
 
     with st.expander("⚠️ How far can you trust the answer? Read this first"):
         st.markdown(
@@ -431,9 +532,11 @@ def product_tab(m, twins, placebo):
     st.markdown("##### Your product")
     if "product_text" not in st.session_state:
         st.session_state["product_text"] = ""
+    st.caption("💡 **Examples only.** Click one to fill in the box below, or write your own product. The first "
+               "three are the placebo-test products, so their answers are already saved and appear instantly.")
     for col, (label, text) in zip(st.columns(len(EXAMPLES)), EXAMPLES.items()):
         col.button(label, on_click=lambda t=text: st.session_state.update(product_text=t), width="stretch")
-    text = st.text_area("Describe it as the passenger would experience it, or pick an example above",
+    text = st.text_area("Your product, described as the passenger would experience it",
                         key="product_text", placeholder="e.g. a free hot meal on every flight", max_chars=300)
 
     st.markdown("##### Who should answer?")
@@ -549,52 +652,159 @@ def show_test(t, placebo):
 def about_tab(m):
     st.markdown("<div class='kicker'>About this study</div>", unsafe_allow_html=True)
     st.subheader("Can AI “synthetic passengers” stand in for real ones?")
-    st.markdown("Vendors sell AI personas as a cheap substitute for passenger surveys. This study tests that claim "
-                "on real data, for Course 20595 Business Analytics (Bocconi).")
-    a, b = st.columns(2)
-    with a.container(border=True):
-        st.markdown(
-            "**The data**\n\n"
-            "- 64,740 Skytrax airline reviews (2015–2025), cleaned to 64,540.\n"
-            f"- A sample of **{est(m, 'n'):,.0f} reviews**: the 30 airlines with the most reviews, 100 each, "
-            "balanced by seat class and traveller type.\n"
-            "- Each review gives an overall rating (1–10) and whether the reviewer recommends the airline.")
-    with b.container(border=True):
-        st.markdown(
-            "**The twins**\n\n"
-            "- Every real reviewer gets one **digital twin**: an AI passenger with the same airline, seat class, "
-            "traveller type, route, flight length, month and aircraft.\n"
-            "- The twin is told its trip, *not* how it went, and answers the same question as the reviewer.\n"
-            "- Model: `llama3.1:8b`, run locally (nothing leaves the laptop), every answer logged.")
-    with st.container(border=True):
-        st.markdown(
-            "**The test**\n\n"
-            "Five hypotheses, each with the result that would reject it, were written down **before** any twin "
-            "answered (`plan.md` §3): twins rate higher (H1), with less spread (H2), shrink group gaps (H3), "
-            "rank airlines like real passengers (H4), and get better with more personal detail (H5). Real and "
-            "twin answers are compared pair by pair; the uncertainty comes from a bootstrap that resamples whole "
-            "airlines.")
-    with st.container(border=True):
-        st.markdown(
-            "**How it was checked**\n\n"
+    st.markdown("<div class='banner'>Vendors sell AI personas as a cheap substitute for passenger surveys. This study "
+                "tests that claim on real data: 3,000 real airline reviewers each get an AI twin, and the twins' "
+                "ratings are compared with the real ones. Course 20595 Business Analytics, Bocconi.</div>",
+                unsafe_allow_html=True)
+    cards([("🗂️", "The data",
+            "<ul><li>64,740 Skytrax airline reviews (2015–2025), cleaned to 64,540.</li>"
+            f"<li>A sample of <b>{est(m, 'n'):,.0f} reviews</b>: the 30 airlines with the most reviews, 100 each, "
+            "balanced by seat class and traveller type.</li>"
+            "<li>Each review gives an overall rating (1–10) and whether the reviewer recommends the airline.</li></ul>",
+            BLUE),
+           ("🧑‍✈️", "The twins",
+            "<ul><li>Every real reviewer gets one <b>digital twin</b>: an AI passenger with the same airline, seat "
+            "class, traveller type, route, flight length, month and aircraft.</li>"
+            "<li>The twin is told its trip, <i>not</i> how it went, and answers the reviewer's question.</li>"
+            "<li>Model: <code>llama3.1:8b</code>, run locally (nothing leaves the laptop), every answer logged.</li></ul>",
+            ORANGE),
+           ("🎯", "The test",
+            "Five hypotheses, each with the result that would reject it, were written down <b>before</b> any twin "
+            "answered (<code>plan.md</code> §3): twins rate higher (H1), with less spread (H2), shrink group gaps "
+            "(H3), rank airlines like real passengers (H4), and improve with more personal detail (H5). Real and twin "
+            "answers are compared pair by pair; the uncertainty comes from a bootstrap that resamples whole airlines.",
+            AQUA),
+           ("🔎", "How it was checked",
             "Hand checks of the cleaning, the route distances, the behaviour labels and the headline numbers "
-            "(recomputed in Excel to the last digit), an automated check that no prompt leaks the review, and a "
-            "log of every mistake the AI agent made while building this (`mistakes.md`, `docs/hand_checks.md`).")
+            "(recomputed in Excel to the last digit), an automated check that no prompt leaks the review, and a log "
+            "of every mistake the AI agent made while building this (<code>mistakes.md</code>, "
+            "<code>docs/hand_checks.md</code>).", "#6250d6")], cols=2)
+
+
+def why_tab(m, pairs, air, band, placebo):
+    l2 = pairs[pairs["level"] == "L2"]
+    real1 = (l2["overall_rating"] == 1).mean()
+    six, ones = (l2["overall"] == 6).mean(), int((l2["overall"] == 1).sum())
+    b = band.set_index("real_band")["mean_synthetic"]
+    r = air.set_index("airline_name")
+    above = int((air["mean_synthetic"] > air["mean_real"]).sum())
+    pb = placebo.set_index("product") if placebo is not None else None
+
+    st.markdown("<div class='kicker'>Why the twins fail</div>", unsafe_allow_html=True)
+    st.subheader("Nine reasons synthetic passengers don't work here")
+    st.markdown("<div class='banner'>The research on AI “respondents” names several reasons why they drift from real "
+                "people. Each card below gives one reason and <b>what this study shows about it</b>. The tag says how "
+                "sure that is: <span class='pill yes'>tested here</span> = a result of this study, "
+                "<span class='pill maybe'>seen here</span> = the data fits it but it wasn't tested directly, "
+                "<span class='pill na'>not tested here</span> = a known risk this study couldn't check.</div>",
+                unsafe_allow_html=True)
+
+    def body(what, here, tag):
+        cls, lab = {"yes": ("yes", "tested here"), "maybe": ("maybe", "seen here"), "na": ("na", "not tested here")}[tag]
+        return (f"<p>{what}</p><div class='card-here'><b>In this study:</b> {here}</div>"
+                f"<div class='card-foot'><span class='pill {cls}'>{lab}</span></div>")
+
+    placebo_txt = (f"free Wi-Fi raised the twins' rating by {pb.loc['positive', 'mean_change']:+.2f}, a €20 carry-on fee "
+                   f"lowered it by only {pb.loc['negative', 'mean_change']:+.2f} (though recommendations fell from "
+                   f"{pb.loc['negative', 'recommend_without']:.0%} to {pb.loc['negative', 'recommend_with']:.0%}). "
+                   "The rating goes up easily and hardly down." if pb is not None else "see the placebo test.")
+    noise_txt = (f"adding one irrelevant sentence changed most twins' ratings: only "
+                 f"{pb['share_same'].min():.0%}–{pb['share_same'].max():.0%} kept theirs." if pb is not None else "")
+    cards([
+        ("🙈", "They never saw the flight",
+         body("A twin knows the trip (airline, seat, route, date) but not what happened: the delay, the lost bag, the "
+              "kind crew. Those are what drive a real rating.",
+              f"the twins' mean barely moves with the real rating: <b>{b['1']:.2f}</b> for passengers who gave a 1, "
+              f"<b>{b['10']:.2f}</b> for those who gave a 10. They carry almost no information about the individual "
+              "flight.", "yes"), BLUE),
+        ("📣", "Reviewers are not average passengers",
+         body("People who write online reviews had strong experiences, mostly bad ones. An AI asked to “be a passenger” "
+              "imitates a typical traveller, not an angry reviewer.",
+              f"<b>{real1:.0%}</b> of the real reviewers gave a 1, the twins <b>{ones}</b> times out of 3,000. Part "
+              "of the gap is the real side being extreme, not only the AI being wrong.", "maybe"), ORANGE),
+        ("📉", "The “average voice”: too little variety",
+         body("Language models produce the most likely answer, so their answers cluster around the middle and lose "
+              "the spread of real opinions (Bisbee et al. 2024).",
+              f"the twins' spread is <b>{est(m, 'sd_ratio'):.0%}</b> of the real one (H2), and <b>{six:.0%}</b> of "
+              "their answers are a 6.", "yes"), AQUA),
+        ("😊", "Trained to be pleasant",
+         body("Chat models are tuned to be agreeable and positive; they tend to tell people what sounds nice "
+              "(sycophancy, Sharma et al. 2023).",
+              f"the twins rate {est(m, 'bias_mean_diff'):+.2f} points higher than the real passengers (H1), and in the "
+              f"placebo test {placebo_txt}", "yes"), "#eda100"),
+        ("🌍", "A WEIRD view of the world",
+         body("Most training text is English and Western, so models answer like <b>W</b>estern, <b>E</b>ducated, "
+              "<b>I</b>ndustrialised, <b>R</b>ich and <b>D</b>emocratic people (Atari et al. 2023). Their picture of "
+              "an airline is the one in English-language media.",
+              f"the twins put globally famous names on top (Singapore Airlines rank "
+              f"{r.loc['singapore-airlines', 'rank_synthetic']:.0f}, Qatar {r.loc['qatar-airways', 'rank_synthetic']:.0f}) "
+              f"and miss the two airlines real reviewers liked best, China Southern (real rank "
+              f"{r.loc['china-southern-airlines', 'rank_real']:.0f} → twin {r.loc['china-southern-airlines', 'rank_synthetic']:.0f}) "
+              f"and Garuda Indonesia ({r.loc['garuda-indonesia', 'rank_real']:.0f} → "
+              f"{r.loc['garuda-indonesia', 'rank_synthetic']:.0f}). Not tested directly: that needs each airline's "
+              "home region or media presence. The real side is English-language Skytrax reviewers, so it is skewed too.",
+              "maybe"), "#6250d6"),
+        ("🏷️", "They rate the brand, not the trip",
+         body("Without the experience, the model falls back on what it knows: an airline's reputation.",
+              f"airline ranking agreement is only ρ = <b>{est(m, 'spearman_rho_airlines'):.2f}</b> (H4); "
+              f"{above} of 30 airlines get a higher mean from the twins, off by {est(m, 'mae_airline_means'):.2f} "
+              "points on average.", "yes"), "#e87ba4"),
+        ("🧩", "Stereotypes instead of individuals",
+         body("Personas reproduce what a group is “supposed” to think and flatten differences between and within groups "
+              "(Wang, Morgenstern & Dickerson 2025).",
+              f"the business-vs-economy gap shrinks to <b>{est(m, 'gap_ratio_business_vs_economy_class'):.0%}</b> of "
+              f"its real size (H3). Telling a twin it holds elite status made it more positive "
+              f"({est(m, 'h5_bias_L2'):+.2f} → {est(m, 'h5_bias_L3'):+.2f} points too high) and its error larger "
+              "(H5): status reads as “valued customer”, while real status holders often wrote to complain.", "yes"),
+         "#008300"),
+        ("🎲", "A small model gives noisy answers",
+         body("An 8-billion-parameter model on a laptop, sampling at temperature 0.8, gives different answers to "
+              "almost the same question. Larger models may do better.",
+              f"{noise_txt} Single answers are noise; only averages over 30+ twins mean anything. Whether a larger "
+              "model would pass the tests was not tried.", "maybe"), "#e34948"),
+        ("🕰️", "Frozen in time",
+         body("A model only knows the world up to its training cut-off (for llama3.1, about the end of 2023). It "
+              "cannot know a later change in service, and it may have read some of these reviews in training.",
+              "a planned check (error before vs after the cut-off, <code>plan.md</code> §9) was kept optional and "
+              "not done.", "na"), GREY),
+    ], cols=2)
+
+    st.markdown("<div class='kicker'>So what?</div>", unsafe_allow_html=True)
+    st.subheader("What this means for an airline")
+    cards([("⛔", "Don't use them for",
+            "<ul><li>predicting how satisfied passengers will be (levels)</li><li>ranking your airline against "
+            "competitors</li><li>sizing differences between customer groups</li></ul>", "#e34948"),
+           ("🧪", "Maybe for",
+            "<ul><li>brainstorming what passengers might mention</li><li>a first check of the <i>direction</i> of a "
+            "clear benefit or cost, read from the recommendation share</li><li>always with 30+ twins and a placebo "
+            "product next to it</li></ul>", "#eda100"),
+           ("✅", "Do instead",
+            "<ul><li>ask a small sample of real passengers</li><li>if twins are used at all, first compare them with "
+            "real ratings, as this study does, before trusting them (a correction was not tested here)</li></ul>",
+            "#008300")], cols=3)
+    st.caption("Sources: Bisbee et al. (2024); Wang, Morgenstern & Dickerson (2025); Argyle et al. (2023), all from the "
+               "course reading list. Atari et al. (2023), “Which humans?”, and Sharma et al. (2023) on sycophancy are "
+               "outside the list. Every number on this page is read from `results/09_compare/` and "
+               "`results/11_placebo/`.")
 
 
 def main():
     st.set_page_config(page_title="Synthetic passengers", page_icon="✈️", layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
+    set_palette(getattr(st.context.theme, "type", None) == "dark")
+    components.html(TOOLBAR_HTML, height=44)
     st.title("✈️ Synthetic passengers")
     st.caption("Do AI twins of real airline reviewers rate their flights like the real passengers did?")
-    m, hyp, pairs, air, placebo = load_results()
+    m, hyp, pairs, air, band, placebo = load_results()
     twins = load_twins()
-    t1, t2, t3 = st.tabs(["📊 Results", "🧪 Try a new product", "ℹ️ About the study"])
+    t1, t2, t3, t4 = st.tabs(["📊 Results", "🔍 Why the twins fail", "🧪 Try a new product", "ℹ️ About the study"])
     with t1:
         results_tab(m, hyp, pairs, air)
     with t2:
-        product_tab(m, twins, placebo)
+        why_tab(m, pairs, air, band, placebo)
     with t3:
+        product_tab(m, twins, placebo)
+    with t4:
         about_tab(m)
 
 
