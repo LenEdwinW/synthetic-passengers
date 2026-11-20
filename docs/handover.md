@@ -24,7 +24,7 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 ## What the user does next
 
 1. All hand checks 1–6 are done (filled files in `data/raw/`); Task 6 matched H1 and H4 to every digit.
-2. Results read with the agent (2026-11-20). Next: the write-up.
+2. Results read with the agent (2026-11-20). **Edit `writeup.md` draft 1**: the `[USER: …]` places (the reflection in your own voice, references). UI stays optional until after the draft (your decision, 2026-11-20).
 3. Ask the professor what "generalisable agents" means; give him access to the private repo.
 
 ## What the agent does next

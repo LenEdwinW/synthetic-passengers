@@ -14,6 +14,10 @@ Kept with the skill `trace-number`. Every number: the file and script that made 
 | 41% / 31% | share recommending, real / synthetic | `metrics.csv` (`recommend_share_real`, `recommend_share_synthetic`) | `src/09_compare.py` | 0.4090 / 0.3073 | |
 | 5.99 / 6.23 / 6.54 / 6.42 / 6.67 | EXPLORATORY: mean synthetic rating for real ratings 1 / 2–3 / 4–7 / 8–9 / 10 (n 1,069 / 509 / 484 / 567 / 371) | `results/09_compare/exploratory_by_real_band.csv` | `src/09_compare.py` | 5.99 / 6.23 / 6.54 / 6.42 / 6.67 (`pd.cut` on `pairs.csv`, computed before the table existed) | |
 | 1 → 22, 2 → 12 | EXPLORATORY: real rank → synthetic rank of China Southern (7.88 vs 5.69) and Garuda (7.86 vs 6.60) | `results/09_compare/exploratory_airline_means.csv` | `src/09_compare.py` | 7.88 / 5.69 and 7.86 / 6.60 (groupby on `pairs.csv`) | |
+| +2.16 / +2.57 | H5 subset (n = 82): mean synthetic − real, L2 / L3 | `metrics.csv` (`h5_bias_L2` 2.1585, `h5_bias_L3` 2.5732) | `src/09_compare.py` | 6.35 − 4.20 and 6.77 − 4.20 on `pairs.csv` (rounded means; 2.1585 / 2.5732 to 4 decimals) | |
+| 64,740 → 64,540; 61,927 | raw reviews → after cleaning; eligible | `results/01_clean_reviews/cleaning_log.csv`; `results/03_describe/data_report.md` | `src/01_clean_reviews.py`, `src/03_describe.py` | 61,927 recomputed from `task3_check.xlsx` (2026-11-19) | |
+| 0.73 / 0.45 / 0.41 | κ on the enriched half: loyalty status / travel party / airline familiarity | `results/06_check_behaviour/kept_traits.csv` | `src/06_check_behaviour.py` | not recomputed (the script scores the user's own sheet) | |
+| 69 / 6 of 82; 4 of 27 | disagreements the user resolved for Claude / for the model; checked agreements overturned | `results/06_check_behaviour/report.md` | `src/06_check_behaviour.py` | summed from the report's per-trait counts: 29+6+34, 2+2+2, 35+9+38; 0+1+1+1+0+1, 5+5+5+5+5+2 | |
 
 The CIs are from the script's cluster bootstrap (2,000 resamples by airline, seed 20595) and were not recomputed independently; rerunning the script reproduced them exactly.
 

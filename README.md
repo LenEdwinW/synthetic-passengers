@@ -9,6 +9,7 @@ my-analysis/
 ├── README.md        this map
 ├── plan.md          the research question, hypotheses, design, and decision log (the plan governs the analysis)
 ├── mistakes.md      where the agent went wrong, how it was caught, the lesson (graded: reflection)
+├── writeup.md       the final project text: analysis, reflection, verification (draft 1, 2026-11-20)
 ├── AGENTS.md        the single instruction file for any AI agent: project, commands, all rules, the skills list
 ├── CLAUDE.md        one line, `@AGENTS.md`, so Claude Code loads AGENTS.md
 ├── .claude/skills/  repeatable procedures, one SKILL.md each: log-mistake, trace-number, design-hand-check,
