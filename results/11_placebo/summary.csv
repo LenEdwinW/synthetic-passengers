@@ -1,3 +1,4 @@
 product,description,n,invalid,mean_without,mean_with,mean_change,ci_low,ci_high,share_up,share_same,share_down,recommend_without,recommend_with
 neutral,a new logo printed on the headrest covers,30,0,6.367,6.433,0.067,-0.467,0.6,0.4,0.267,0.333,0.333,0.267
 negative,a fee of 20 euros for every carry-on bag,30,0,6.367,6.167,-0.2,-0.667,0.267,0.333,0.3,0.367,0.333,0.0
+positive,free high-speed Wi-Fi for the whole flight,30,0,6.367,8.067,1.7,1.267,2.1,0.767,0.233,0.0,0.333,1.0

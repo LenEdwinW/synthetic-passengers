@@ -1,7 +1,7 @@
 """11_placebo.py: do the twins reward ANY new product they are told about? (exploratory, 2026-11-20)
 
 Why: in two UI tests (src/10_app.py) both products raised the twins' ratings (lie-flat beds, free Wi-Fi).
-If a neutral or a clearly negative "product" also raises them, the new-product test mostly measures the
+If a neutral or a clearly negative "product" also raises them (and a positive control, on the same twins, raises them more), the new-product test mostly measures the
 model's agreeableness, not the product. Added at the user's OK (2026-11-20); not one of H1-H5.
 
 Input   data/derived/sample.csv, prompts.jsonl, synthetic.csv   (as in 10_app.py)
@@ -37,6 +37,9 @@ PURPOSE = "app_product_v1"
 PRODUCTS = {  # kind -> description, as a user would type it into the UI
     "neutral": "a new logo printed on the headrest covers",
     "negative": "a fee of 20 euros for every carry-on bag",
+    # positive control, added 2026-11-20 at the user's OK; worded exactly as typed in the UI test, so those
+    # calls come from the cache. Last in the list, so the bootstrap draws for the two products above are unchanged.
+    "positive": "free high-speed Wi-Fi for the whole flight",
 }
 
 

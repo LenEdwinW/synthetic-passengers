@@ -20,6 +20,7 @@ Kept with the skill `trace-number`. Every number: the file and script that made 
 | 69 / 6 of 82; 4 of 27 | disagreements the user resolved for Claude / for the model; checked agreements overturned | `results/06_check_behaviour/report.md` | `src/06_check_behaviour.py` | summed from the report's per-trait counts: 29+6+34, 2+2+2, 35+9+38; 0+1+1+1+0+1, 5+5+5+5+5+2 | |
 | +0.07 [−0.47, +0.60]; −0.20 [−0.67, +0.27] | EXPLORATORY placebo: mean rating change, same 30 twins, neutral (logo on headrest covers) / negative (€20 carry-on fee) | `results/11_placebo/summary.csv` | `src/11_placebo.py` | point estimates recomputed from `results/11_placebo/pairs.csv` (value counts of the paired change: neutral sum +2 / 30, negative −6 / 30) | |
 | 33% → 0% | EXPLORATORY placebo: twins recommending, without → with the carry-on fee | `results/11_placebo/summary.csv` | `src/11_placebo.py` | not recomputed | |
+| +1.70 [+1.27, +2.10]; 33% → 100% | EXPLORATORY placebo, positive control (free high-speed Wi-Fi), same 30 twins: mean rating change; recommending | `results/11_placebo/summary.csv` | `src/11_placebo.py` | +1.70 recomputed from `results/11_placebo/pairs.csv` | |
 
 The CIs are from the script's cluster bootstrap (2,000 resamples by airline, seed 20595) and were not recomputed independently; rerunning the script reproduced them exactly.
 
