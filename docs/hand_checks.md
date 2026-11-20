@@ -76,4 +76,4 @@ No filter needed (the file holds only L2). Then:
 
 Compare with `results/09_compare/metrics.csv`. The agent records both values in `docs/numbers_traced.md` (skill `trace-number`).
 
-- Result: …
+- Result (2026-11-20): **done, both match to every digit shown.** Mean paired difference (H1) = 1.756666667 (`metrics.csv`: 1.7567); Spearman ρ of the 30 airline means via `RANK.AVG` + `CORREL` (H4) = 0.489541611 (`metrics.csv`: 0.4895). The user's workbook is saved as `data/raw/task6_check_done.xlsx`; recorded in `docs/numbers_traced.md`.
