@@ -18,6 +18,8 @@ my-analysis/
 │   ├── taxonomy.json    every category and its allowed codes; scripts and prompts read it
 │   ├── codebook.md      labelling rules for the 3 behaviours (for the model, the second coder and the user's check)
 │   ├── hand_checks.md   the user's hand tasks and what they found (verification evidence)
+│   ├── after_run_check.md  agent's checks of the overnight run (log, invalid answers, leaks, 10 calls read)
+│   ├── numbers_traced.md   headline numbers with source and independent recomputation (skill trace-number)
 │   └── handover.md      state and open points for a new chat
 │
 ├── data/

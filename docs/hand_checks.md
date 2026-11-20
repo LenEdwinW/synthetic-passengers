@@ -68,9 +68,9 @@ How the distance is defined (`02_add_haul.py`): straight line from the **origin 
 
 ## Task 6: Headline numbers recomputed without the agent (after the full run, ~10 min)
 
-**File:** `results/09_compare/pairs.csv` (one row per review × persona level: real and synthetic rating)
+**File:** `results/09_compare/task6_check.xlsx` (made by `09_compare.py`: the 3,000 L2 pairs only, columns `raw_row`, `airline_name`, `overall_rating` = the real rating, `overall` = the synthetic rating; xlsx under rule 9)
 
-In Excel, filter `level` = L2, then:
+No filter needed (the file holds only L2). Then:
 1. The mean of (`overall` − `overall_rating`): the mean paired difference (H1).
 2. Per airline, the mean of `overall_rating` and of `overall`; then Spearman's ρ between the two columns of 30 airline means (H4): rank both columns with `RANK.AVG` and take `CORREL` of the ranks.
 

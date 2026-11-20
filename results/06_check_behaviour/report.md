@@ -24,6 +24,6 @@ Made by `src/06_check_behaviour.py`. Truth = the user's code where checked (all 
 
 **Cue gate (random half):** travel_party: 2 of 14 true cases had no cue word; loyalty_status: 1 of 3 true cases had no cue word; airline_familiarity: 4 of 15 true cases had no cue word
 
-**Leakage check:** not run yet; needs the full `behaviour.csv` (05 without --handlabel).
+**Leakage check:** R² 0.274 with L2 attributes, 0.276 with the traits added (Δ +0.001; flag if > 0.1): not flagged.
 
 Caveat: agreements that were not checked are assumed correct; `agreement_check.csv` shows how often a checked agreement was wrong. Both coders are models, so errors they share are only caught by that sample.

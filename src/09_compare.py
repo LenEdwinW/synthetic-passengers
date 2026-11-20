@@ -4,6 +4,7 @@ Input   data/derived/synthetic.csv              (08_run_personas.py) raw_row, le
         data/derived/sample.csv                 (04_sample.py) the real answers and segments
         data/raw/airline_business_model.csv     (user-checked; semicolon-separated)
 Output  results/09_compare/pairs.csv            one row per review x level: real and synthetic answer
+        results/09_compare/task6_check.xlsx     L2 pairs, 4 columns, for the user's Excel recomputation (hand check Task 6; rule 9)
         results/09_compare/metrics.csv          every metric with its 95% cluster-bootstrap CI
         results/09_compare/hypotheses.csv       verdict per hypothesis, by the rules fixed in plan.md §3
         results/09_compare/report.md            the numbers in words, generated here
@@ -199,6 +200,10 @@ def main():
 
     df = load(args.pilot)
     df.to_csv(out / "pairs.csv", index=False)
+    if not args.pilot:  # hand check Task 6: only the columns needed, as xlsx (AGENTS.md rule 9, M10)
+        t6 = df[df["level"] == "L2"][["raw_row", "airline_name", "overall_rating", "overall"]]
+        t6.to_excel(out / "task6_check.xlsx", index=False, sheet_name="L2_pairs")
+        print(f"[export] task6_check.xlsx: {len(t6):,} L2 rows of {len(df):,} pairs")
     m = all_metrics(df)
     boot = bootstrap(df)
     ci = pd.DataFrame({"estimate": pd.Series(m), "ci_low": boot.quantile(0.025), "ci_high": boot.quantile(0.975)})

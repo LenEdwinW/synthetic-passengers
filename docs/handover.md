@@ -1,4 +1,4 @@
-# Handover (updated 2026-11-19, midday; written with the skill `handover`)
+# Handover (updated 2026-11-20, morning; written with the skill `handover`)
 
 For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only imports it) and `plan.md` first. This file is the current state and the road to the hand-in.
 
@@ -16,24 +16,24 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 |---|---|---|
 | Clean, haul, data report, sample | `01`–`04` | done |
 | Behaviour check of the 200 (Llama + blind Claude coder + the user's 109-item sheet) | `05 --handlabel`, `06` | done: only `loyalty_status` kept (κ 0.73 on the enriched half); `travel_party` 0.45 and `airline_familiarity` 0.41 dropped (`results/06_check_behaviour/kept_traits.csv`) |
-| L2 personas (3,000) | `08` via `src/run_overnight.sh` | **partly done**: 2,041 of 3,000 answers in the cache (`data/derived/model_calls.jsonl`); the first run was killed at 01:41 by a Claude app restart (M9) |
-| Extraction (3,000), leakage check, L3 personas, analysis H1–H5 | `05` → `06` → `07` → `08` → `09` via `src/run_overnight.sh` | **next: tonight** (~4.5 h) |
+| L2 personas, extraction, leakage check, L3, analysis H1–H5 | `05`–`09` via `src/run_overnight.sh` | **done** (2026-11-19 22:31 → 2026-11-20 02:23, no stop): 3,000 L2 + 82 L3 answers, 0 invalid; leak check 0 problems; leakage ΔR² 0.0014, not flagged. Checks: `docs/after_run_check.md` |
+| Headline numbers traced | `docs/numbers_traced.md` | **done** by the agent (all equal `results/09_compare/metrics.csv`); the user's Excel column waits on Task 6 |
+
+First results (`results/09_compare/hypotheses.csv`, not yet read with the user): H1 supported (+1.76), H2 supported (SD ratio 0.42), H3 compressed only for business vs economy, H4 rejected (ρ 0.49), H5 rejected (n = 82).
 
 ## What the user does next
 
-1. **Tonight:** plug in the Mac, keep Ollama open, pause OneDrive syncing (menu bar → Pause syncing → 24 h), then in the **macOS Terminal app** (not the Claude panel):
-   `cd ~/Library/CloudStorage/OneDrive-Personal/1_Studium/2_Master/20595_BusinessAnalytics/Individual_AI_Assignment/my-analysis && bash src/run_overnight.sh`
-   Then tell the agent it started. If it stops, the same command resumes from the cache.
-2. After the run: Task 6, the headline recomputed in Excel (~10 min, `docs/hand_checks.md`). Hand checks 3, 4, 5 are done (2026-11-19, all match; filled files in `data/raw/`).
+1. **Task 6** (~10 min): the headline recomputed in Excel from `results/09_compare/task6_check.xlsx` (`docs/hand_checks.md`). Hand checks 1–5 are done (filled files in `data/raw/`).
+2. Read `results/09_compare/report.md` with the agent.
 3. Ask the professor what "generalisable agents" means; give him access to the private repo.
 
 ## What the agent does next
 
-1. **Before the run:** the pre-flight checks of the skill `long-model-run`; a few minutes after the start, read the log (`data/derived/logs/`) and report the speed.
-2. **After the run:** the skill's after-run checks (log, invalid answers, leak and leakage checks, 10 prompts and answers read by hand), then read `results/09_compare/report.md` with the user; every quoted number via `trace-number`; no causal claims.
+1. Record Task 6 in `docs/hand_checks.md` and the user column of `docs/numbers_traced.md`.
+2. Read `results/09_compare/report.md` with the user; every quoted number via `trace-number`; no causal claims. Note for the limitations: 85 of 3,000 prompts have odd route text from the raw data (`docs/after_run_check.md` §5).
 3. Brief requirements: **run twice** (step by step with approval, then by the agent alone; list the choices made without asking) and the **fresh-session re-run** (skill `fresh-rerun`).
 4. Repo for the professor: setup guide (Ollama, model digest, `uv sync`), what happens on a digest mismatch, which outputs to commit, a README note that other hardware may match on the metrics but not answer for answer.
-5. Write-up with the user; `mistakes.md` kept current (skill `log-mistake`). Hand-in: beginning of December.
+5. Write-up with the user; `mistakes.md` kept current (skill `log-mistake`, M1–M11 so far). Hand-in: beginning of December.
 
 ## Open decisions (the user decides)
 
@@ -50,7 +50,7 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 ## Rules that are easy to forget
 
 - `plan.md` changes only for real design changes, and only after asking.
-- Log your own mistakes (M1–M9 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
+- Log your own mistakes (M1–M11 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
 - Every file the user opens in Excel is `.xlsx` with only the needed columns, never CSV (rule 9); anything the user made by hand goes into `data/raw/` (no version history in `data/derived/`).
 - Long runs: macOS Terminal app, OneDrive paused (rule 11).
 - Commit and push straight to `main`.

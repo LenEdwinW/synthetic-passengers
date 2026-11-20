@@ -1,0 +1,17 @@
+variable,code,n,share
+travel_party,not_mentioned,2816,0.9387
+travel_party,with_children,115,0.0383
+travel_party,adults_only,58,0.0193
+travel_party,with_elderly_or_reduced_mobility,11,0.0037
+loyalty_status,not_mentioned,2918,0.9727
+loyalty_status,member_with_status,54,0.018
+loyalty_status,member,28,0.0093
+airline_familiarity,not_mentioned,2654,0.8847
+airline_familiarity,repeat_customer,260,0.0867
+airline_familiarity,first_time_on_airline,86,0.0287
+any trait (trait subset),,567,0.189
+invalid after retry,,0,0.0
+retried,,0,0.0
+reviews without any cue word (not sent),,1179,0.393
+codes downgraded by the evidence rule,,786,0.0873
+mean seconds per call (sent calls),,1821,6.09
