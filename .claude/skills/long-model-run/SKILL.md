@@ -14,7 +14,7 @@ On 2026-11-19 the overnight run was killed at 01:41 by a restart of the agent's 
 1. Ollama answers: `curl -s localhost:11434/api/version`.
 2. The model digest is the one in `plan.md` §5.4: `ollama list` shows `llama3.1:8b  46e0c10c039e`.
 3. On AC power: `pmset -g batt`.
-4. The cache is whole: every line of `data/derived/model_calls.jsonl` parses, keys are unique, and there is no OneDrive conflict copy (`ls data/derived | grep " 2"`). If there is one, merge records missing from the main file back in (back up both first), then delete the copy.
+4. The cache is whole: every line of `data/derived/model_calls.jsonl` parses, keys are unique (except 20 known duplicates from the UI, M12, with identical answers), and there is no OneDrive conflict copy (`ls data/derived | grep " 2"`). If there is one, merge records missing from the main file back in (back up both first), then delete the copy.
 5. Inputs the run depends on exist (e.g. `results/06_check_behaviour/kept_traits.csv`; AGENTS.md rule 10).
 6. Estimate the time from the cache: calls still to do × measured seconds per call (from the `seconds` field of recent calls).
 

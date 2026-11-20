@@ -16,7 +16,7 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M7 a 2–3 h hand task | 8 | `design-hand-check` | M7: second coder + blind 109-item sheet |
 | M8 L3 ignored the check result | 10 | | M8: `07` reads `kept_traits.csv` |
 | M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
-| all (the reflection itself) | | `log-mistake` | M1–M11 |
+| all (the reflection itself) | | `log-mistake` | M1–M12 |
 
 The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
 
@@ -146,3 +146,13 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 - **Fix.** Corrected in chat; `hand_checks.md` Task 5 now states the definition (origin to final destination, stopover ignored; several airports in a city → their midpoint).
 - **Lesson.** An instruction for a hand check is a claim about the code and needs the same check as any other claim: read the line that computes the number before describing it.
 - **New rule?** No: covered by the skill `design-hand-check` and rule 3 in spirit; if it recurs, propose "describe a number to the user only after reading the code that computes it".
+
+## M12 (2026-11-20) The UI re-sent 20 model calls that were already in the log
+
+- **What happened.** I (Claude Code) wrapped the model client in the UI (`src/10_app.py`) in Streamlit's `st.cache_resource`, so one client lived for the whole app session. Its cache was read from `data/derived/model_calls.jsonl` once, when the app started. Later, `src/11_placebo.py` logged 20 more free-Wi-Fi answers. When the Wi-Fi example was run in the app, the client didn't know them and sent the 20 calls again (about 1.5 min of laptop time). The log now holds 20 duplicate keys.
+- **Cause.** I treated the cache as fixed while the app runs, but another script writes to the same log. A cached object is a copy of the file at one moment, and nothing told it the file had changed.
+- **How it was caught.** By me, in the browser check: the progress bar showed new calls for a test whose answers I knew were all logged. Afterwards, every one of the 20 duplicate records was compared with the first: the answers are identical (same prompt and seed give the same answer), so no result changed.
+- **Fix.** The app creates a fresh client for each test, which re-reads the log. Checked: repeating the Wi-Fi test sends 0 calls (log still 5,083 lines). The 20 duplicates stay in the log (it is append-only; `load_cache` keeps one record per key), so the pre-flight check "keys are unique" in the skill `long-model-run` will now report 20 known duplicates.
+- **Lesson.** A cache copied into memory goes stale when another process writes the source. Re-read shared files at the moment they are used, or check they haven't changed.
+- **New rule?** No, unless it recurs: it is specific to a long-lived app sharing a file with scripts.
+

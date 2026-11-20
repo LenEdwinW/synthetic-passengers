@@ -1,12 +1,15 @@
 """10_app.py: a small UI for the results and for trying a new product on the synthetic passengers.
 
-Optional part of plan.md §9 (built 2026-11-20 at the user's request, after draft 1 of the write-up).
-It is NOT part of the analysis: it adds no numbers to results/ and changes no file the analysis reads.
+Optional part of plan.md §9 (built 2026-11-20 at the user's request, after draft 1 of the write-up; redesigned
+the same day: interactive charts, explanations). It is NOT part of the analysis: it adds no numbers to results/
+and changes no file the analysis reads. Every number it shows is read from results/ or computed for display
+from results/09_compare/pairs.csv; numbers for the write-up come from the results files themselves (rule 3).
 
-Input   results/09_compare/hypotheses.csv, metrics.csv, exploratory_*.csv, fig_*.png   (09_compare.py)
-        data/derived/sample.csv       the 3,000 real reviewers (04_sample.py)
-        data/derived/prompts.jsonl    their L2 persona prompts (07_make_personas.py)
-        data/derived/synthetic.csv    their L2 answers WITHOUT the product (08_run_personas.py)
+Input   results/09_compare/hypotheses.csv, metrics.csv, pairs.csv, exploratory_airline_means.csv   (09_compare.py)
+        results/11_placebo/summary.csv   the placebo benchmark for the product test (11_placebo.py)
+        data/derived/sample.csv          the 3,000 real reviewers (04_sample.py)
+        data/derived/prompts.jsonl       their L2 persona prompts (07_make_personas.py)
+        data/derived/synthetic.csv       their L2 answers WITHOUT the product (08_run_personas.py)
 Output  none on disk except the model calls, which llm_log.py appends to data/derived/model_calls.jsonl
         (purpose "app_product_v1"); the user can download the answers of one test as .xlsx (rule 9).
 
@@ -19,17 +22,20 @@ How a product test works:
   3. The twin is asked again with ONE added sentence describing the product; same prompt otherwise,
      same seed, same temperature. So the two answers differ only by that sentence (as L2 vs. L3 in H5).
   4. Reported: the mean paired change (with a percentile bootstrap CI over the N twins), the recommend
-     share with and without, and the real reviewers' own ratings for scale.
+     share with and without, the real reviewers' own ratings for scale, and the placebo benchmark.
 The analysis found the twins unreliable (no usable levels or ranking; gaps compressed), so every test
 result is shown with that warning, taken live from results/09_compare/metrics.csv.
+
+Chart colours: the validated reference palette of the dataviz skill (slots 1-3, checked light and dark,
+all pairs): blue = real passengers / with product, orange = synthetic twins, aqua = third category.
 """
 
 import importlib
 import io
-import json
 import sys
 from pathlib import Path
 
+import altair as alt
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -39,6 +45,7 @@ make_personas = importlib.import_module("07_make_personas")   # airline display 
 run_personas = importlib.import_module("08_run_personas")     # SCHEMA, TEMPERATURE, valid()
 
 RES = Path("results/09_compare")
+PLACEBO = Path("results/11_placebo/summary.csv")
 SAMPLE = Path("data/derived/sample.csv")
 PROMPTS = Path("data/derived/prompts.jsonl")
 SYNTH = Path("data/derived/synthetic.csv")
@@ -47,22 +54,46 @@ PURPOSE = "app_product_v1"
 # At least 30 twins per test: adding ANY sentence reshuffles single answers (only 23-30% keep their
 # rating in results/11_placebo/), so with 10 twins the noise is as large as a real effect.
 MIN_TWINS = 30
+
+BLUE, ORANGE, AQUA, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#9a9993"
+REAL, TWIN = "Real passengers", "Synthetic twins"
 SEAT = {"economy_class": "Economy", "premium_economy": "Premium economy", "business_class": "Business",
         "first_class": "First"}
 HAUL = {"short_haul": "Short haul (< 1,500 km)", "medium_haul": "Medium haul (1,500–4,000 km)",
         "long_haul": "Long haul (> 4,000 km)", "unknown": "Unknown distance"}
 TRAVELLER = {"solo_leisure": "Solo leisure", "couple_leisure": "Couple leisure", "family_leisure": "Family leisure",
              "business": "Business trip"}
+MODEL_NAMES = {"full_service": "Full-service", "low_cost": "Low-cost", "hybrid": "Hybrid"}
+EXAMPLES = {"📶 Free Wi-Fi": "free high-speed Wi-Fi for the whole flight",
+            "🧳 Carry-on fee": "a fee of 20 euros for every carry-on bag",
+            "🎨 New headrest logo": "a new logo printed on the headrest covers",
+            "🛏️ Lie-flat beds": "lie-flat beds with direct aisle access for every seat"}
+
+CSS = """
+<style>
+.block-container {max-width: 1150px; padding-top: 2rem;}
+.lead {font-size: 1.15rem; line-height: 1.55; opacity: .9;}
+.kicker {text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 600; opacity: .6;
+         margin-bottom: .2rem;}
+.pill {display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600;}
+.pill.yes {background: rgba(27,175,122,.15);}
+.pill.no {background: rgba(227,73,72,.15);}
+.step {font-size: 1.6rem; font-weight: 700; color: #2a78d6; line-height: 1;}
+</style>
+"""
 
 
 # ---------------------------------------------------------------------------------------------- data
 @st.cache_data
 def load_results():
-    m = pd.read_csv(RES / "metrics.csv", index_col="metric")["estimate"]
+    m = pd.read_csv(RES / "metrics.csv", index_col="metric")
     hyp = pd.read_csv(RES / "hypotheses.csv")
-    band = pd.read_csv(RES / "exploratory_by_real_band.csv")
+    pairs = pd.read_csv(RES / "pairs.csv")
     air = pd.read_csv(RES / "exploratory_airline_means.csv")
-    return m, hyp, band, air
+    air["airline"] = air["airline_name"].map(make_personas.airline_name)
+    air["model"] = air["business_model"].map(MODEL_NAMES)
+    placebo = pd.read_csv(PLACEBO) if PLACEBO.exists() else None
+    return m, hyp, pairs, air, placebo
 
 
 @st.cache_data
@@ -83,8 +114,9 @@ def load_twins():
     return df
 
 
-@st.cache_resource
 def get_llm():
+    """A fresh LLM per test, so its cache is re-read from model_calls.jsonl. A cached (st.cache_resource)
+    instance kept the cache from app start and re-sent calls another script had logged since (mistakes.md M12)."""
     from llm_log import LLM
     return LLM()
 
@@ -106,50 +138,305 @@ def to_xlsx(df):
     return buf.getvalue()
 
 
+def est(m, key):
+    return m.loc[key, "estimate"]
+
+
+def ci(m, key, fmt="{:+.2f}"):
+    return f"[{fmt.format(m.loc[key, 'ci_low'])}, {fmt.format(m.loc[key, 'ci_high'])}]"
+
+
+def section(kicker, title, text):
+    st.markdown(f"<div class='kicker'>{kicker}</div>", unsafe_allow_html=True)
+    st.subheader(title)
+    st.markdown(text)
+
+
+# ---------------------------------------------------------------------------------------------- charts
+def diagonal(lo=1, hi=10, label="Perfect twin"):
+    d = pd.DataFrame({"x": [lo, hi], "y": [lo, hi]})
+    line = alt.Chart(d).mark_line(strokeDash=[4, 4], color=GREY, strokeWidth=1.5).encode(x="x:Q", y="y:Q")
+    txt = alt.Chart(pd.DataFrame({"x": [hi - 0.2], "y": [hi - 0.2], "t": [label]})).mark_text(
+        align="right", dy=-8, color=GREY, fontSize=11).encode(x="x:Q", y="y:Q", text="t:N")
+    return line + txt
+
+
+def chart_distribution(pairs):
+    l2 = pairs[pairs["level"] == "L2"]
+    rows = []
+    for who, col in [(REAL, "overall_rating"), (TWIN, "overall")]:
+        vc = l2[col].round().astype(int).value_counts().reindex(range(1, 11), fill_value=0)
+        rows += [{"rating": k, "who": who, "n": int(v), "share": v / len(l2)} for k, v in vc.items()]
+    d = pd.DataFrame(rows)
+    pick = alt.selection_point(fields=["who"], bind="legend")
+    return alt.Chart(d).mark_bar(cornerRadiusEnd=4, width={"band": 0.42}).encode(
+        x=alt.X("rating:O", title="Overall rating (1 = worst, 10 = best)", axis=alt.Axis(labelAngle=0)),
+        xOffset=alt.XOffset("who:N", sort=[REAL, TWIN]),
+        y=alt.Y("share:Q", title="Share of answers", axis=alt.Axis(format="%", gridOpacity=.3)),
+        color=alt.Color("who:N", scale=alt.Scale(domain=[REAL, TWIN], range=[BLUE, ORANGE]),
+                        legend=alt.Legend(orient="top", title=None)),
+        opacity=alt.condition(pick, alt.value(1), alt.value(.2)),
+        tooltip=[alt.Tooltip("who:N", title=" "), alt.Tooltip("rating:O", title="Rating"),
+                 alt.Tooltip("n:Q", title="Answers", format=","), alt.Tooltip("share:Q", title="Share", format=".1%")],
+    ).add_params(pick).properties(height=320)
+
+
+def chart_middle(pairs):
+    l2 = pairs[pairs["level"] == "L2"]
+    d = (l2.groupby(l2["overall_rating"].round().astype(int))
+         .agg(n=("overall", "size"), twin=("overall", "mean")).reset_index().rename(columns={"overall_rating": "real"}))
+    base = alt.Chart(d).encode(
+        x=alt.X("real:Q", title="What the real passenger gave", scale=alt.Scale(domain=[1, 10]),
+                axis=alt.Axis(tickCount=10, grid=False)),
+        y=alt.Y("twin:Q", title="What their twin gave (mean)", scale=alt.Scale(domain=[1, 10], nice=False),
+                axis=alt.Axis(tickCount=10, gridOpacity=.3)))
+    line = base.mark_line(color=ORANGE, strokeWidth=2)
+    pts = base.mark_point(filled=True, color=ORANGE, size=90, stroke="white", strokeWidth=2, opacity=1).encode(
+        tooltip=[alt.Tooltip("real:Q", title="Real rating"), alt.Tooltip("twin:Q", title="Twins' mean", format=".2f"),
+                 alt.Tooltip("n:Q", title="Passengers", format=",")])
+    return (diagonal() + line + pts).properties(height=320)
+
+
+def chart_gaps(m):
+    gaps = [("Business vs economy class", "business_vs_economy_class"),
+            ("Full-service vs low-cost airline", "full_service_vs_low_cost"),
+            ("Business vs leisure traveller", "business_vs_leisure_traveller")]
+    rows = []
+    for label, k in gaps:
+        for who, pre in [(REAL, "gap_real_"), (TWIN, "gap_synthetic_")]:
+            key = pre + k
+            rows.append({"gap": label, "who": who, "value": est(m, key),
+                         "lo": m.loc[key, "ci_low"], "hi": m.loc[key, "ci_high"]})
+    d = pd.DataFrame(rows)
+    enc = dict(y=alt.Y("gap:N", title=None, sort=[g for g, _ in gaps], axis=alt.Axis(labelLimit=220)),
+               yOffset=alt.YOffset("who:N", sort=[REAL, TWIN]))
+    bars = alt.Chart(d).mark_bar(cornerRadiusEnd=4, height={"band": 0.38}).encode(
+        x=alt.X("value:Q", title="Gap in mean rating (points)", axis=alt.Axis(gridOpacity=.3)),
+        color=alt.Color("who:N", scale=alt.Scale(domain=[REAL, TWIN], range=[BLUE, ORANGE]),
+                        legend=alt.Legend(orient="top-right", title=None, direction="vertical")),
+        tooltip=[alt.Tooltip("gap:N", title="Gap"), alt.Tooltip("who:N", title=" "),
+                 alt.Tooltip("value:Q", title="Points", format="+.2f"),
+                 alt.Tooltip("lo:Q", title="95% CI from", format="+.2f"),
+                 alt.Tooltip("hi:Q", title="95% CI to", format="+.2f")], **enc)
+    zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=GREY).encode(x="x:Q")
+    return (bars + zero).properties(height=260)
+
+
+def chart_airlines(air):
+    pick = alt.selection_point(fields=["model"], bind="legend")
+    hover = alt.selection_point(fields=["airline"], on="pointerover", empty=False)
+    domain = ["Full-service", "Low-cost", "Hybrid"]
+    base = alt.Chart(air).encode(
+        x=alt.X("mean_real:Q", title="Real passengers' mean rating", scale=alt.Scale(domain=[1, 10]),
+                axis=alt.Axis(tickCount=10, grid=False)),
+        y=alt.Y("mean_synthetic:Q", title="Twins' mean rating", scale=alt.Scale(domain=[1, 10], nice=False),
+                axis=alt.Axis(tickCount=10, gridOpacity=.3)))
+    pts = base.mark_point(filled=True, stroke="white", strokeWidth=2, opacity=1).encode(
+        color=alt.Color("model:N", scale=alt.Scale(domain=domain, range=[BLUE, ORANGE, AQUA]),
+                        legend=alt.Legend(orient="top", title=None)),
+        size=alt.condition(hover, alt.value(260), alt.value(110)),
+        opacity=alt.condition(pick, alt.value(1), alt.value(.15)),
+        tooltip=[alt.Tooltip("airline:N", title="Airline"), alt.Tooltip("model:N", title="Business model"),
+                 alt.Tooltip("mean_real:Q", title="Real mean", format=".2f"),
+                 alt.Tooltip("mean_synthetic:Q", title="Twins' mean", format=".2f"),
+                 alt.Tooltip("rank_real:Q", title="Real rank", format=".0f"),
+                 alt.Tooltip("rank_synthetic:Q", title="Twins' rank", format=".0f")],
+    ).add_params(pick, hover)
+    named = air[air["airline_name"].isin(["singapore-airlines", "qatar-airways", "china-southern-airlines",
+                                          "garuda-indonesia"])]
+    labels = alt.Chart(named).mark_text(align="left", dx=9, fontSize=11, color="#52514e").encode(
+        x="mean_real:Q", y="mean_synthetic:Q", text="airline:N")
+    return (diagonal(label="Twins = real") + pts + labels).properties(height=430)
+
+
+def chart_change(diff):
+    vc = pd.Series(diff).round().astype(int).value_counts().sort_index()
+    d = pd.DataFrame({"change": vc.index, "twins": vc.values})
+    d["direction"] = np.select([d["change"] > 0, d["change"] < 0], ["higher", "lower"], "same")
+    return alt.Chart(d).mark_bar(cornerRadiusEnd=4, width={"band": 0.7}).encode(
+        x=alt.X("change:O", title="Change in a twin's rating (with − without)", axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("twins:Q", title="Twins", axis=alt.Axis(gridOpacity=.3, tickMinStep=1)),
+        color=alt.Color("direction:N", scale=alt.Scale(domain=["higher", "same", "lower"], range=[BLUE, GREY, ORANGE]),
+                        legend=alt.Legend(orient="top", title=None)),
+        tooltip=[alt.Tooltip("change:O", title="Change"), alt.Tooltip("twins:Q", title="Twins")],
+    ).properties(height=260)
+
+
+def chart_benchmark(placebo, this_label, change, lo, hi):
+    names = {"positive": "📶 Free Wi-Fi", "neutral": "🎨 New headrest logo", "negative": "🧳 Carry-on fee"}
+    rows = [{"product": names.get(r["product"], r["product"]), "change": r["mean_change"], "lo": r["ci_low"],
+             "hi": r["ci_high"], "kind": "Placebo test, 30 twins"} for _, r in placebo.iterrows()]
+    rows.append({"product": f"▶ Your test: {this_label}", "change": change, "lo": lo, "hi": hi, "kind": "Your test"})
+    d = pd.DataFrame(rows)
+    enc = dict(y=alt.Y("product:N", title=None, sort=list(d["product"]), axis=alt.Axis(labelLimit=320)))
+    kinds = alt.Scale(domain=["Your test", "Placebo test, 30 twins"], range=[BLUE, GREY])
+    err = alt.Chart(d).mark_rule(strokeWidth=2).encode(
+        x="lo:Q", x2="hi:Q", color=alt.Color("kind:N", scale=kinds, legend=None), **enc)
+    pts = alt.Chart(d).mark_point(filled=True, size=120, stroke="white", strokeWidth=2, opacity=1).encode(
+        x=alt.X("change:Q", title="Mean change in rating, with 95% CI", axis=alt.Axis(gridOpacity=.3)),
+        color=alt.Color("kind:N", scale=kinds, legend=alt.Legend(orient="top", title=None)),
+        tooltip=[alt.Tooltip("product:N", title="Product"), alt.Tooltip("change:Q", title="Change", format="+.2f"),
+                 alt.Tooltip("lo:Q", title="CI from", format="+.2f"), alt.Tooltip("hi:Q", title="CI to", format="+.2f")],
+        **enc)
+    zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=GREY, strokeDash=[4, 4]).encode(x="x:Q")
+    return (zero + err + pts).properties(height=200)
+
+
 # ---------------------------------------------------------------------------------------------- pages
-def results_tab(m, hyp, band, air):
-    st.subheader("Do synthetic passengers rate flights like real ones?")
-    st.write(f"3,000 real Skytrax reviewers, 30 airlines; each got a digital twin (`llama3.1:8b`) that knows its "
-             f"trip but not how the flight went. Source: `results/09_compare/` (`src/09_compare.py`).")
+VERDICT_TEXT = {
+    "H1": ("Twins rate higher", "Yes, but mostly because they avoid low scores: a real 1 becomes a 6."),
+    "H2": ("Twins' answers are narrower", "Clearly: their spread is less than half the real one."),
+    "H3 business_vs_economy_class": ("Business beats economy, but less", "Right direction, gap shrunk to well under half."),
+    "H3 business_vs_leisure_traveller": ("Business vs leisure travellers", "Not testable: real travellers rate about the same."),
+    "H3 full_service_vs_low_cost": ("Full-service beats low-cost, but less?", "Points that way, but with 30 airlines the CI is too wide."),
+    "H4": ("Same airline ranking", "Only moderate (ρ 0.49), just under the 0.5 bar set in advance."),
+    "H5": ("More persona detail helps", "No: telling a twin it holds elite status made its error larger."),
+}
+
+
+def pill(verdict):
+    v = str(verdict).lower()
+    if v.startswith("supported"):
+        return "<span class='pill yes'>✓ supported</span>"
+    if v == "no":
+        return "<span class='pill no'>✗ no</span>"
+    return "<span class='pill no'>✗ rejected</span>"
+
+
+def results_tab(m, hyp, pairs, air):
+    st.markdown("<div class='kicker'>The answer in one sentence</div>", unsafe_allow_html=True)
+    st.markdown(
+        "<p class='lead'>Synthetic passengers know the <b>broad picture</b> (business class is better, some airlines "
+        "have a strong brand) but almost nothing about <b>the individual flight</b>: they answer in the middle, too "
+        "high on average, far too narrow, and they rank airlines only moderately. As a stand-in for real passenger "
+        "ratings, they are <b>not usable</b>.</p>", unsafe_allow_html=True)
     c = st.columns(4)
-    c[0].metric("Mean rating, real", f"{m['mean_real']:.2f}")
-    c[1].metric("Mean rating, twins", f"{m['mean_synthetic']:.2f}", f"{m['bias_mean_diff']:+.2f}", delta_color="off")
-    c[2].metric("Spread (SD) twins / real", f"{m['sd_ratio']:.2f}")
-    c[3].metric("Airline ranking, Spearman ρ", f"{m['spearman_rho_airlines']:.2f}")
-    st.markdown("**Hypotheses** (rules fixed in `plan.md` §3 before any answer was seen)")
-    st.dataframe(hyp, hide_index=True, width="stretch")
-    a, b = st.columns(2)
-    a.image(str(RES / "fig_distribution.png"), caption="Rating distribution, real vs. twins")
-    b.image(str(RES / "fig_airline_means.png"), caption="Airline means, real vs. twins")
-    st.markdown("**Exploratory** (added after reading the results; descriptive, no CIs)")
-    a, b = st.columns(2)
-    a.caption("Twins' mean rating by the real passenger's rating")
-    a.dataframe(band[["real_band", "n", "mean_real", "mean_synthetic", "recommend_synthetic"]],
-                hide_index=True, width="stretch")
-    b.caption("Airlines by real mean, with the twins' rank (1 = best)")
-    b.dataframe(air[["airline_name", "business_model", "mean_real", "mean_synthetic", "rank_real", "rank_synthetic"]],
-                hide_index=True, width="stretch", height=260)
+    c[0].metric("Real passengers, mean rating", f"{est(m, 'mean_real'):.2f}",
+                help="3,000 real Skytrax reviews from 30 airlines, rated 1–10.")
+    c[1].metric("Their twins, mean rating", f"{est(m, 'mean_synthetic'):.2f}",
+                f"{est(m, 'bias_mean_diff'):+.2f} points {ci(m, 'bias_mean_diff')}", delta_color="off", delta_arrow="off",
+                help="Each twin knows its passenger's trip (airline, seat, route, date), not how it went. H1.")
+    c[2].metric("Spread of twins vs real", f"{est(m, 'sd_ratio'):.0%}",
+                f"SD {est(m, 'sd_synthetic'):.2f} vs {est(m, 'sd_real'):.2f}", delta_color="off", delta_arrow="off",
+                help="Standard deviation of the twins' ratings divided by the real one. 100% = same spread. H2.")
+    c[3].metric("Airline ranking agreement", f"ρ {est(m, 'spearman_rho_airlines'):.2f}",
+                f"95% CI {ci(m, 'spearman_rho_airlines', '{:.2f}')}", delta_color="off", delta_arrow="off",
+                help="Spearman correlation of the 30 airline means, real vs twins. 1 = same order. H4.")
+    st.caption("95% confidence intervals from a cluster bootstrap by airline (2,000 resamples). "
+               "Source: `results/09_compare/` (`src/09_compare.py`).")
+
+    st.divider()
+    section("Finding 1 · H1 and H2", "Real passengers love it or hate it; twins answer 6",
+            "Real reviewers mostly give a **1** or a **high score**: people with a strong experience write reviews. "
+            "The twins pile up on **6** and never give a 1. Click a legend entry to show one group only.")
+    st.altair_chart(chart_distribution(pairs), width="stretch")
+    a, b = st.columns([3, 2], vertical_alignment="center")
+    a.altair_chart(chart_middle(pairs), width="stretch")
+    b.markdown("**Same passengers, side by side.** Each dot is all passengers who gave one real rating. "
+               "If the twins knew how the flight went, the dots would sit on the dashed line.\n\n"
+               "Instead the line is almost **flat**: a twin gives about 6 whether its passenger gave a 1 or a 10. "
+               "So the twins' higher mean (H1) is not general positivity; it is a **pull to the middle** that "
+               "lifts the many real 1s. For passengers who loved their flight, the twins are actually *lower*.")
+
+    st.divider()
+    section("Finding 2 · H3", "Group differences point the right way, but shrink",
+            "How much better does one group rate than another? Each bar is a gap in mean rating; hover a bar for its 95% CI.")
+    a, b = st.columns([3, 2], vertical_alignment="center")
+    a.altair_chart(chart_gaps(m), width="stretch")
+    b.markdown(f"- **Seat class:** the twins know business is better, but put the gap at "
+               f"{est(m, 'gap_ratio_business_vs_economy_class'):.0%} of its real size.\n"
+               f"- **Airline type:** full-service beats low-cost for both, but with only 30 airlines the "
+               f"interval is too wide to say whether the twins shrink it.\n"
+               f"- **Traveller type:** real business and leisure travellers rate about the same, so there is "
+               f"no gap to reproduce.")
+
+    st.divider()
+    section("Finding 3 · H4", "The twins rank airlines by reputation, not by experience",
+            "Each dot is one airline. On the dashed line, the twins would match the real passengers exactly. "
+            "Hover a dot for its ranks; click the legend to show one business model.")
+    a, b = st.columns([3, 2], vertical_alignment="center")
+    a.altair_chart(chart_airlines(air), width="stretch")
+    top_real = air.sort_values("rank_real").head(2)
+    b.markdown(f"- Almost every dot sits **above** the line: the twins are too generous to most airlines, "
+               f"off by {est(m, 'mae_airline_means'):.2f} points on average.\n"
+               f"- Strong global brands (Singapore, Qatar) come out on top for the twins.\n"
+               f"- The two airlines real reviewers rate best, **{top_real.iloc[0]['airline']}** and "
+               f"**{top_real.iloc[1]['airline']}**, end up at ranks {top_real.iloc[0]['rank_synthetic']:.0f} and "
+               f"{top_real.iloc[1]['rank_synthetic']:.0f} of 30 for the twins.\n\n"
+               f"Ranking agreement ρ = {est(m, 'spearman_rho_airlines'):.2f}: moderate, and far from the 0.7 "
+               f"an airline would need to rely on it.")
+    with b.expander("All 30 airlines as a table"):
+        st.dataframe(air[["airline", "model", "mean_real", "mean_synthetic", "rank_real", "rank_synthetic"]]
+                     .rename(columns={"airline": "Airline", "model": "Model", "mean_real": "Real mean",
+                                      "mean_synthetic": "Twins' mean", "rank_real": "Real rank",
+                                      "rank_synthetic": "Twins' rank"}),
+                     hide_index=True, width="stretch")
+
+    st.divider()
+    section("Finding 4 · H5", "More detail about the passenger made the twins worse",
+            f"For the {est(m, 'h5_n_trait_subset'):.0f} reviewers who mention a frequent-flyer status, the twin was "
+            "asked twice: once as before, once with *“You hold elite status in a frequent-flyer programme.”*")
+    c = st.columns(3)
+    c[0].metric("Too high, without status", f"{est(m, 'h5_bias_L2'):+.2f} points")
+    c[1].metric("Too high, with status", f"{est(m, 'h5_bias_L3'):+.2f} points")
+    c[2].metric("Error change (L2 − L3)", f"{est(m, 'h5_mae_diff_L2_minus_L3'):+.2f}",
+                f"95% CI {ci(m, 'h5_mae_diff_L2_minus_L3')}", delta_color="off", delta_arrow="off",
+                help="Mean absolute error without minus with the status sentence. Negative = the sentence made it worse.")
+    st.markdown("The model seems to read status as *“valued customer, good trip”*, while status holders who write "
+                "reviews are often complaining. Only that one sentence differs, so this is a clean comparison "
+                "**inside this model**; it says nothing about real passengers.")
+
+    st.divider()
+    section("Scorecard", "Every hypothesis, judged by the rule fixed before the run",
+            "The rules are in `plan.md` §3; they were written down before any twin had answered.")
+    for _, r in hyp.iterrows():
+        if r["hypothesis"] == "Verdict":
+            title, plain = r["statement"].split("(")[0].strip(), "Judged by the verdict rule in `plan.md` §3."
+        else:
+            title, plain = VERDICT_TEXT.get(r["hypothesis"], (r["statement"], ""))
+        with st.container(border=True):
+            a, b = st.columns([1, 4], vertical_alignment="center")
+            a.markdown(f"**{r['hypothesis'].split(' ')[0]}**<br>{pill(r['verdict'])}", unsafe_allow_html=True)
+            b.markdown(f"**{title}.** {plain}<br><span style='opacity:.65;font-size:.85rem'>"
+                       f"{r['statement']} · {r['estimate [95% CI]']}</span>", unsafe_allow_html=True)
 
 
-def warning_box(m):
-    st.warning(
-        f"**Read every result here with the analysis in mind.** The twins were tested against 3,000 real "
-        f"reviewers and failed both usability tests: their airline ranking matched only moderately "
-        f"(ρ {m['spearman_rho_airlines']:.2f}, 0.7 needed) and their airline means were off by "
-        f"{m['mae_airline_means']:.2f} points on average (0.5 allowed). They rate {m['bias_mean_diff']:+.2f} points "
-        f"too high, with {m['sd_ratio']:.0%} of the real spread, and the clearest real group gap "
-        f"(business vs. economy class) came out at {m['gap_ratio_business_vs_economy_class']:.0%} of its real size. "
-        f"So a change shown here says how **this model** reacts to the description, not how passengers would. "
-        f"Use it to explore, not to decide.", icon="⚠️")
+def product_tab(m, twins, placebo):
+    st.markdown("<div class='kicker'>What if an airline launched something new?</div>", unsafe_allow_html=True)
+    st.markdown("<p class='lead'>Describe a new product or service. The app asks real passengers' twins about "
+                "their flight again, this time with your product on board, and shows how their answers change.</p>",
+                unsafe_allow_html=True)
+    steps = [("1", "Pick the passengers", "Choose who should answer: airline, seat class, flight length, "
+                                          "traveller type. The app draws real reviewers from the 3,000."),
+             ("2", "Add one sentence", "Each twin gets its usual prompt plus “On this flight, the airline offered "
+                                       "something new: …”. Nothing else changes, not even the random seed."),
+             ("3", "Compare", "Their answer without the product is already known. The difference per twin is the "
+                              "product's effect on <b>this model</b>.")]
+    for col, (n, t, txt) in zip(st.columns(3), steps):
+        with col.container(border=True):
+            st.markdown(f"<div class='step'>{n}</div><b>{t}</b><br>{txt}", unsafe_allow_html=True)
 
+    with st.expander("⚠️ How far can you trust the answer? Read this first"):
+        st.markdown(
+            f"The twins were tested against 3,000 real reviewers (the Results tab) and failed both usability tests: "
+            f"airline ranking ρ {est(m, 'spearman_rho_airlines'):.2f} (0.7 needed), airline means off by "
+            f"{est(m, 'mae_airline_means'):.2f} points (0.5 allowed). They rate {est(m, 'bias_mean_diff'):+.2f} "
+            f"points too high with {est(m, 'sd_ratio'):.0%} of the real spread, and the clearest real group gap "
+            f"(business vs economy) came out at {est(m, 'gap_ratio_business_vs_economy_class'):.0%} of its size.\n\n"
+            "A placebo test showed that the twins do tell products apart (a neutral logo changes nothing), but their "
+            "**rating goes up easily and hardly down**, while their **recommendation follows both ways**. "
+            "So read a result here as *how this model reacts to your description*, not as real demand. "
+            "Use it to explore ideas, not to decide.")
 
-def product_tab(m, twins):
-    st.subheader("Try a new product on the synthetic passengers")
-    warning_box(m)
+    st.markdown("##### Your product")
+    if "product_text" not in st.session_state:
+        st.session_state["product_text"] = ""
+    for col, (label, text) in zip(st.columns(len(EXAMPLES)), EXAMPLES.items()):
+        col.button(label, on_click=lambda t=text: st.session_state.update(product_text=t), width="stretch")
+    text = st.text_area("Describe it as the passenger would experience it, or pick an example above",
+                        key="product_text", placeholder="e.g. a free hot meal on every flight", max_chars=300)
 
-    text = st.text_area("Describe the new product or service, as the passenger would experience it",
-                        placeholder="e.g. lie-flat beds with direct aisle access for every seat",
-                        max_chars=300)
+    st.markdown("##### Who should answer?")
     a, b = st.columns(2)
     airlines = ["All 30 airlines"] + sorted(twins["airline"].unique())
     airline = a.selectbox("Airline", airlines)
@@ -160,18 +447,18 @@ def product_tab(m, twins):
     pool = twins[twins["seat_type"].isin(seats) & twins["haul"].isin(hauls) & twins["type_of_traveller"].isin(travs)]
     if airline != airlines[0]:
         pool = pool[pool["airline"] == airline]
-    st.caption(f"{len(pool):,} of {len(twins):,} real reviewers match these filters.")
     if len(pool) < MIN_TWINS:
-        st.info(f"Fewer than {MIN_TWINS} reviewers match. Widen the filters: with fewer twins, "
-                f"the noise in single answers is as large as a real effect (`results/11_placebo/`).")
+        st.info(f"Only {len(pool)} real reviewers match. Widen the filters to at least {MIN_TWINS}: with fewer "
+                f"twins, the noise in single answers is as large as a real effect (`results/11_placebo/`).")
         return
     top = min(100, len(pool))
-    n = (st.slider("Number of synthetic passengers to ask", MIN_TWINS, top, MIN_TWINS) if top > MIN_TWINS
-         else MIN_TWINS)
-    st.caption(f"Each one is a new model call on this laptop, about 4–5 s each: ~{n * 4.5 / 60:.0f} min. "
-               f"Asking the same product again is instant (cached).")
+    a, b = st.columns([3, 2], vertical_alignment="bottom")
+    with a:
+        n = st.slider("How many twins to ask", MIN_TWINS, top, MIN_TWINS) if top > MIN_TWINS else MIN_TWINS
+    b.caption(f"**{len(pool):,}** of {len(twins):,} real reviewers match. Each twin is one model call on this "
+              f"laptop (~4–5 s): about **{n * 4.5 / 60:.0f} min**. A repeated test is instant (cached).")
 
-    if st.button("Ask the twins", type="primary", disabled=not text.strip()):
+    if st.button("✈️ Ask the twins", type="primary", disabled=not text.strip(), width="stretch"):
         try:
             llm = get_llm()
         except Exception as e:  # Ollama not running, model missing, or digest changed
@@ -191,63 +478,124 @@ def product_tab(m, twins):
                          "recommend_without": r.base_recommended, "recommend_with": ans["recommended"] if ok else None,
                          "reason_without": r.base_reason, "reason_with": ans.get("reason") if ok else None,
                          "valid": ok, "prompt_with_product": r.prompt + " " + add})
-            bar.progress(i / n, text=f"Asked {i} of {n} ({llm.sent} new calls, {llm.cached} from the cache)")
+            bar.progress(i / n, text=f"Asked {i} of {n} twins ({llm.sent} new calls, {llm.cached} from the cache)")
+        bar.empty()
         st.session_state["test"] = {"text": text.strip(), "sentence": add, "rows": pd.DataFrame(rows)}
 
     if "test" in st.session_state:
-        show_test(st.session_state["test"])
+        show_test(st.session_state["test"], placebo)
 
 
-def show_test(t):
+def show_test(t, placebo):
     d = t["rows"]
-    bad = (~d["valid"]).sum()
+    bad = int((~d["valid"]).sum())
     v = d[d["valid"]].copy()
-    st.markdown(f"#### Result for: *{t['text']}*")
-    st.caption(f"Added to each twin's prompt: \"{t['sentence']}\" · {len(v)} valid answers"
+    st.divider()
+    st.markdown("<div class='kicker'>Result</div>", unsafe_allow_html=True)
+    st.subheader(f"“{t['text']}”")
+    st.caption(f"Added to each twin's prompt: “{t['sentence']}” · {len(v)} valid answers"
                + (f", {bad} invalid (left out)" if bad else ""))
     if v.empty:
         st.error("No valid answers.")
         return
     diff = (v["rating_with"] - v["rating_without"]).to_numpy(dtype=float)
     lo, hi = boot_ci(diff)
-    c = st.columns(4)
-    c[0].metric("These reviewers, real rating", f"{v['real_rating'].mean():.2f}")
-    c[1].metric("Twins without the product", f"{v['rating_without'].mean():.2f}")
-    c[2].metric("Twins with the product", f"{v['rating_with'].mean():.2f}")
-    c[3].metric("Mean change", f"{diff.mean():+.2f}", f"95% CI {lo:+.2f} to {hi:+.2f}", delta_color="off")
-    up, same, down = (diff > 0).mean(), (diff == 0).mean(), (diff < 0).mean()
     rec0, rec1 = v["recommend_without"].mean(), v["recommend_with"].astype(bool).mean()
+    c = st.columns(4)
+    c[0].metric("Twins without the product", f"{v['rating_without'].mean():.2f}",
+                help="Their answer from the main run, before the product existed.")
+    c[1].metric("Twins with the product", f"{v['rating_with'].mean():.2f}",
+                f"{diff.mean():+.2f} [{lo:+.2f}, {hi:+.2f}]", delta_color="normal" if lo > 0 or hi < 0 else "off",
+                delta_arrow="auto" if lo > 0 or hi < 0 else "off",
+                help="Mean change with a 95% bootstrap CI over these twins.")
+    c[2].metric("Would recommend", f"{rec1:.0%}", f"{(rec1 - rec0) * 100:+.0f} pts (was {rec0:.0%})",
+                help="In the placebo test, this reacted more clearly than the rating.")
+    c[3].metric("Real passengers' own rating", f"{v['real_rating'].mean():.2f}",
+                help="What these reviewers actually gave their (real) flight, for scale.")
     if lo > 0:
-        verdict = "The twins rate the flight **higher** with this product (the CI is above 0)."
+        verdict = "📈 The twins rate the flight **higher** with this product: the whole 95% CI is above 0."
     elif hi < 0:
-        verdict = "The twins rate the flight **lower** with this product (the CI is below 0)."
+        verdict = "📉 The twins rate the flight **lower** with this product: the whole 95% CI is below 0."
     else:
-        verdict = "**No clear change**: the CI includes 0."
-    st.markdown(f"{verdict} {up:.0%} of the twins rated higher, {same:.0%} the same, {down:.0%} lower. "
-                f"Would recommend: {rec0:.0%} without, {rec1:.0%} with. The CI is a bootstrap over these "
-                f"{len(v)} twins only (seed {SEED}).")
-    dist = pd.DataFrame({"without": v["rating_without"].value_counts(),
-                         "with product": v["rating_with"].value_counts()}).reindex(range(1, 11)).fillna(0)
-    dist.index.name = "rating"
-    st.bar_chart(dist, stack=False, x_label="Rating (1–10)", y_label="Twins")
-    st.markdown("**Five twins, side by side**")
-    st.dataframe(v.head(5)[["airline", "seat_type", "real_rating", "rating_without", "reason_without",
-                            "rating_with", "reason_with"]], hide_index=True, width="stretch")
-    st.download_button("Download all answers (.xlsx)", to_xlsx(d.drop(columns="valid")),
+        verdict = "➖ **No clear change in the rating**: the 95% CI includes 0."
+    up, same, down = (diff > 0).mean(), (diff == 0).mean(), (diff < 0).mean()
+    st.markdown(f"{verdict} {up:.0%} of the twins rated higher, {same:.0%} the same, {down:.0%} lower.")
+
+    a, b = st.columns([3, 2], vertical_alignment="center")
+    with a:
+        st.markdown("**How each twin's rating moved**")
+        st.altair_chart(chart_change(diff), width="stretch")
+    b.caption("Each bar counts the twins whose rating moved by that many points. Even an irrelevant sentence "
+              "moves single answers by a point or two (the model samples at temperature 0.8), so read the whole "
+              "group, not one twin.")
+    if placebo is not None:
+        st.markdown("**Compared with the placebo test**")
+        st.altair_chart(chart_benchmark(placebo, t["text"][:45], diff.mean(), lo, hi), width="stretch")
+        st.caption("Grey: the same 30 twins asked about a useful, a neutral and a negative product "
+                   "(`results/11_placebo/`). If your product lands near the neutral one, the twins don't care. "
+                   "The example buttons ask the same 30 twins with the same wording, so they reproduce the grey dots.")
+
+    with st.expander(f"Read what the twins said ({len(v)} twins)"):
+        show = v[["airline", "seat_type", "real_rating", "rating_without", "reason_without", "rating_with",
+                  "reason_with"]].rename(columns={"airline": "Airline", "seat_type": "Seat", "real_rating": "Real",
+                                                  "rating_without": "Before", "reason_without": "Reason before",
+                                                  "rating_with": "After", "reason_with": "Reason after"})
+        st.dataframe(show, hide_index=True, width="stretch")
+    st.download_button("⬇️ Download all answers (.xlsx)", to_xlsx(d.drop(columns="valid")),
                        file_name="product_test.xlsx",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
+def about_tab(m):
+    st.markdown("<div class='kicker'>About this study</div>", unsafe_allow_html=True)
+    st.subheader("Can AI “synthetic passengers” stand in for real ones?")
+    st.markdown("Vendors sell AI personas as a cheap substitute for passenger surveys. This study tests that claim "
+                "on real data, for Course 20595 Business Analytics (Bocconi).")
+    a, b = st.columns(2)
+    with a.container(border=True):
+        st.markdown(
+            "**The data**\n\n"
+            "- 64,740 Skytrax airline reviews (2015–2025), cleaned to 64,540.\n"
+            f"- A sample of **{est(m, 'n'):,.0f} reviews**: the 30 airlines with the most reviews, 100 each, "
+            "balanced by seat class and traveller type.\n"
+            "- Each review gives an overall rating (1–10) and whether the reviewer recommends the airline.")
+    with b.container(border=True):
+        st.markdown(
+            "**The twins**\n\n"
+            "- Every real reviewer gets one **digital twin**: an AI passenger with the same airline, seat class, "
+            "traveller type, route, flight length, month and aircraft.\n"
+            "- The twin is told its trip, *not* how it went, and answers the same question as the reviewer.\n"
+            "- Model: `llama3.1:8b`, run locally (nothing leaves the laptop), every answer logged.")
+    with st.container(border=True):
+        st.markdown(
+            "**The test**\n\n"
+            "Five hypotheses, each with the result that would reject it, were written down **before** any twin "
+            "answered (`plan.md` §3): twins rate higher (H1), with less spread (H2), shrink group gaps (H3), "
+            "rank airlines like real passengers (H4), and get better with more personal detail (H5). Real and "
+            "twin answers are compared pair by pair; the uncertainty comes from a bootstrap that resamples whole "
+            "airlines.")
+    with st.container(border=True):
+        st.markdown(
+            "**How it was checked**\n\n"
+            "Hand checks of the cleaning, the route distances, the behaviour labels and the headline numbers "
+            "(recomputed in Excel to the last digit), an automated check that no prompt leaks the review, and a "
+            "log of every mistake the AI agent made while building this (`mistakes.md`, `docs/hand_checks.md`).")
+
+
 def main():
     st.set_page_config(page_title="Synthetic passengers", page_icon="✈️", layout="wide")
-    st.title("Synthetic passengers")
-    m, hyp, band, air = load_results()
+    st.markdown(CSS, unsafe_allow_html=True)
+    st.title("✈️ Synthetic passengers")
+    st.caption("Do AI twins of real airline reviewers rate their flights like the real passengers did?")
+    m, hyp, pairs, air, placebo = load_results()
     twins = load_twins()
-    t1, t2 = st.tabs(["Results", "Try a new product"])
+    t1, t2, t3 = st.tabs(["📊 Results", "🧪 Try a new product", "ℹ️ About the study"])
     with t1:
-        results_tab(m, hyp, band, air)
+        results_tab(m, hyp, pairs, air)
     with t2:
-        product_tab(m, twins)
+        product_tab(m, twins, placebo)
+    with t3:
+        about_tab(m)
 
 
 main()

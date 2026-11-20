@@ -38,7 +38,7 @@ my-analysis/
 │   ├── 07_make_personas.py   builds the L2/L3 persona prompts; automatic leak check
 │   ├── 08_run_personas.py    sends the prompts to the model (--pilot 50 for a test run)
 │   ├── 09_compare.py         the analysis: H1–H5 with cluster-bootstrap CIs, figures (--pilot for a test)
-│   ├── 10_app.py             optional UI (plan.md §9): results + try a new product on the twins; `uv run streamlit run src/10_app.py`
+│   ├── 10_app.py             optional UI (plan.md §9): results (interactive charts), try a new product, about; `uv run streamlit run src/10_app.py` (theme: .streamlit/config.toml)
 │   ├── 11_placebo.py         exploratory: do the twins reward any new product? neutral + negative product, same 30 twins
 │   ├── llm_log.py            helper: the only way scripts call the model; logs and caches every call
 │   ├── prompts/second_coder.md  the logged prompt for the blind Claude second coder (plan.md §5.3)

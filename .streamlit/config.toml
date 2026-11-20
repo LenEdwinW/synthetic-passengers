@@ -1,0 +1,8 @@
+# Theme for src/10_app.py. Primary colour = series slot 1 (blue) of the validated chart palette.
+[theme]
+primaryColor = "#2a78d6"
+font = "sans serif"
+baseRadius = "medium"
+
+[server]
+headless = true
