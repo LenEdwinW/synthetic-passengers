@@ -1,6 +1,6 @@
 # Synthetic passengers vs. real passengers (first draft)
 
-*Draft 1, 2026-11-20, written by the agent (Claude Code) from the project files for the user to edit. Every number names its source file and script; all of them are listed in `docs/numbers_traced.md`. `[USER: …]` marks places that need your own words or a decision. Still to come before hand-in: the brief's "run twice" and the fresh-session re-run (§3.4).*
+*Draft 1.1, 2026-11-20 (§1.7 added: the UI and the placebo check), written by the agent (Claude Code) from the project files for the user to edit. Every number names its source file and script; all of them are listed in `docs/numbers_traced.md`. `[USER: …]` marks places that need your own words or a decision. Still to come before hand-in: the brief's "run twice" and the fresh-session re-run (§3.4).*
 
 ---
 
@@ -74,7 +74,24 @@ At the airline level, the two airlines real reviewers rate highest, China Southe
 
 **Answer to the question.** In this setting, synthetic twins are not a substitute for real passenger ratings: they are too high on average, far too narrow, compress real segment gaps, rank airlines only moderately, and get worse, not better, when given more individual detail. They carry some group-level knowledge (seat class, brand reputation), but almost no information about the individual passenger's experience.
 
-### 1.7 Limitations
+### 1.7 A product test built on the twins, and a placebo check (exploratory)
+
+The project's value proposition is a tool an airline team could use before a launch, so I also built one (`src/10_app.py`, a Streamlit app; optional in `plan.md` §9). It shows the results above and lets a user describe a new product. It then draws real reviewers, asks each twin the same question again with one added sentence ("On this flight, the airline offered something new: …"), and reports the paired change. The answers without the product are the cached ones from the main run, so the two answers differ only by that sentence, as in H5. Every result in the app sits under a warning built from the numbers in §1.5.
+
+A tool like this is only worth something if the twins react to *what* the product is, not just to being told about something new. So I tested the same 30 twins with a positive, a neutral and a negative product (`results/11_placebo/summary.csv`, `src/11_placebo.py`; exploratory, added after the main results):
+
+| Product | Rating change [95% CI] | Rated higher / same / lower | Recommend without → with |
+|---|---|---|---|
+| Free high-speed Wi-Fi for the whole flight | **+1.70** [+1.27, +2.10] | 77% / 23% / 0% | 33% → 100% |
+| A new logo printed on the headrest covers | +0.07 [−0.47, +0.60] | 40% / 27% / 33% | 33% → 27% |
+| A fee of 20 euros for every carry-on bag | −0.20 [−0.67, +0.27] | 33% / 30% / 37% | 33% → 0% |
+
+1. **The twins tell the products apart:** a neutral feature changes nothing, a useful one raises the rating.
+2. **The rating is lopsided.** A benefit raises it by 1.7 points and no twin rates lower, but a cost barely lowers it, although every twin's reason names the fee. This is the same pull to the upper middle as in H1: the model moves up easily and resists moving down. The recommendation follows both directions fully, so in the tool it is the better signal of direction.
+3. **Single answers are noisy.** Adding any sentence changes most twins' ratings, by up to 4 points (only 23–30% keep theirs), because the model samples at temperature 0.8. A test with few twins can show an "effect" that is pure noise, so the app now asks at least 30.
+4. **What it cannot show** is how real passengers would react: there are no real ratings for these products. The table describes the model, not demand, and §1.5 says its levels and rankings are not usable.
+
+### 1.8 Limitations
 
 - **One model, one prompt.** A local 8B model at temperature 0.8. Larger models or other prompts may do better; this tests the cheap setup a team would try first, not LLMs in general.
 - **The twins can't know the flight.** By design they only know the trip facts, not what happened. Part of the individual-level failure is built in; the group-level results (H3, H4) are the fairer test.

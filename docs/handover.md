@@ -24,7 +24,7 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 ## What the user does next
 
 1. All hand checks 1–6 are done (filled files in `data/raw/`); Task 6 matched H1 and H4 to every digit.
-2. Results read with the agent (2026-11-20). **Edit `writeup.md` draft 1**: the `[USER: …]` places (the reflection in your own voice, references). UI built on 2026-11-20 at your request (`src/10_app.py`; start: `uv run streamlit run src/10_app.py`).
+2. Results read with the agent (2026-11-20). **Edit `writeup.md` draft 1.1** (§1.7 = UI + placebo check, exploratory): the `[USER: …]` places (the reflection in your own voice, references). UI built on 2026-11-20 at your request (`src/10_app.py`; start: `uv run streamlit run src/10_app.py`).
 3. Ask the professor what "generalisable agents" means; give him access to the private repo.
 
 ## What the agent does next
@@ -36,7 +36,7 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 
 ## The UI (`src/10_app.py`, optional, plan.md §9 and §14 2026-11-20)
 
-Results tab (reads `results/09_compare/`) and a new-product test: N twins from filtered real reviewers are re-asked with one added product sentence; their answers without it come from the cache, so the change is paired. Calls logged as `app_product_v1`; nothing written to `results/`. Tested headless (Streamlit `AppTest`) and in the browser. First observation (2 tests, n = 10 each): any described new feature raised ratings (lie-flat beds +0.50, free Wi-Fi +1.30, recommend 40% → 100%). Possibly the same agreeableness as H1; untested. Placebo test done (`src/11_placebo.py`, `results/11_placebo/`, same 30 twins): neutral product +0.07 [−0.47, +0.60], negative (€20 carry-on fee) −0.20 [−0.67, +0.27], but recommend 33% → 0%. So the twins do NOT reward any mention; their 1–10 rating barely moves, their recommendation reacts. Any added sentence reshuffles individual ratings (only 27–30% unchanged), so tests with n = 10 are mostly noise. Positive control on the same 30 twins: free Wi-Fi +1.70 [+1.27, +2.10], recommend 33% → 100%, no twin lower. So the rating moves up for a benefit but hardly down for a cost; the recommendation follows both. No ground truth for how real passengers would react.
+Results tab (reads `results/09_compare/`) and a new-product test: N twins from filtered real reviewers are re-asked with one added product sentence; their answers without it come from the cache, so the change is paired. Calls logged as `app_product_v1`; nothing written to `results/`. Tested headless (Streamlit `AppTest`) and in the browser. First observation (2 tests, n = 10 each): any described new feature raised ratings (lie-flat beds +0.50, free Wi-Fi +1.30, recommend 40% → 100%). Possibly the same agreeableness as H1; untested. Placebo test done (`src/11_placebo.py`, `results/11_placebo/`, same 30 twins): neutral product +0.07 [−0.47, +0.60], negative (€20 carry-on fee) −0.20 [−0.67, +0.27], but recommend 33% → 0%. So the twins do NOT reward any mention; their 1–10 rating barely moves, their recommendation reacts. Any added sentence reshuffles individual ratings (only 27–30% unchanged), so tests with n = 10 are mostly noise; the app now asks at least 30 twins (`MIN_TWINS`). Positive control on the same 30 twins: free Wi-Fi +1.70 [+1.27, +2.10], recommend 33% → 100%, no twin lower. So the rating moves up for a benefit but hardly down for a cost; the recommendation follows both. No ground truth for how real passengers would react.
 
 ## Open decisions (the user decides)
 

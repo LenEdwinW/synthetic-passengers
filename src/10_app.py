@@ -44,6 +44,9 @@ PROMPTS = Path("data/derived/prompts.jsonl")
 SYNTH = Path("data/derived/synthetic.csv")
 SEED, N_BOOT = 20595, 2000
 PURPOSE = "app_product_v1"
+# At least 30 twins per test: adding ANY sentence reshuffles single answers (only 23-30% keep their
+# rating in results/11_placebo/), so with 10 twins the noise is as large as a real effect.
+MIN_TWINS = 30
 SEAT = {"economy_class": "Economy", "premium_economy": "Premium economy", "business_class": "Business",
         "first_class": "First"}
 HAUL = {"short_haul": "Short haul (< 1,500 km)", "medium_haul": "Medium haul (1,500–4,000 km)",
@@ -158,10 +161,13 @@ def product_tab(m, twins):
     if airline != airlines[0]:
         pool = pool[pool["airline"] == airline]
     st.caption(f"{len(pool):,} of {len(twins):,} real reviewers match these filters.")
-    if len(pool) < 10:
-        st.info("Fewer than 10 reviewers match. Widen the filters.")
+    if len(pool) < MIN_TWINS:
+        st.info(f"Fewer than {MIN_TWINS} reviewers match. Widen the filters: with fewer twins, "
+                f"the noise in single answers is as large as a real effect (`results/11_placebo/`).")
         return
-    n = st.slider("Number of synthetic passengers to ask", 10, min(100, len(pool)), min(30, len(pool)))
+    top = min(100, len(pool))
+    n = (st.slider("Number of synthetic passengers to ask", MIN_TWINS, top, MIN_TWINS) if top > MIN_TWINS
+         else MIN_TWINS)
     st.caption(f"Each one is a new model call on this laptop, about 4–5 s each: ~{n * 4.5 / 60:.0f} min. "
                f"Asking the same product again is instant (cached).")
 
