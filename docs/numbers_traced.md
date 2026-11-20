@@ -18,6 +18,8 @@ Kept with the skill `trace-number`. Every number: the file and script that made 
 | 64,740 → 64,540; 61,927 | raw reviews → after cleaning; eligible | `results/01_clean_reviews/cleaning_log.csv`; `results/03_describe/data_report.md` | `src/01_clean_reviews.py`, `src/03_describe.py` | 61,927 recomputed from `task3_check.xlsx` (2026-11-19) | |
 | 0.73 / 0.45 / 0.41 | κ on the enriched half: loyalty status / travel party / airline familiarity | `results/06_check_behaviour/kept_traits.csv` | `src/06_check_behaviour.py` | not recomputed (the script scores the user's own sheet) | |
 | 69 / 6 of 82; 4 of 27 | disagreements the user resolved for Claude / for the model; checked agreements overturned | `results/06_check_behaviour/report.md` | `src/06_check_behaviour.py` | summed from the report's per-trait counts: 29+6+34, 2+2+2, 35+9+38; 0+1+1+1+0+1, 5+5+5+5+5+2 | |
+| +0.07 [−0.47, +0.60]; −0.20 [−0.67, +0.27] | EXPLORATORY placebo: mean rating change, same 30 twins, neutral (logo on headrest covers) / negative (€20 carry-on fee) | `results/11_placebo/summary.csv` | `src/11_placebo.py` | point estimates recomputed from `results/11_placebo/pairs.csv` (value counts of the paired change: neutral sum +2 / 30, negative −6 / 30) | |
+| 33% → 0% | EXPLORATORY placebo: twins recommending, without → with the carry-on fee | `results/11_placebo/summary.csv` | `src/11_placebo.py` | not recomputed | |
 
 The CIs are from the script's cluster bootstrap (2,000 resamples by airline, seed 20595) and were not recomputed independently; rerunning the script reproduced them exactly.
 

@@ -39,6 +39,7 @@ my-analysis/
 │   ├── 08_run_personas.py    sends the prompts to the model (--pilot 50 for a test run)
 │   ├── 09_compare.py         the analysis: H1–H5 with cluster-bootstrap CIs, figures (--pilot for a test)
 │   ├── 10_app.py             optional UI (plan.md §9): results + try a new product on the twins; `uv run streamlit run src/10_app.py`
+│   ├── 11_placebo.py         exploratory: do the twins reward any new product? neutral + negative product, same 30 twins
 │   ├── llm_log.py            helper: the only way scripts call the model; logs and caches every call
 │   ├── prompts/second_coder.md  the logged prompt for the blind Claude second coder (plan.md §5.3)
 │   └── run_overnight.sh      the full model run in one go: 07 → 08 (L2) → 05 → 06 → 07 → 08 (L3) → 09
@@ -52,7 +53,8 @@ my-analysis/
 │   ├── 06_check_behaviour/   check-sheet size; model vs. checked truth (κ), kept traits, leakage
 │   ├── 07_make_personas/     leak check, example prompts to read by hand
 │   ├── 08_run_personas/      pilot report (50 personas)
-│   └── 09_compare/           results; exploratory_*.csv = descriptive tables added after reading the results; pilot/ = pipeline test (not a result)
+│   ├── 09_compare/           results; exploratory_*.csv = descriptive tables added after reading the results; pilot/ = pipeline test (not a result)
+│   └── 11_placebo/           placebo test of the UI's product test (summary, pairs, report)
 │
 ├── pyproject.toml   Python dependencies (managed by uv)
 ├── uv.lock          exact versions of every package (the reproducibility record)
