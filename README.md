@@ -50,7 +50,7 @@ my-analysis/
 │   ├── 06_check_behaviour/   check-sheet size; model vs. checked truth (κ), kept traits, leakage
 │   ├── 07_make_personas/     leak check, example prompts to read by hand
 │   ├── 08_run_personas/      pilot report (50 personas)
-│   └── 09_compare/           results; pilot/ holds the pipeline test on the 50 pilot answers (not a result)
+│   └── 09_compare/           results; exploratory_*.csv = descriptive tables added after reading the results; pilot/ = pipeline test (not a result)
 │
 ├── pyproject.toml   Python dependencies (managed by uv)
 ├── uv.lock          exact versions of every package (the reproducibility record)

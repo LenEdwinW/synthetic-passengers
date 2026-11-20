@@ -12,5 +12,9 @@ Kept with the skill `trace-number`. Every number: the file and script that made 
 | 1.99 | MAE of the 30 airline means | `metrics.csv` (`mae_airline_means` 1.9867) | `src/09_compare.py` | 1.9867 | |
 | −0.20 [−0.41, −0.02], n = 82 | H5: MAE L2 − MAE L3 on the trait subset (3.65 vs 3.84) | `metrics.csv` (`h5_mae_diff_L2_minus_L3` −0.1951) | `src/09_compare.py` | −0.1951 (3.6463 − 3.8415) | |
 | 41% / 31% | share recommending, real / synthetic | `metrics.csv` (`recommend_share_real`, `recommend_share_synthetic`) | `src/09_compare.py` | 0.4090 / 0.3073 | |
+| 5.99 / 6.23 / 6.54 / 6.42 / 6.67 | EXPLORATORY: mean synthetic rating for real ratings 1 / 2–3 / 4–7 / 8–9 / 10 (n 1,069 / 509 / 484 / 567 / 371) | `results/09_compare/exploratory_by_real_band.csv` | `src/09_compare.py` | 5.99 / 6.23 / 6.54 / 6.42 / 6.67 (`pd.cut` on `pairs.csv`, computed before the table existed) | |
+| 1 → 22, 2 → 12 | EXPLORATORY: real rank → synthetic rank of China Southern (7.88 vs 5.69) and Garuda (7.86 vs 6.60) | `results/09_compare/exploratory_airline_means.csv` | `src/09_compare.py` | 7.88 / 5.69 and 7.86 / 6.60 (groupby on `pairs.csv`) | |
 
 The CIs are from the script's cluster bootstrap (2,000 resamples by airline, seed 20595) and were not recomputed independently; rerunning the script reproduced them exactly.
+
+Rows marked EXPLORATORY were added on 2026-11-20 after the results had been read with the user. They describe; they don't test a hypothesis, and they have no CIs. The write-up must label them that way.

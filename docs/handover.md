@@ -24,12 +24,12 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 ## What the user does next
 
 1. All hand checks 1–6 are done (filled files in `data/raw/`); Task 6 matched H1 and H4 to every digit.
-2. Read `results/09_compare/report.md` with the agent.
+2. Results read with the agent (2026-11-20). Next: the write-up.
 3. Ask the professor what "generalisable agents" means; give him access to the private repo.
 
 ## What the agent does next
 
-1. Read `results/09_compare/report.md` with the user; every quoted number via `trace-number`; no causal claims. Note for the limitations: 85 of 3,000 prompts have odd route text from the raw data (`docs/after_run_check.md` §5).
+1. Results read with the user (2026-11-20). Two EXPLORATORY tables added to `09` at the user's OK (by real-rating band; airline means and ranks): label them exploratory in the write-up. Interpretation notes: H1 is a pull to the middle (synthetic ~6–6.7 whatever the real rating); H3 traveller gap untestable (real gap ≈ 0); H3 business model and H4 = CI too wide, not "shown wrong"; H5 = the status sentence raised ratings (a controlled comparison inside this model only). Every quoted number via `trace-number`; no causal claims beyond that. Note for the limitations: 85 of 3,000 prompts have odd route text from the raw data (`docs/after_run_check.md` §5).
 3. Brief requirements: **run twice** (step by step with approval, then by the agent alone; list the choices made without asking) and the **fresh-session re-run** (skill `fresh-rerun`).
 4. Repo for the professor: setup guide (Ollama, model digest, `uv sync`), what happens on a digest mismatch, which outputs to commit, a README note that other hardware may match on the metrics but not answer for answer.
 5. Write-up with the user; `mistakes.md` kept current (skill `log-mistake`, M1–M11 so far). Hand-in: beginning of December.

@@ -8,6 +8,8 @@ Output  results/09_compare/pairs.csv            one row per review x level: real
         results/09_compare/metrics.csv          every metric with its 95% cluster-bootstrap CI
         results/09_compare/hypotheses.csv       verdict per hypothesis, by the rules fixed in plan.md §3
         results/09_compare/report.md            the numbers in words, generated here
+        results/09_compare/exploratory_by_real_band.csv  EXPLORATORY (not a hypothesis): synthetic vs real by real-rating band
+        results/09_compare/exploratory_airline_means.csv EXPLORATORY: real and synthetic mean rating and rank per airline
         results/09_compare/fig_*.png            distribution, airline means, segment gaps
 
 Run from the project root:
@@ -174,6 +176,30 @@ def verdicts(m, ci):
     return pd.DataFrame(out, columns=["hypothesis", "statement", "estimate [95% CI]", "verdict"])
 
 
+BANDS = ([0, 1, 3, 7, 9, 10], ["1", "2-3", "4-7", "8-9", "10"])  # real rating bands (exploratory, added 2026-11-20)
+
+
+def exploratory(df, out):
+    """Two descriptive tables added after the results were read (2026-11-20). Not hypothesis tests, no CIs."""
+    l2 = df[df["level"] == "L2"].copy()
+    l2["real_band"] = pd.cut(l2["overall_rating"], BANDS[0], labels=BANDS[1])
+    band = (l2.groupby("real_band", observed=True)
+            .agg(n=("overall", "size"), mean_real=("overall_rating", "mean"), mean_synthetic=("overall", "mean"),
+                 sd_synthetic=("overall", "std"), recommend_synthetic=("syn_rec", "mean"))
+            .round(3).reset_index())
+    band.to_csv(out / "exploratory_by_real_band.csv", index=False)
+    air = (l2.groupby(["airline_name", "business_model"])
+           .agg(n=("overall", "size"), mean_real=("overall_rating", "mean"), mean_synthetic=("overall", "mean"))
+           .reset_index())
+    air["rank_real"] = air["mean_real"].rank(ascending=False, method="average")
+    air["rank_synthetic"] = air["mean_synthetic"].rank(ascending=False, method="average")
+    air["rank_shift"] = air["rank_synthetic"] - air["rank_real"]
+    air = air.round(3).sort_values("rank_real")
+    air.to_csv(out / "exploratory_airline_means.csv", index=False)
+    print(f"[exploratory] {len(band)} rating bands, {len(air)} airlines")
+    return band, air
+
+
 def figures(df, out):
     d = df[df.level == "L2"]
     dist = pd.DataFrame({"real": d.overall_rating.value_counts(normalize=True),
@@ -212,6 +238,7 @@ def main():
     hyp = verdicts(m, ci)
     hyp.to_csv(out / "hypotheses.csv", index=False)
     figures(df, out)
+    band, air = exploratory(df, out)
 
     title = "PILOT (pipeline test on 50 answers, NOT a result)" if args.pilot else "Results"
     md = [f"# {title}", "",
@@ -222,6 +249,15 @@ def main():
           "| Hypothesis | Statement | Estimate [95% CI] | Verdict |", "|---|---|---|---|"]
     md += [f"| {r.hypothesis} | {r.statement} | {r._3} | {r.verdict} |" for r in hyp.itertuples()]
     md += ["", "![distribution](fig_distribution.png)", "", "![airline means](fig_airline_means.png)"]
+    md += ["", "## Exploratory (added 2026-11-20 after reading the results; descriptive, not hypothesis tests)", "",
+           "Synthetic vs real rating by real-rating band (`exploratory_by_real_band.csv`):", "",
+           "| Real rating | n | Mean real | Mean synthetic | Synthetic recommends |", "|---|---|---|---|---|"]
+    md += [f"| {r.real_band} | {r.n:,} | {r.mean_real:.2f} | {r.mean_synthetic:.2f} | {r.recommend_synthetic:.0%} |"
+           for r in band.itertuples()]
+    md += ["", "Airlines by real mean, with the synthetic rank (`exploratory_airline_means.csv`; rank 1 = best):", "",
+           "| Airline | Model | Mean real | Mean synthetic | Rank real | Rank synthetic |", "|---|---|---|---|---|---|"]
+    md += [f"| {r.airline_name} | {r.business_model} | {r.mean_real:.2f} | {r.mean_synthetic:.2f} | {r.rank_real:g} | {r.rank_synthetic:g} |"
+           for r in air.itertuples()]
     (out / "report.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
