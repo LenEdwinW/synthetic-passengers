@@ -30,8 +30,10 @@ Chart colours: the validated reference palette of the dataviz skill (slots 1-3, 
 all pairs): blue = real passengers / with product, orange = synthetic twins, aqua = third category.
 """
 
+import html
 import importlib
 import io
+import time
 import sys
 from pathlib import Path
 
@@ -108,69 +110,102 @@ CSS = """
 .card-body ul {margin: .2rem 0 .2rem 1.1rem; padding: 0;}
 .card-here {margin-top: .55rem; padding-top: .55rem; border-top: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent);}
 .card-foot {margin-top: .6rem;}
+.ov {position: fixed; inset: 0; z-index: 999999; display: flex; align-items: center; justify-content: center;
+      background: rgba(10, 12, 16, .55); backdrop-filter: blur(4px);}
+.ov-box {width: min(460px, 90vw); border-radius: 20px; padding: 1.6rem 1.8rem 1.4rem; text-align: center;
+         box-shadow: 0 20px 60px rgba(0,0,0,.35);}
+.ov-sky {height: 64px; position: relative; overflow: hidden; margin-bottom: .4rem;}
+.ov-plane {position: absolute; top: 14px; left: 0; font-size: 2.4rem; animation: fly 2.6s ease-in-out infinite;}
+@keyframes fly {0% {transform: translate(-10%, 8px) rotate(4deg);} 50% {transform: translate(calc(min(460px, 90vw) - 6rem), -6px) rotate(-4deg);}
+                100% {transform: translate(-10%, 8px) rotate(4deg);}}
+.ov-title {font-size: 1.35rem; font-weight: 700;}
+.ov-sub {opacity: .7; margin: .2rem 0 1rem; font-size: .95rem;}
+.ov-bar {height: 12px; border-radius: 999px; overflow: hidden;}
+.ov-bar > div {height: 100%; border-radius: 999px; transition: width .4s ease;
+               background: repeating-linear-gradient(45deg, #2a78d6 0 12px, #3f8ae0 12px 24px);
+               background-size: 34px 34px; animation: stripes 1s linear infinite;}
+@keyframes stripes {to {background-position: 34px 0;}}
+.ov-count {margin-top: .7rem; font-size: .95rem;}
+.ov-note {margin-top: .5rem; font-size: .82rem; opacity: .65;}
+.st-key-toolbar {gap: .35rem !important;}
+.st-key-toolbar button {border-radius: 999px; padding: 0 .7rem; min-height: 1.95rem; height: 1.95rem;}
+.st-key-toolbar button p, .st-key-toolbar label p {font-size: .84rem;}
+.st-key-toolbar [data-testid="stCheckbox"], .st-key-toolbar label {margin: 0 0 0 .35rem !important; align-items: center;}
 .banner {border-radius: 14px; padding: 1rem 1.2rem; margin: .3rem 0 1rem; font-size: 1.02rem; line-height: 1.5;
          background: linear-gradient(90deg, rgba(42,120,214,.14), rgba(235,104,52,.12));}
 </style>
 """
 
-TOOLBAR_HTML = """
-<style>
-  body {margin: 0; background: transparent; font-family: "Source Sans Pro", "Source Sans 3", sans-serif;}
-  .bar {display: flex; gap: .4rem; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 2px;}
-  button {display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .34rem .85rem;
-          font: inherit; font-size: .86rem; cursor: pointer; border: 1px solid var(--bd); background: var(--bg);
-          color: var(--fg); transition: border-color .15s, color .15s, transform .1s;}
-  button:hover {border-color: var(--ac); color: var(--ac);}
-  button:active {transform: scale(.97);}
-  .theme {font-weight: 600; background: var(--ac); color: #fff; border-color: var(--ac);}
-  .theme:hover {color: #fff; filter: brightness(1.1);}
-  .sep {width: 1px; height: 22px; background: var(--bd); margin: 0 .25rem;}
-  .ic {font-size: 1rem; line-height: 1;}
-</style>
-<div class="bar">
-  <button data-item="rerun" title="Run the app again (shortcut R)"><span class="ic">↻</span>Rerun</button>
-  <button data-item="autoRerun" title="Rerun by itself whenever the code is saved"><span class="ic">⚡</span>Auto rerun</button>
-  <button data-item="clearCache" title="Clear the cached data (shortcut C)"><span class="ic">🧹</span>Clear cache</button>
-  <button data-item="print" title="Print this page or save it as a PDF"><span class="ic">🖨️</span>Print</button>
-  <button data-item="recordScreencast" title="Record a video of this tab"><span class="ic">⏺</span>Record screen</button>
-  <span class="sep"></span>
-  <button class="theme" id="theme" title="Switch between light and dark mode"></button>
-</div>
-<script>
-  const P = window.parent.document;
-  function isDark() {
-    const app = P.querySelector('.stApp'); if (!app) return false;
-    const m = getComputedStyle(app).backgroundColor.match(/\\d+/g);
-    return !!m && (+m[0] + +m[1] + +m[2]) / 3 < 128;
-  }
-  function paint() {
-    const d = isDark(), r = document.documentElement.style;
-    r.setProperty('--bg', d ? '#262624' : '#ffffff'); r.setProperty('--fg', d ? '#f0efec' : '#31333f');
-    r.setProperty('--bd', d ? '#4a4945' : '#d6d6d3'); r.setProperty('--ac', d ? '#3987e5' : '#2a78d6');
-    document.getElementById('theme').innerHTML = d ? '<span class="ic">☀️</span>Light mode' : '<span class="ic">🌙</span>Dark mode';
-  }
-  async function menu(item) {   // open Streamlit's hidden menu and click one of its own items
-    const b = P.querySelector('[data-testid="stMainMenuButton"]'); if (!b) return false;
-    b.click();
-    for (let i = 0; i < 40; i++) {
-      await new Promise(r => setTimeout(r, 25));
-      const el = P.querySelector('[data-testid="stMainMenuItem-' + item + '"]');
-      if (el) { el.click(); return true; }
+# Helpers that run in the main page. Theme and Record screen have no Python API, so they click Streamlit's own
+# (hidden) menu items, retrying until the item is there; the toolbar widgets themselves are plain Streamlit widgets.
+JS_HELPERS = """
+const P = window.parent.document, sleep = ms => new Promise(r => setTimeout(r, ms));
+function isDark() {
+  const app = P.querySelector('.stApp'); if (!app) return false;
+  const m = getComputedStyle(app).backgroundColor.match(/\\d+/g);
+  return !!m && (+m[0] + +m[1] + +m[2]) / 3 < 128;
+}
+async function menuItem(id) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    let el = P.querySelector('[data-testid="stMainMenuItem-' + id + '"]');
+    if (!el) {
+      const b = P.querySelector('[data-testid="stMainMenuButton"]');
+      if (b) b.click();
+      for (let i = 0; i < 40 && !el; i++) { await sleep(25); el = P.querySelector('[data-testid="stMainMenuItem-' + id + '"]'); }
     }
-    b.click(); return false;
+    if (el) { el.click(); return true; }
+    await sleep(200);
   }
-  // run after the click has finished, and from the main page: a dialog opened during the click (Record screen)
-  // would otherwise take the same click as a click outside and close at once
-  document.querySelectorAll('[data-item]').forEach(b => b.onclick = () => {
-    b.blur(); window.parent.focus(); setTimeout(() => menu(b.dataset.item), 200);
-  });
-  document.getElementById('theme').onclick = async () => {
-    await menu(isDark() ? 'theme-Light' : 'theme-Dark');
-    setTimeout(() => { paint(); menu('rerun'); }, 250);   // rerun so the charts switch to that mode's colours
-  };
-  paint(); setInterval(paint, 800);
-</script>
+  return false;
+}
 """
+JS_ACTIONS = {
+    "dark": "(async () => { for (let k = 0; k < 5 && !isDark(); k++) { await menuItem('theme-Dark'); await sleep(300); } })();",
+    "light": "(async () => { for (let k = 0; k < 5 && isDark(); k++) { await menuItem('theme-Light'); await sleep(300); } })();",
+    "print": "(async () => { await sleep(150); window.parent.focus(); window.parent.print(); })();",
+    "record": "(async () => { await sleep(250); await menuItem('recordScreencast'); })();",
+}
+WATCH = [Path(__file__), RES / "metrics.csv", RES / "hypotheses.csv", RES / "pairs.csv", PLACEBO]
+
+
+def request_js(action):
+    st.session_state["js_action"] = action
+
+
+def toolbar():
+    """Top bar: plain Streamlit buttons and switches. A requested page action runs once, in this run."""
+    ss = st.session_state
+    if "dark" not in ss:   # start from the theme the browser remembers
+        ss["dark"] = getattr(st.context.theme, "type", None) == "dark"
+    with st.container(key="toolbar", horizontal=True, horizontal_alignment="right", vertical_alignment="center",
+                      gap="small"):
+        st.button("Rerun", icon=":material/refresh:", help="Run the app again")
+        st.button("Clear cache", icon=":material/cleaning_services:", help="Reload all data from disk",
+                  on_click=lambda: (st.cache_data.clear(), st.toast("Cache cleared: data reloaded from disk.")))
+        st.button("Print", icon=":material/print:", help="Print this page or save it as a PDF",
+                  on_click=request_js, args=("print",))
+        st.button("Record screen", icon=":material/videocam:", help="Record a video of this tab",
+                  on_click=request_js, args=("record",))
+        st.toggle("⚡ Auto rerun", key="auto_rerun")
+        st.toggle("🌙 Dark mode", key="dark", on_change=lambda: request_js("dark" if ss["dark"] else "light"))
+    action = ss.pop("js_action", None)
+    if action:
+        ss["js_n"] = ss.get("js_n", 0) + 1   # a new iframe each time, so the script runs exactly once
+        components.html(f"<script>/* {ss['js_n']} */{JS_HELPERS}{JS_ACTIONS[action]}</script>", height=0)
+    if ss.pop("auto_reloaded", False):
+        st.toast("Files changed, so the app reloaded itself.", icon=":material/bolt:")
+    if ss.get("auto_rerun"):
+        watch_files()
+
+
+@st.fragment(run_every=2)
+def watch_files():
+    stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in WATCH)
+    if st.session_state.setdefault("watch_stamp", stamp) != stamp:
+        st.session_state["watch_stamp"] = stamp
+        st.cache_data.clear()
+        st.session_state["auto_reloaded"] = True
+        st.rerun(scope="app")
 
 
 def cards(items, cols=3):
@@ -561,32 +596,66 @@ def product_tab(m, twins, placebo):
     b.caption(f"**{len(pool):,}** of {len(twins):,} real reviewers match. Each twin is one model call on this "
               f"laptop (~4–5 s): about **{n * 4.5 / 60:.0f} min**. A repeated test is instant (cached).")
 
-    if st.button("✈️ Ask the twins", type="primary", disabled=not text.strip(), width="stretch"):
+    running = st.session_state.get("running", False)
+    st.button("⏳ Asking the twins… please wait" if running else "✈️ Ask the twins", type="primary",
+              disabled=running or not text.strip(), width="stretch",
+              on_click=lambda: st.session_state.update(running=True, test_error=None))
+    if running:   # the click set "running"; this run does the work with the button disabled, then reruns
         try:
-            llm = get_llm()
-        except Exception as e:  # Ollama not running, model missing, or digest changed
-            st.error(f"The local model is not available: {e}. Start the Ollama app and try again.")
-            return
-        draw = pool.sample(n, random_state=SEED)
-        add = product_sentence(text)
-        bar, rows = st.progress(0.0, text="Asking the twins..."), []
-        for i, r in enumerate(draw.itertuples(index=False), 1):
-            ans, rec = llm.ask(purpose=PURPOSE, item_id=int(r.raw_row), system=r.system,
-                               prompt=r.prompt + " " + add, schema=run_personas.SCHEMA,
-                               temperature=run_personas.TEMPERATURE, seed=int(r.seed))
-            ok = run_personas.valid(ans)
-            rows.append({"raw_row": r.raw_row, "airline": r.airline, "seat_type": r.seat_type, "haul": r.haul,
-                         "traveller": r.type_of_traveller, "real_rating": r.overall_rating,
-                         "rating_without": r.base_overall, "rating_with": ans["overall"] if ok else None,
-                         "recommend_without": r.base_recommended, "recommend_with": ans["recommended"] if ok else None,
-                         "reason_without": r.base_reason, "reason_with": ans.get("reason") if ok else None,
-                         "valid": ok, "prompt_with_product": r.prompt + " " + add})
-            bar.progress(i / n, text=f"Asked {i} of {n} twins ({llm.sent} new calls, {llm.cached} from the cache)")
-        bar.empty()
-        st.session_state["test"] = {"text": text.strip(), "sentence": add, "rows": pd.DataFrame(rows)}
-
+            run_test(pool, n, text)
+        finally:
+            st.session_state["running"] = False
+        st.rerun()
+    if st.session_state.get("test_error"):
+        st.error(st.session_state["test_error"])
     if "test" in st.session_state:
         show_test(st.session_state["test"], placebo)
+
+
+def overlay(box, i, n, text, eta):
+    """Full-screen waiting overlay with an animated plane and a progress bar (re-drawn after every twin)."""
+    dark = st.session_state.get("dark", False)
+    bg, fg, track = ("#262624", "#f0efec", "#3a3936") if dark else ("#ffffff", "#31333f", "#e8e7e3")
+    pct = 100 * i / n
+    box.markdown(
+        f"<div class='ov'><div class='ov-box' style='background:{bg};color:{fg}'>"
+        f"<div class='ov-sky'><span class='ov-plane'>✈️</span></div>"
+        f"<div class='ov-title'>Asking the twins…</div>"
+        f"<div class='ov-sub'>“{html.escape(text.strip()[:80])}”</div>"
+        f"<div class='ov-bar' style='background:{track}'><div style='width:{pct:.0f}%'></div></div>"
+        f"<div class='ov-count'><b>{i}</b> of <b>{n}</b> twins answered · {eta}</div>"
+        f"<div class='ov-note'>The model runs on this laptop, one twin at a time. Please wait and keep this tab open."
+        f"</div></div></div>", unsafe_allow_html=True)
+
+
+def run_test(pool, n, text):
+    box = st.empty()
+    overlay(box, 0, n, text, f"about {n * 4.5 / 60:.0f} min")
+    try:
+        llm = get_llm()
+    except Exception as e:  # Ollama not running, model missing, or digest changed
+        box.empty()
+        st.session_state["test_error"] = f"The local model is not available: {e}. Start the Ollama app and try again."
+        return
+    draw = pool.sample(n, random_state=SEED)
+    add = product_sentence(text)
+    rows, t0 = [], time.time()
+    for i, r in enumerate(draw.itertuples(index=False), 1):
+        ans, rec = llm.ask(purpose=PURPOSE, item_id=int(r.raw_row), system=r.system,
+                           prompt=r.prompt + " " + add, schema=run_personas.SCHEMA,
+                           temperature=run_personas.TEMPERATURE, seed=int(r.seed))
+        ok = run_personas.valid(ans)
+        rows.append({"raw_row": r.raw_row, "airline": r.airline, "seat_type": r.seat_type, "haul": r.haul,
+                     "traveller": r.type_of_traveller, "real_rating": r.overall_rating,
+                     "rating_without": r.base_overall, "rating_with": ans["overall"] if ok else None,
+                     "recommend_without": r.base_recommended, "recommend_with": ans["recommended"] if ok else None,
+                     "reason_without": r.base_reason, "reason_with": ans.get("reason") if ok else None,
+                     "valid": ok, "prompt_with_product": r.prompt + " " + add})
+        left = (time.time() - t0) / i * (n - i)
+        eta = "done" if i == n else (f"about {left / 60:.0f} min left" if left >= 90 else f"about {left:.0f} s left")
+        overlay(box, i, n, text, eta)
+    box.empty()
+    st.session_state["test"] = {"text": text.strip(), "sentence": add, "rows": pd.DataFrame(rows)}
 
 
 def show_test(t, placebo):
@@ -791,8 +860,8 @@ def why_tab(m, pairs, air, band, placebo):
 def main():
     st.set_page_config(page_title="Synthetic passengers", page_icon="✈️", layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
-    set_palette(getattr(st.context.theme, "type", None) == "dark")
-    components.html(TOOLBAR_HTML, height=44)
+    toolbar()
+    set_palette(st.session_state["dark"])
     st.title("✈️ Synthetic passengers")
     st.caption("Do AI twins of real airline reviewers rate their flights like the real passengers did?")
     m, hyp, pairs, air, band, placebo = load_results()
