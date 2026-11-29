@@ -156,3 +156,12 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 - **Lesson.** A cache copied into memory goes stale when another process writes the source. Re-read shared files at the moment they are used, or check they haven't changed.
 - **New rule?** No, unless it recurs: it is specific to a long-lived app sharing a file with scripts.
 
+
+## M13 (2026-11-29) The write-up called all 82 L3 twins "status holders", but 28 were told only that they are members
+
+- **What happened.** In `writeup.md` draft 1.1 (2026-11-20), I (Claude Code) described L3 as L2 + "You hold (elite) status in a frequent-flyer programme" for "the 82 reviews that mention a status", and read H5 as "telling the twin it holds elite status raised its rating". The logged prompts show two different sentences: 54 twins got "You hold elite status in a frequent-flyer programme." (`member_with_status`) and 28 got "You are a member of a frequent-flyer programme." (`member`). The counts were in `results/05_extract_behaviour/summary.csv` all along. H5's numbers are unaffected (they pool both groups, as the plan defines), but the text described a different treatment from the one tested, and "H5 tests one sentence" in the limitations was wrong.
+- **Cause.** I wrote the method from the trait's name (`loyalty_status`) and the more striking code, not from the prompts that were actually sent. The trait has two non-default codes, and I collapsed them into one in the text.
+- **How it was caught.** By me, in the prompt check before submission (todo step 4): I compared every L3 prompt with its L2 prompt and counted the added sentences. A side check on the logged answers (not a result, not in the write-up) shows the rating rose in both groups (elite +0.54, member +0.18 on average), so the direction of the reading holds.
+- **Fix.** `writeup.md` §1.4, §1.6 point 4 and §1.8 now name both sentences with their counts (54 / 28, from `results/05_extract_behaviour/summary.csv`) and say they are pooled in H5. Checked by re-reading the three passages against the logged prompts.
+- **Lesson.** Describe a treatment from what was sent to the model, not from the variable's name. A method section is a claim about the code and the logs, and needs the same check as a number.
+- **New rule?** No: covered by AGENTS.md rule 3 and the lesson of M11 ("read the line that computes it before describing it"). This is the second case of the agent describing what seemed natural instead of what the code did (M11, M13); if it happens a third time, propose a rule.
