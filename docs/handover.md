@@ -1,4 +1,4 @@
-# Handover (updated 2026-11-20, morning; written with the skill `handover`)
+# Handover (updated 2026-11-29, evening; written with the skill `handover`)
 
 For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only imports it) and `plan.md` first. This file is the current state and the road to the hand-in.
 
@@ -21,18 +21,23 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 
 First results (`results/09_compare/hypotheses.csv`, not yet read with the user): H1 supported (+1.76), H2 supported (SD ratio 0.42), H3 compressed only for business vs economy, H4 rejected (ρ 0.49), H5 rejected (n = 82).
 
+## Where we are (29 Nov): work from `todo.md`
+
+`todo.md` (root, temporary, deleted at the end) is the ordered road to the hand-in, 14 steps. **Steps 1–4 are done** (requirements, ontology, sub-agents, prompt check). **Next: step 5, run twice**, then step 6, the fresh-session re-run. The decisions of 29 Nov are written into the steps themselves:
+- Hand-in (email): one GitHub repo with the agents' code, a README, an error analysis (.md/PDF) and a **one-page** reflection (.md/PDF); link + zip on Blackboard by **Sun 6 Dec 2026, 23:59**. So `writeup.md` will be split (step 12).
+- Ontology: taxonomy exists; add a things / relations / rules section to `data/README.md` (step 11) and error types for M1–M13 (step 8). Both accepted by the user.
+- Sub-agents: used for the "agent alone" run (step 5) and the fresh re-run (step 6), each as a separate session with a written brief; nothing written yet. No sub-agents inside the pipeline.
+- Prompt check found M13 (L3 = 54 "elite status" + 28 "member" sentences; write-up fixed). Other findings in `todo.md` step 4.
+
 ## What the user does next
 
-1. All hand checks 1–6 are done (filled files in `data/raw/`); Task 6 matched H1 and H4 to every digit.
-2. Results read with the agent (2026-11-20). **Edit `writeup.md` draft 1.1** (§1.7 = UI + placebo check, exploratory): the `[USER: …]` places (the reflection in your own voice, references). UI built on 2026-11-20 at your request (`src/10_app.py`; start: `uv run streamlit run src/10_app.py`).
-3. Ask the professor what "generalisable agents" means; give him access to the private repo.
+1. Read `todo.md` and say go for step 5.
+2. Send the syllabus reflection points (needed for step 12) and your own list of agent mistakes (step 7).
 
 ## What the agent does next
 
-1. Results read with the user (2026-11-20). Two EXPLORATORY tables added to `09` at the user's OK (by real-rating band; airline means and ranks): label them exploratory in the write-up. Interpretation notes: H1 is a pull to the middle (synthetic ~6–6.7 whatever the real rating); H3 traveller gap untestable (real gap ≈ 0); H3 business model and H4 = CI too wide, not "shown wrong"; H5 = the status sentence raised ratings (a controlled comparison inside this model only). Every quoted number via `trace-number`; no causal claims beyond that. Note for the limitations: 85 of 3,000 prompts have odd route text from the raw data (`docs/after_run_check.md` §5).
-3. Brief requirements: **run twice** (step by step with approval, then by the agent alone; list the choices made without asking) and the **fresh-session re-run** (skill `fresh-rerun`).
-4. Repo for the professor: setup guide (Ollama, model digest, `uv sync`), what happens on a digest mismatch, which outputs to commit, a README note that other hardware may match on the metrics but not answer for answer.
-5. Write-up with the user; `mistakes.md` kept current (skill `log-mistake`, M1–M12 so far). Hand-in: beginning of December.
+1. Step 5 (run twice), step 6 (fresh re-run; first fix the `fresh-rerun` skill, it names `src/10_…` and `11_…`, now taken by the app and the placebo test).
+2. Then `todo.md` steps 7–14 in order.
 
 ## The UI (`src/10_app.py`, optional, plan.md §9 and §14 2026-11-20)
 
@@ -40,7 +45,7 @@ Four tabs, redesigned 2026-11-20 at your request (interactive Altair charts, col
 
 ## Open decisions (the user decides)
 
-- Which outputs go on GitHub: the small ones (`behaviour.csv`, `synthetic.csv`, `model_calls.jsonl`, `second_coder/`, `check_sheet_done.xlsx`) committed, the large ones (`reviews_clean.csv`, 63 MB) as download links + MD5 checksums? (The user said "not now" on 2026-11-18.)
+- Which outputs go on GitHub: the small ones (`behaviour.csv`, `synthetic.csv`, `model_calls.jsonl`, `second_coder/`, `check_sheet_done.xlsx`) committed, the large ones (`reviews_clean.csv`, 63 MB) as download links + MD5 checksums? (The user said "not now" on 2026-11-18; decided in `todo.md` step 11, the zip for Blackboard counts too.)
 - `llm_log.py` stops if the model digest isn't `46e0c10c039e`: keep it stopping, or only warn on the professor's machine?
 - Optional, only after the first draft: a small Gemini Flash-Lite robustness check of the L2 personas (discussed 2026-11-19; not in the plan).
 
@@ -48,12 +53,13 @@ Four tabs, redesigned 2026-11-20 at your request (interactive Altair charts, col
 
 1. Digital twins instead of population means: **"Its fine."**
 2. Storing the model outputs so the analysis can be rerun from them: **fine; he may rerun the model himself.**
-3. The hand-in needs **"code in GitHub with generalisable agents, reflection, and verification checks"**. "Generalisable agents" is still to be asked.
+3. The hand-in needs **"code in GitHub with generalisable agents, reflection, and verification checks"**. Read on 29 Nov via lecture 12 as: the small agents in the code (`05`, `08`, second coder, UI test) + `AGENTS.md` and the skills; the README names them.
+4. Email (29 Nov or earlier): due Sun 6 Dec 2026 23:59; repo = code, README, error analysis, one-page reflection (syllabus points); link + zip on Blackboard.
 
 ## Rules that are easy to forget
 
 - `plan.md` changes only for real design changes, and only after asking.
-- Log your own mistakes (M1–M12 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
+- Log your own mistakes (M1–M13 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
 - Every file the user opens in Excel is `.xlsx` with only the needed columns, never CSV (rule 9); anything the user made by hand goes into `data/raw/` (no version history in `data/derived/`).
 - Long runs: macOS Terminal app, OneDrive paused (rule 11).
 - Commit and push straight to `main`.

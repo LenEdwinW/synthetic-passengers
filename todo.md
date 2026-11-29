@@ -1,0 +1,67 @@
+# todo.md: road to the hand-in (temporary, delete before submitting)
+
+**Due:** Sunday, 6 December 2026, 23:59. **Submit on Blackboard:** the GitHub repo link + a zip of the repo.
+
+**The repo must contain (professor's email):**
+1. Code: the code of the agents
+2. README: how the repo is structured and where each part is
+3. Error analysis (.md or PDF): the errors found, where they were, how they were analysed
+4. Reflection (.md or PDF): **one page** on what you learned: what you did, how, why, how you connect the dots, following the reflection points in the syllabus
+
+Today is 29 Nov, so there are 7 days left. Tick a box when its step is done.
+
+---
+
+## A. Settle what the target is (decisions first, they can change later steps)
+
+- [x] **1. Requirements checklist.** Settled 29 Nov from the brief, the email, the rubric (Appendix B) and the Teams chat:
+  - Rubric: Verification 20% ("the method is what is marked, not whether errors happened"), Analysis 50%, Reflection 30% (what went wrong, why, what it implies for relying on the agent next time).
+  - Email: one repo = code of the agents + README (structure, where each part is) + error analysis (.md/PDF) + **one-page** reflection (.md/PDF). Submit link + zip on Blackboard by Sun 6 Dec 23:59.
+  - Professor (Teams): digital twins fine; stored outputs fine, he may rerun the model himself; "code in GitHub with **generalisable agents**, reflection, and verification checks". Reading of "generalisable agents" from lecture 12 (slides 3, 47, 52): the small agents inside the code (persona twin `08`, behaviour labeller `05`, blind second coder, UI product test) plus the instructions and skills that make the coding agent's work repeatable (`AGENTS.md`, `.claude/skills/`). The README should name these agents explicitly (→ step 11).
+  - Still open: the syllabus reflection points (you send them before step 12).
+- [x] **2. Ontology: needed or not?** Settled 29 Nov from lecture 12 (Knowledge for agents):
+  - **Taxonomy: have it.** `docs/taxonomy.json` (fixed codes, frozen v1.0) + `docs/codebook.md` (definitions, rules) + the script enforcing it (invalid code → retry → `invalid`; verbatim evidence rule). That is exactly slides 13–16.
+  - **Ontology: mostly there, not written as one.** The lecture says `data/README.md` + things, relations and rules = an ontology (slides 32–33), and "every rule is a check you can run". `data/README.md` has the columns, units and missing values, but not the things/relations/rules section. Proposed (small, ~30 lines, no model calls, ~30 min agent, ~5 min of your reading; serves analysis + verification): add that section to `data/README.md` (Real passenger/Review, Airline, Trip, Twin L2/L3, Trait, Model call; e.g. "each sampled review has exactly one L2 twin", "a twin's prompt never contains the review text or rating", "an empty cell means missing, never False/0" (M1)) and point each rule to the check that already enforces it. → accepted 29 Nov; do with step 11.
+  - **Taxonomy of mistakes** (slide 19): tag each M1–M12 with an error type, so the error analysis can say which kind happened most. Small, serves reflection. → accepted 29 Nov; do with step 8.
+- [x] **3. Sub-agents: useful or not?** Decide where they would fit (e.g. the fresh-session re-run, or an audit). If yes, they belong in steps 5–6, so decide before those.
+  Agent's proposal, **accepted by you 29 Nov** (with the ontology section and the mistake types from step 2). Lecture 12, slide 52: a sub-agent is "a side job that needs a clean context window", example "a second session that audits the analysis".
+  - **Yes, for the fresh-session re-run (step 6):** that is the textbook case. It must not see this chat or `results/`. Run it as a separate Claude Code session you can open and save (better evidence than a hidden sub-agent). Cost: ~30–60 min of agent time, no model calls, ~10 min of your reading.
+  - **Yes, for "by the agent alone" in run twice (step 5):** the same mechanism, one unattended session that logs every choice it made.
+  - **Optional, critic audit (brief idea 9):** a fresh session reads the write-up and checks every number and claim against `results/`; you decide which criticisms hold. ~30 min agent, ~15 min of yours; serves verification. Only if time is left after step 12.
+  - **No, inside the pipeline:** the persona twins don't need an orchestrator (idea 16 is a different project), and an 8B local model handles tools poorly. Adding it would be the scope creep of M4.
+  - Already there in effect: the blind Claude second coder (`src/prompts/second_coder.md`) worked with its own context and a list of forbidden files, which is a sub-agent in the lecture's sense. Worth saying so in the README / reflection (you know how it was launched; I found no record of it).
+  *Why 2 and 3 here:* both are design questions. If the answer is "yes", it changes steps 5–6 and the README; if it's "no", the write-up should say why in a sentence.
+- [x] **4. Check the Ollama prompts.** Done 29 Nov (agent; you still read the examples below). 5,083 logged calls, 4 prompt families: extraction v1–v4 (1,881 calls, temperature 0), persona L2 (3,000) and L3 (82) (temperature 0.8), the UI product test + placebo (180, both logged as `app_product_v1`). Findings:
+  - **Error found, logged as M13 and fixed in `writeup.md`:** L3 is not one "elite status" sentence. 54 twins got "You hold elite status…", 28 got "You are a member of a frequent-flyer programme." H5 numbers unchanged.
+  - Good, worth saying in the write-up: the extraction prompt carries the codebook §1–2 word for word plus a JSON schema whose only allowed values are the taxonomy codes, and the code checks the quoted evidence (exactly lecture 12, slide 16). The persona answer asks for the reason *before* the rating.
+  - For interpretation (step 12, trace from `results/09_compare/pairs.csv` first): the L2 twins never answered 1 (0 of 3,000), and 10 only twice, while 1,069 real reviewers gave 1. 42% of the twins answered 6.
+  - Design choices to name as limitations, not fix: the prompt gives no anchor for how harsh real Skytrax ratings are; one draw per twin at temperature 0.8; the frame "you are writing your review on Skytrax".
+  - Cosmetic, not worth changing (would break the cache): "You are travelling…" next to "You flew…", "The aircraft was: A380", airline slugs ("delta-air-lines") in the extraction prompt; the placebo shares the purpose label `app_product_v1` with the UI.
+  - Example prompts to read yourself: `results/07_make_personas/example_prompts.md`.
+- (old text of step 4:) **Check the Ollama prompts.** Read every prompt sent to `llama3.1:8b` (persona L2/L3, behaviour extraction, UI product test, placebo) in `src/` and the logged calls: how were the twins prompted, and is anything leading or inconsistent?
+  *Why before the reruns:* if you find something, it goes into the limitations and `mistakes.md` before we rerun. We won't redo the 4-hour model run; a finding gets documented, not fixed.
+
+## B. The two brief requirements still open (evidence for verification)
+
+- [ ] **5. Run twice.** Once step by step with your approval (workflow), once by the agent alone (agent), plus the list of choices the agent made without asking. Model calls replay from the cache, so this takes minutes, not hours (decide whether that's acceptable).
+- [ ] **6. Fresh-session re-run.** A new session with no memory redoes the analysis from `plan.md` alone (skill `fresh-rerun`); the differences are explained.
+  *Why 5–6 before the write-up:* their results go into the verification part and the error analysis; they may also produce new mistakes to log.
+
+## C. Errors and how they became rules and skills (the 30% axis)
+
+- [ ] **7. Cross-check your own mistake list against `mistakes.md`.** You send your list; we merge the ones that are missing (skill `log-mistake`) and mark who caught each one.
+- [ ] **8. Check `mistakes.md` itself:** content correct, M11/M12 in the table, "how caught" counts right. This file becomes (the core of) the **error analysis** deliverable.
+- [ ] **9. Skills coherent with the repo.** Every skill in `.claude/skills/` must match the current scripts, file names and outputs (no stale paths or steps). Already seen: `fresh-rerun` names `src/10_fresh_rerun.py` and `src/11_compare_rerun.py`, but 10 and 11 are now the app and the placebo test (fix before step 6). Also check against lecture 12's house rules (name = folder, description says what + when, one level of references).
+- [ ] **10. Mistake → rule → skill chain.** Show for each skill which logged mistake it grew from and which `AGENTS.md` rule sits in between (the table at the top of `mistakes.md`, made complete and stated in the README / reflection).
+  *Why 9 before 10:* the chain only means something if the skills are correct first.
+
+## D. The deliverables
+
+- [ ] **11. Repo ready for the professor.** A detailed README (structure, where each deliverable is, how to run: `uv sync`, Ollama + model version, what happens on a different model version), decide which data/outputs to commit so the code can rerun from the cached calls (the 60 MB `reviews_clean.csv` may need to be left out or zipped), and give the professor access to the repo.
+- [ ] **12. Write the texts.** Split `writeup.md` into: the analysis, the **error analysis** (from step 8), the **one-page reflection** (in your own voice, following the syllabus points), the verification; fill the `[USER: …]` places and full references.
+  *Why 11 before 12:* the README fixes the file names the texts refer to. 12 is the longest step; start it no later than 3 Dec.
+
+## E. Final pass (last two days)
+
+- [ ] **13. Requirements check again.** Go through the checklist from step 1: every item has a file, and the README points to it.
+- [ ] **14. Read every file and delete the redundant ones** (mainly you), including this `todo.md`. Then the last commit, push, zip the repo, submit on Blackboard.
