@@ -46,7 +46,8 @@ Four tabs, redesigned 2026-11-20 at your request (interactive Altair charts, col
 
 ## Open decisions (the user decides)
 
-- None open. Settled 30 Nov: data on GitHub (all but `reviews_clean.csv`); a different model digest still stops `llm_log.py` unless `LLM_ALLOW_OTHER_DIGEST=1`. The optional Gemini robustness check is dropped (not in the plan, no time).
+- None open. Settled 30 Nov: data on GitHub (all but `reviews_clean.csv`); a different model digest still stops `llm_log.py` unless `LLM_ALLOW_OTHER_DIGEST=1`.
+- The optional Gemini Flash-Lite robustness check (discussed 19 Nov, not in the plan): still your call; with 6 days left the agent would leave it out.
 
 ## The professor's answers (Teams, 2026-11-17)
 
