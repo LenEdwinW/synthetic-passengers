@@ -1,13 +1,13 @@
 ---
 name: long-model-run
-description: Prepare, start and monitor a model run that takes longer than ~15 minutes (persona answers, behaviour extraction, src/run_overnight.sh) - pre-flight checks, start it outside the agent's app, check the log early, resume from the cache. Use whenever a long Ollama run is about to start or has stopped.
+description: Prepares, starts and monitors a model run that takes longer than ~15 minutes (persona answers, behaviour extraction, src/run_overnight.sh) - pre-flight checks, starting it outside the agent's app, checking the log early, resuming from the cache. Use whenever a long Ollama run is about to start or has stopped.
 ---
 
 # long-model-run
 
 On 2026-11-19 the overnight run was killed at 01:41 by a restart of the agent's own app, the log was empty because of buffered output, and OneDrive made a conflict copy of the call log (M9). Every finished call was safe in the cache, which is why runs are built to resume.
 
-**Only start a long run when the user has asked for it** (AGENTS.md).
+**Only start a long run when the user has asked for it** (AGENTS.md). On 2026-11-12 the agent started a 3-hour extraction on its own and the user had to stop it (M15). Before asking, tell the user the estimate from step 6 below and what it does to their laptop (kept awake, busy for hours).
 
 ## Before the start (agent checks, report each as ok / not ok)
 

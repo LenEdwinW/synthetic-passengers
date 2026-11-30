@@ -6,7 +6,7 @@ This is the single instruction file for every agent working here (Claude Code, O
 
 Course 20595 Business Analytics (Bocconi), "Individual AI Project" (brief: `../Individual-AI-Project-Brief 1.pdf`). Graded: the analysis (50%), the reflection on where the agent went wrong (30%), the verification (20%).
 
-Brief idea 12, "Synthetic customers": LLM personas, digital twins of real Skytrax reviewers, rate their flights, and the answers are compared with the real reviews. `plan.md` v0.4 is the lean scope (H1–H5); don't add scope back without asking. Local model `llama3.1:8b` via Ollama. Final deadline: beginning of December 2026.
+Brief idea 12, "Synthetic customers": LLM personas, digital twins of real Skytrax reviewers, rate their flights, and the answers are compared with the real reviews. `plan.md` v0.4 is the lean scope (H1–H5); don't add scope back without asking. Local model `llama3.1:8b` via Ollama. Deadline: **Sun 6 Dec 2026, 23:59**; hand-in = one GitHub repo (code of the agents, README, error analysis, one-page reflection), its link and a zip on Blackboard. `todo.md` is the road to it until then.
 
 **New chat? Read `docs/handover.md` first**: the current state, the professor's answers, and the next steps. `README.md` is the map of every file; keep it current when adding one.
 

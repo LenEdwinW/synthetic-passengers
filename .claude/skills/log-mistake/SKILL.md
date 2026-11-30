@@ -1,6 +1,6 @@
 ---
 name: log-mistake
-description: Write an entry in mistakes.md when an agent (including you) got something wrong in this project - a bug, a wrong method, a wrong claim, a broken run, a task badly designed for the user. Use as soon as the error is understood, before moving on.
+description: Writes an entry in mistakes.md when an agent (including you) got something wrong in this project - a bug, a wrong method, a wrong claim, a broken run, a task badly designed for the user. Use as soon as the error is understood, before moving on.
 ---
 
 # log-mistake
@@ -24,8 +24,9 @@ description: Write an entry in mistakes.md when an agent (including you) got som
 - **New rule?** Either "No: covered by AGENTS.md rule <k>" or a proposed rule in one sentence, in italics.
 ```
 
-4. **Ask the user** where a proposed rule goes (`AGENTS.md` core rules, or nowhere). Never add a rule to `AGENTS.md` without their OK. When they agree, add it with its source in brackets, e.g. `(M9)`, and write "Adopted <date> as AGENTS.md rule <k>" into the entry.
-5. Commit `mistakes.md` (and `AGENTS.md` if changed) and push to `main`.
+4. **Type it and count it.** Pick its one main type from the section "Error types" at the top of `mistakes.md` (A silent wrong result, B claim doesn't match the code or data, C cost not weighed, D wrong format for the human, E environment and state, F crash). Add a row to the overview table there (type, who caught it, what would have gone wrong) and update the counts line. If it leads to a rule or skill, add it to the table "From mistakes to rules and skills".
+5. **Ask the user** where a proposed rule goes (`AGENTS.md` core rules, or nowhere). Never add a rule to `AGENTS.md` without their OK. When they agree, add it with its source in brackets, e.g. `(M9)`, and write "Adopted <date> as AGENTS.md rule <k>" into the entry.
+6. Commit `mistakes.md` (and `AGENTS.md` if changed) and push to `main`.
 
 ## Don'ts
 

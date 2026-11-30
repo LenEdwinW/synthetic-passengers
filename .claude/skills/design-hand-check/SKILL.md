@@ -1,6 +1,6 @@
 ---
 name: design-hand-check
-description: Design a check that the user does by hand (labels, a sample to compare against a source, a recomputation) - size it in minutes first, propose the smallest version that still tests the output, keep it blind, and deliver it as .xlsx. Use before giving the user any manual verification task.
+description: Designs a check that the user does by hand (labels, a sample to compare against a source, a recomputation) - sizes it in minutes first, proposes the smallest version that still tests the output, keeps it blind, and delivers it as .xlsx. Use before giving the user any manual verification task.
 ---
 
 # design-hand-check
