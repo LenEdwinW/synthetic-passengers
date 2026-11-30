@@ -1,0 +1,11 @@
+hypothesis,metric,estimate_ci95,verdict,rule
+H1,mean paired diff synthetic - real (L2),"1.757 [1.277, 2.178]",supported,rejected if CI includes 0 or is negative
+H2,SD ratio synthetic / real (L2),"0.423 [0.393, 0.449]",supported,rejected if CI includes or exceeds 1
+H3_cabin_business_vs_economy,"gap ratio business vs economy class (real gap 1.901, synthetic gap 0.773)","0.407 [0.238, 0.603]",supported,rejected if synthetic gap has the opposite sign or CI of the ratio reaches 1
+H3_traveller_business_vs_leisure,"gap ratio business vs leisure traveller (real gap -0.099, synthetic gap -0.223)","2.243 [-17.142, 17.678]",rejected,rejected if synthetic gap has the opposite sign or CI of the ratio reaches 1
+H3_model_fullservice_vs_lowcost,"gap ratio full-service vs low-cost (real gap 1.411, synthetic gap 0.885)","0.628 [-0.101, 1.597]",rejected,rejected if synthetic gap has the opposite sign or CI of the ratio reaches 1
+H3,all three segment gaps reproduced in direction and compressed,see H3_* rows,rejected,supported only if every gap passes
+H4,"Spearman rho of 30 airline means, real vs synthetic L2","0.490 [0.132, 0.751]",rejected,rejected if rho (point estimate) < 0.5
+H5,MAE(L2) - MAE(L3) on the trait subset (n = 82),"-0.195 [-0.437, 0.065]",rejected,rejected if CI includes 0 or is negative
+VERDICT_ranking,usable for ranking airlines (rho >= 0.7),"0.490 [0.132, 0.751]",no,point estimate of rho
+VERDICT_levels,usable for predicting levels (rho >= 0.7 and MAE of airline means <= 0.5),"1.987 [1.661, 2.301]",no,point estimates
