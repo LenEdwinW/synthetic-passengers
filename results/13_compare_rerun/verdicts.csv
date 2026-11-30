@@ -1,0 +1,10 @@
+hypothesis,first_verdict,rerun_verdict,same
+H1,supported,supported,True
+H2,supported,supported,True
+H3 business_vs_economy_class,supported (compressed),supported,True
+H3 business_vs_leisure_traveller,rejected (not compressed),rejected,True
+H3 full_service_vs_low_cost,rejected (not compressed),rejected,True
+H4,rejected,rejected,True
+H5,rejected,rejected,True
+Usable for ranking airlines,no,no,True
+Usable for predicting levels,no,no,True
