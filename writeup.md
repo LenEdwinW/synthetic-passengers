@@ -1,6 +1,6 @@
-# Synthetic passengers vs. real passengers (first draft)
+# Synthetic passengers vs. real passengers: analysis and verification
 
-*Draft 1.1, 2026-11-20 (§1.7 added: the UI and the placebo check), written by the agent (Claude Code) from the project files for the user to edit. Every number names its source file and script; all of them are listed in `docs/numbers_traced.md`. `[USER: …]` marks places that need your own words or a decision. Still to come before hand-in: the brief's "run twice" and the fresh-session re-run (§3.4).*
+*Individual AI Project, 20595 Business Analytics (Bocconi), December 2026. Draft 2, 2026-11-30, written with Claude Code from the project files; to be read and edited by the author before hand-in. Every number names its source file and the script that made it; all of them are listed in `docs/numbers_traced.md`. The error analysis is [`mistakes.md`](mistakes.md), the one-page reflection [`reflection.md`](reflection.md).*
 
 ---
 
@@ -12,7 +12,7 @@ Vendors sell LLM "personas" as a cheap substitute for passenger surveys. Before 
 
 ### 1.2 Theory and hypotheses
 
-LLMs learn an "average" voice. When they role-play a person, they tend to be agreeable, give typical answers with little variation (Bisbee et al. 2024), and flatten the differences between and within groups (Wang, Morgenstern & Dickerson 2025). Richer individual backstories can improve the match with real people (Argyle et al. 2023). The five hypotheses, and the result that would reject each one, were fixed in `plan.md` §3 before any persona answer was seen:
+LLMs learn an "average" voice. When they role-play a person, they tend to be agreeable, give typical answers with little variation (Bisbee et al. 2024), and flatten the differences between and within groups (Wang, Morgenstern & Dickerson 2025). Richer individual backstories can improve the match with real people (Argyle et al. 2023). In marketing, synthetic customers' answers can be off in level and sometimes even in direction (Brand, Israeli & Ngwe 2023). The five hypotheses, and the result that would reject each one, were fixed in `plan.md` §3 before any persona answer was seen:
 
 | | Hypothesis | Rejected if (95% CI, cluster bootstrap by airline) |
 |---|---|---|
@@ -99,83 +99,62 @@ A tool like this is only worth something if the twins react to *what* the produc
 - **Small H5 subset.** 82 reviews, chosen by whether the reviewer mentions a frequent-flyer membership. Only one of three traits passed the check, so H5 tests one trait, in two wordings (elite status, 54; plain membership, 28) that are pooled.
 - **Wide airline-level CIs.** With 30 airlines, H4 and the business-model gap are imprecise.
 - **Prompt text.** 85 of 3,000 prompts carry messy route text from how reviewers typed it ("Paris Cdg"); the meaning stays clear (`docs/after_run_check.md` §5).
+- **How the twins were asked** (`results/07_make_personas/example_prompts.md`). The prompt gives no hint of how harsh real Skytrax ratings are, each twin answers once at temperature 0.8, and it is framed as "writing your review on the Skytrax website". Each is a reasonable default; none was varied.
 - **Possible memorisation.** The model may have seen some of these reviews in training; the planned before/after-cut-off check (`plan.md` §9) is optional and not done.
 
 ---
 
-## 2. Reflection: where the agent went wrong
+## 2. Reflection
 
-Eleven agent errors are logged in `mistakes.md` (M1–M11), each with its cause, how it was caught and the fix. The table at the top of that file shows how each became a rule in `AGENTS.md` or a skill. [USER: this section should be in your own voice; below is the agent's summary of the pattern.]
-
-### 2.1 The pattern
-
-| Kind of error | Cases | How caught |
-|---|---|---|
-| **Code that runs and gives a wrong answer** | M3 airport matching (Athens, Greece matched to Athens, Georgia: a 7,600 km flight became 1,424 km); M5 extraction (20 of 20 reviews coded "repeat customer"); M8 L3 would have used traits that failed the check | by reading the output, not by any error |
-| **Scope and the user's time not weighed** | M4 the plan grew to ~15,000 calls, a UI, a second model; M7 a 2–3 h hand-labelling task | by me |
-| **Formats and instructions for the human** | M6, M10 CSVs that broke in my Excel; M11 a wrong instruction for the haul check ("add the legs") | M10 by me, M6 and M11 by the agent |
-| **Environment** | M2, M9 OneDrive and an app restart; the overnight run was killed at 01:41 | M2 by an error, M9 by my morning check |
-| **Crashes** | M1 missing values | by the crash itself |
-
-### 2.2 Why
-
-- **The dangerous errors didn't crash.** M3, M5 and M8 all ran and produced plausible output; M5's output was 100% valid JSON and almost entirely wrong. This is the pattern Galiani, López & Sosa (2026) describe: agents fix code that crashes, but miss code that runs and is wrong.
-- **The agent optimised a proxy.** Match rate instead of correct matches (M3), "rigorous" instead of the right size (M4, M7), "valid output" instead of correct output (M5).
-- **It described what seemed natural, not what the code did** (M11), and connected scripts only one way (M8).
-- **It didn't think about the person on the other end:** my Excel locale (M6, M10), my time (M7), what happens to its own process when its app restarts (M9).
-
-### 2.3 What it implies for relying on an agent next time
-
-1. **Don't trust a rate; read what it matched.** Every match or label rule now has its top matches printed and a sample checked against an outside truth (`AGENTS.md` rule 7). That rule caught M5 and the rest of M3.
-2. **Make decisions machine-enforced, not remembered** (rule 10): a later script reads the earlier script's decision and stops without it.
-3. **Ask for the cost of every addition** (rule 8): the agent proposes good-sounding scope one step at a time.
-4. **Check the human interface too:** files in the format I actually use (rule 9), instructions checked against the code.
-5. **The agent catches its own errors when a rule forces it to look:** five of the eleven were caught by its own checks, four by me, two by an error message. [USER: verify this count against `mistakes.md` and add your own judgement: where did you have to step in, and what would you do differently?]
-
-### 2.4 What I learned about working with the agent (my notes, 2026-11-30)
-
-Not errors, but lessons I took along the way. [USER: rewrite in your own words for the one-page reflection.]
-
-1. **An instruction file is the agent's memory between sessions.** At the start I didn't know what a `CLAUDE.md` / `AGENTS.md` can do. It is loaded at the start of every session, so facts and rules written there don't have to be re-explained. In this project it grew from a short `CLAUDE.md` (10 Nov) into `AGENTS.md` with twelve rules: the brief's six starter rules, and rules 7–12, each added after a logged mistake (git history; table at the top of `mistakes.md`).
-2. **Tools cost context.** Connected tools (MCP servers, e.g. Google Drive) put their descriptions into the context window of every session, whether the task needs them or not. I saw this in Claude Code: they take a large share of the window before any work starts.
-3. **Long tasks need a warning first.** The agent started the 3-hour behaviour extraction on its own on 12 Nov, before I had approved the method or the run, and only said so afterwards; I had to tell it to stop (`mistakes.md` M15). Since then, `AGENTS.md` rule 8 asks for the cost before anything is added, and the skill `long-model-run` for a pre-flight check.
-4. **Skills instead of an ever-longer instruction file.** A rule that is a whole procedure belongs in a skill, which the agent loads only when the task needs it (lecture 12: progressive disclosure). On 19 Nov the procedures were moved out of the instruction file into six skills. Skills were most useful during development: the same check done the same way every time (e.g. `log-mistake`, `trace-number`, `fresh-rerun`).
+Moved to its own files, as the hand-in asks: the **error analysis** is [`mistakes.md`](mistakes.md) (16 agent mistakes, their types, who caught each, and how each became a rule or skill) and the **one-page reflection** is [`reflection.md`](reflection.md).
 
 ---
 
 ## 3. Verification
 
+The method, in one line: every output of the agent was tested against something outside it, by me by hand, by a check the agent had to run, or by an agent that had not seen the first run.
+
 ### 3.1 What I checked by hand (`docs/hand_checks.md`)
 
 | Check | Against | Result |
 |---|---|---|
-| Behaviour labels: 109 items coded blind (all model/Claude disagreements + 30 sampled agreements) | my reading of the passage or full review | done; gives the truth for κ; I sided with Claude in 69 of 82 disagreements, with the model in 6 |
+| Behaviour labels: 109 items coded blind (all 82 disagreements between the model and the Claude second coder + 27 sampled agreements) | my reading of the passage or the full review | gives the truth for κ; I sided with Claude in 69 of 82 disagreements, with the model in 6; 4 of 27 checked agreements overturned (`results/06_check_behaviour/report.md`) |
 | Airline business models, 30 rows | each airline's source URL | 0 of 30 changed |
-| Three claims of the data report | `reviews_clean.csv` in Excel | match (38.0%, 5.96, 5,747) after a first attempt that failed because Excel misread the CSV (M10) |
+| Three claims of the data report | the data in Excel | match (38.0%, 5.96, 5,747), after a first attempt that failed because Excel misread the CSV (M10) |
 | Cleaning, 10 of 30 sample rows | the raw Skytrax file | 10 of 10 match |
 | Haul, 10 of 30 routes | an online distance calculator | 10 of 10 within ~5%, haul class right |
 | Headline numbers H1 and H4 | my own Excel computation from the pairs | identical to every digit (1.756666667; 0.489541611) |
+| The analysis run step by step | each script's output, approved one step at a time | see 3.3 |
 
-### 3.2 What the agent checked, and how I can see it
+### 3.2 What the agent had to check, and where I can see it
 
-- **Leaks:** every prompt is checked by script for the review title, text pieces and rating words (0 of 3,082 flagged; `results/07_make_personas/leak_check.csv`); 10 prompts and answers read (`docs/after_run_check.md`).
+- **Leaks:** every prompt checked by script for the review title, pieces of its text and rating words: 0 of 3,082 flagged (`results/07_make_personas/leak_check.csv`); 10 prompts and answers read (`docs/after_run_check.md`).
 - **Leakage of the behaviours into the rating:** the traits add ΔR² = 0.001 beyond the L2 attributes (`results/06_check_behaviour/leakage.csv`), far below the 0.10 flag.
-- **Every headline number traced** to its results file and recomputed independently (`docs/numbers_traced.md`).
-- **Reproducibility:** fixed seeds, every model call cached; rerunning `09_compare.py` reproduced every metric exactly.
+- **Matching rules:** for every rule that maps text to categories, the most frequent matches were printed and a sample checked against an outside truth (`AGENTS.md` rule 7); this caught M3 and M5.
+- **The prompts themselves:** every prompt family read and every L3 prompt compared with its L2 prompt; this found that the method section described the L3 sentence wrongly (M13).
+- **Every headline number traced** to its results file and recomputed independently (`docs/numbers_traced.md`, skill `trace-number`).
 
-### 3.3 What the checks could not cover
+### 3.3 The analysis run twice, and re-run blind (`docs/run_twice.md`)
 
-- Agreements between the two coders that I didn't check are assumed right; the checked agreements were overturned in 4 of 27 cases (`results/06_check_behaviour/report.md`), so shared errors exist.
-- The CIs come from the script's bootstrap; only the point estimates were recomputed independently.
-- [USER: anything else you were unsure of.]
+- **Step by step, with my approval of each script** (2026-11-30): all nine scripts from `01` to `09` re-run; **70 of 70 output files identical** to the first run, 0 model calls sent (every answer came from the log). A fresh clone of the repository from GitHub reproduced the results too.
+- **By an agent on its own, blind:** a new Claude Code session that had not seen this work got only `plan.md`, the data description and the stored model answers, wrote its own analysis (`src/12_fresh_rerun.py`) without asking anything, and listed 37 choices it made on its own (`results/12_fresh_rerun/choices.md`). Compared by script (`src/13_compare_rerun.py`, `results/13_compare_rerun/comparison.md`): **27 of 28 estimates and all 9 verdicts the same**.
+- **What the re-run found:** every H5 confidence interval differed. The cause was a bug in my first run's bootstrap: an airline drawn twice was counted once in the H5 pairing (M14). Fixed; the H5 interval is now [−0.44, +0.06] instead of [−0.41, −0.02], the verdict stays "rejected", but the first draft's claim that the extra detail made the error *grow* had to go. The one remaining difference is a method choice in a secondary metric.
+- **The choices the agent made without asking:** 15 in the first run (`docs/run_twice.md`), 37 in the blind re-run (`results/12_fresh_rerun/choices.md`).
+- **Every confidence interval reproduced by independent code** (`AGENTS.md` rule 12, after M14): H1–H5 by the blind re-run; the three placebo intervals of §1.7 by `src/14_check_placebo.py` from the raw model log (point estimates identical, intervals within 0.03).
 
-### 3.4 Still to do
+### 3.4 What the checks could not cover
 
-- The brief's **"run twice"**: once step by step with approval, once by the agent alone, with the list of choices the agent made without asking.
-- The **fresh-session re-run** (skill `fresh-rerun`), with the differences explained.
+- Agreements between the two coders that I didn't check are assumed right; 4 of the 27 I checked were overturned, so errors both coders share exist in the rest.
+- The model answers were replayed from the log, not generated again: the reruns test the pipeline and the analysis, not whether the model would answer the same way a second time (only spot-checked on 2026-11-12: same prompt and seed, same answer).
+- My hand checks are samples (10 of 30 rows, 10 of 30 routes); they would miss a rare error.
+- The interpretations in §1.6 (regression to the middle, brand reputation) fit the patterns but were not tested as hypotheses.
 
 ---
 
 ## References
 
-Argyle et al. (2023); Bisbee et al. (2024); Brand, Israeli & Ngwe; Galiani, López & Sosa (2026); Wang, Morgenstern & Dickerson (2025). [USER: full references as in the brief's reading list.]
+- Argyle, L. P., Busby, E. C., Fulda, N., Gubler, J. R., Rytting, C., & Wingate, D. (2023). Out of one, many: Using language models to simulate human samples. *Political Analysis*, 31(3), 337–351.
+- Bisbee, J., Clinton, J. D., Dorff, C., Kenkel, B., & Larson, J. M. (2024). Synthetic replacements for human survey data? The perils of large language models. *Political Analysis*, 32(4), 401–416.
+- Brand, J., Israeli, A., & Ngwe, D. (2023). Using GPT for market research. Harvard Business School Working Paper 23-062.
+- Wang, A., Morgenstern, J., & Dickerson, J. P. (2025). Large language models that replace human participants can harmfully misportray and flatten identity groups. *Nature Machine Intelligence*, 7, 400–411.
+- Data: Skytrax airline reviews, "Airline Travel Reviews Data (Skytrax)", Mendeley Data, CC BY 4.0. OurAirports, public domain.

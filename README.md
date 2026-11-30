@@ -120,7 +120,7 @@ uv run streamlit run src/10_app.py         # results, explanations, and a new-pr
 my-analysis/
 ├── README.md            📖 this page
 ├── plan.md              📐 question, hypotheses, rejection rules (fixed before any model answer), design, decision log
-├── writeup.md           📊 the report: analysis (§1), reflection notes (§2), verification (§3)
+├── writeup.md           📊 the report: analysis (§1) and verification (§3); §2 points to the reflection
 ├── reflection.md        💭 the one-page reflection
 ├── mistakes.md          🐞 error analysis: 16 agent mistakes, error types, mistake → rule → skill
 ├── AGENTS.md            📜 the instruction file for any AI agent (CLAUDE.md only imports it)
