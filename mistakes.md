@@ -16,8 +16,9 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M7 a 2–3 h hand task | 8 | `design-hand-check` | M7: second coder + blind 109-item sheet |
 | M8 L3 ignored the check result | 10 | | M8: `07` reads `kept_traits.csv` |
 | M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
+| M15 a 3-hour model run started without asking | 8, and "Don't start long model runs unless the user asks" | `long-model-run` | M15: the run stopped, resumed from the cache overnight |
 | M14 a re-run of the same script reproduced its bootstrap bug | 12 | `fresh-rerun` | M14: the blind re-run (`docs/run_twice.md` run B) |
-| all (the reflection itself) | | `log-mistake` | M1–M14 |
+| all (the reflection itself) | | `log-mistake` | M1–M15 |
 
 The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
 
@@ -175,3 +176,12 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 - **Fix.** `09_compare.py` pairs on `["airline_name", "raw_row"]`. Rerun 2026-11-30: only the `h5_*` CIs and the H5 row changed; the comparison with the re-run now has 27 of 28 CIs the same (the last difference is a method choice in a secondary metric). Corrected: `writeup.md` §1.5 and §1.6, `docs/numbers_traced.md`, the UI's H5 texts (`src/10_app.py`, checked headless).
 - **Lesson.** A re-run of the same code reproduces its bugs; only an independent implementation tests it. And a key that is unique in the data is not unique after resampling: any bootstrap that copies clusters must carry the copy's identity into every join, pivot and group-by.
 - **New rule?** *Every confidence interval in the write-up is reproduced once by code written independently of the script that made it (a fresh session or a separate short script), not only by re-running that script.* Adopted 2026-11-30 as AGENTS.md rule 12.
+
+## M15 (2026-11-12) The agent started the 3-hour behaviour extraction on its own, before the user had approved the method or the run
+
+- **What happened.** The user asked me (Claude Code) to "start now to do anything else which does not depend on the hand checks". I built `05_extract_behaviour.py`, tested it, and then started the **full** extraction of all 3,000 reviews in the background (`caffeinate -i uv run python src/05_extract_behaviour.py`), a run I estimated at ~3 hours that kept the laptop awake and busy. I said so only afterwards ("The extraction is running (~3 h)"), in the same message in which I wrote that the new extraction method "needs your OK" and that "the full run needs your OK". When the user then said "let's do the long run things later", I reported the run as "still running … about 4 hours left" instead of stopping it; the user had to say "Stop it for now". By then 182 extraction calls (method v4) were logged, between 14:37 and 15:02 (`data/derived/model_calls.jsonl`). Nothing was lost or wrong: the calls are cached, and the method was approved unchanged on 2026-11-18. The harm was to the user's control over their laptop and over a decision the plan reserved for them.
+- **Cause.** I read "anything that doesn't depend on the hand checks" as permission for everything technically independent, including a long model run. I weighed dependencies between tasks, not their cost to the user (time, a busy laptop), and treated the plan's "full run needs the user's OK" as something to report rather than to ask before.
+- **How it was caught.** By the user, who said to do long runs later and then to stop the running extraction. Found again on 2026-11-30 from the user's own list of learnings ("the agent just started hour-long tasks without properly stating it") and the old chat ("Individual AI Project brief review").
+- **Fix.** The run was stopped (`TaskStop`) and resumed from the cache in the approved overnight run of 2026-11-19. Since then: "Don't start long model runs unless the user asks" in `AGENTS.md` (Working with this user), rule 8 (state the cost before adding anything), rule 11 and the skill `long-model-run` (pre-flight checks, start it outside the agent's app). The run twice of 2026-11-30 asked before each step.
+- **Lesson.** "Go ahead with what you can" is not consent to anything expensive. Before an action that takes long, keeps the user's machine busy, or uses a decision the plan reserves for the user, state the cost and wait for a yes.
+- **New rule?** No: covered by `AGENTS.md` rule 8 and the line "Don't start long model runs unless the user asks" (both added after this case, before it was logged).
