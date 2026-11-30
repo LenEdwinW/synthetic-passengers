@@ -2,9 +2,28 @@
 
 **Individual AI Project · 20595 Business Analytics · Bocconi University · 2026**
 
-> Can an airline ask an LLM instead of its passengers? Each of 3,000 real Skytrax reviewers gets a **digital twin**: a local LLM (`llama3.1:8b`) told the reviewer's own trip facts, then asked to rate that same flight. The twins' answers are compared with what the real passengers said.
+> Can an airline ask an LLM instead of its passengers? Each of 3,000 real Skytrax reviewers gets a **digital twin**: a local LLM (`llama3.1:8b`) told the reviewer's own trip facts, then asked to rate that same flight. The twins' answers are compared with what the real passengers said, and an app lets anyone try a new product on the twins.
 
-**Short answer: no.** The twins rate too high on average and far too uniformly, shrink the differences between segments, rank airlines only moderately, and don't get better when told more about the passenger. 👉 Details in [§ Results](#-results-in-one-table).
+---
+
+## 🖥️ The app: try a new product on the synthetic passengers
+
+The project comes with an interactive app (Streamlit). Start it with **one command** and it opens in your browser:
+
+```bash
+uv run streamlit run src/10_app.py
+```
+
+| Tab | What you can do |
+|---|---|
+| 📊 **Results** | explore real vs. synthetic passengers in interactive charts: the rating distributions, the segment gaps, all 30 airlines side by side, and every hypothesis with its verdict |
+| 🔍 **Why the twins fail** | nine reasons from the research literature, each tied to this study's own numbers and marked as tested, seen, or not tested |
+| 🧪 **Try a new product** | describe a product in one sentence (e.g. *"free high-speed Wi-Fi for the whole flight"*), pick which passengers should answer (airline, seat class, flight length, traveller type), and see how their twins' ratings and recommendations change, with a confidence interval, the real reviewers' ratings for scale, and a placebo benchmark; the answers can be downloaded as .xlsx |
+| ℹ️ **About the study** | the data, the method and the limitations in plain words |
+
+**How the product test works:** each twin has already answered once *without* the product. It is asked again with one added sentence, *"On this flight, the airline offered something new: …"*, with the same prompt and the same random seed otherwise, so the change in its answer comes from that sentence alone. A placebo check (`src/11_placebo.py`) tests whether the twins react to *what* the product is or just to hearing about something new. At least 30 twins are asked, because single answers are noisy.
+
+**Needs:** the 📊, 🔍 and ℹ️ tabs work right after `uv sync`; the 🧪 product test also needs [Ollama](https://ollama.com) running with `llama3.1:8b` (30 twins take about 3–4 minutes on a laptop). The toolbar has a light/dark switch. Code: [`src/10_app.py`](src/10_app.py).
 
 ---
 
@@ -18,26 +37,7 @@
 | 💭 **Reflection** (one page) | [`reflection.md`](reflection.md) | what I learned: what I did, how, why, and how it connects |
 | ✅ **Verification** | [`writeup.md`](writeup.md) §3, [`docs/`](docs/) | hand checks, numbers traced, the analysis run twice, the blind fresh-session re-run |
 | 📐 **Plan** | [`plan.md`](plan.md) | hypotheses and the results that would reject them, fixed **before** any model answer; decision log |
-
----
-
-## 📈 Results in one table
-
-From [`results/09_compare/hypotheses.csv`](results/09_compare/hypotheses.csv) (made by `src/09_compare.py`). 95% CIs from a cluster bootstrap by airline (2,000 resamples). n = 3,000 real passengers and their twins, 30 airlines.
-
-| | Hypothesis | Estimate [95% CI] | Verdict |
-|---|---|---|---|
-| H1 | Twins rate higher | mean difference **+1.76** [+1.28, +2.18] | ✅ supported |
-| H2 | Twins vary less | SD ratio **0.42** [0.39, 0.45] | ✅ supported |
-| H3 | Segment gaps compressed: business vs. economy class | gap ratio **0.41** [0.24, 0.60] | ✅ supported |
-| H3 | … business vs. leisure traveller | ratio 2.24 [−17.14, 17.68] (real gap ≈ 0) | ❌ rejected |
-| H3 | … full-service vs. low-cost | ratio 0.63 [−0.10, 1.60] | ❌ rejected |
-| H4 | Twins rank airlines like real passengers (ρ ≥ 0.5) | ρ **0.49** [0.13, 0.75] | ❌ rejected |
-| H5 | More persona detail (loyalty status) reduces the error | MAE(L2) − MAE(L3) **−0.20** [−0.44, +0.06], n = 82 | ❌ rejected |
-| ⚖️ | Usable for ranking airlines (ρ ≥ 0.7)? | ρ 0.49 | **no** |
-| ⚖️ | Usable for predicting levels (also MAE ≤ 0.5)? | MAE of airline means 1.99 | **no** |
-
-Interpretation and limitations: [`writeup.md`](writeup.md) §1.6–1.8.
+| 🖥️ **App** | [`src/10_app.py`](src/10_app.py) | interactive results and the new-product test (the app section at the top) |
 
 ---
 
@@ -106,10 +106,10 @@ LLM_ALLOW_OTHER_DIGEST=1 bash src/run_overnight.sh    # 07 -> 08 (L2) -> 05 -> 0
 
 Start it in a normal terminal, with the computer plugged in (it keeps the Mac awake). On other hardware or another model build, the answers will differ one by one; the metrics should be close, not identical. The blind second coder (Claude) is not re-run by script: its labels are stored in `data/derived/second_coder/`.
 
-### 🖥️ Optional: the app
+### 🖥️ The app
 
 ```bash
-uv run streamlit run src/10_app.py         # results, explanations, and a new-product test (needs Ollama)
+uv run streamlit run src/10_app.py         # see § The app at the top
 ```
 
 ---
