@@ -49,7 +49,7 @@ Today is 29 Nov, so there are 7 days left. Tick a box when its step is done.
 
 ## C. Errors and how they became rules and skills (the 30% axis)
 
-- [ ] **6a. Rule 12 for the placebo CIs.** The H1–H5 CIs are now reproduced by independent code (the fresh re-run). The three placebo CIs in `writeup.md` §1.7 (`results/11_placebo/summary.csv`) are not yet: a short independent script, no model calls, ~15 min agent. Do with step 12 at the latest.
+- [x] **6a. Rule 12 for the placebo CIs.** Done 30 Nov: `src/14_check_placebo.py` rebuilt the 30 pairs from the raw model log; point estimates and shares identical, CIs within 0.03 (own bootstrap and a t interval). (Old text:) The H1–H5 CIs are now reproduced by independent code (the fresh re-run). The three placebo CIs in `writeup.md` §1.7 (`results/11_placebo/summary.csv`) are not yet: a short independent script, no model calls, ~15 min agent. Do with step 12 at the latest.
 - [ ] **7. Cross-check your own mistake list against `mistakes.md`.** You send your list; we merge the ones that are missing (skill `log-mistake`) and mark who caught each one.
 - [ ] **8. Check `mistakes.md` itself:** content correct, M11/M12 in the table, "how caught" counts right. This file becomes (the core of) the **error analysis** deliverable.
 - [ ] **9. Skills coherent with the repo.** Every skill in `.claude/skills/` must match the current scripts, file names and outputs (no stale paths or steps). Already seen: `fresh-rerun` names `src/10_fresh_rerun.py` and `src/11_compare_rerun.py`, but 10 and 11 are now the app and the placebo test (fix before step 6). Also check against lecture 12's house rules (name = folder, description says what + when, one level of references).
