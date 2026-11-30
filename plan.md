@@ -155,7 +155,8 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | `01_clean_reviews.py` | Load the raw xlsx, deduplicate, recode, strip artefacts, parse route and dates | `data/derived/reviews_clean.csv` |
 | `02_add_haul.py` | Route distance and haul class via OurAirports | `data/derived/route_haul.csv` |
 | `03_describe.py` | First data report: counts, distributions, missing values | `results/03_describe/data_report.md` |
-| `04_sample.py` | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 check reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200_key.csv`, `airline_business_model_draft.csv` |
+| `04_sample.py` | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 check reviews | `data/derived/sample.csv`, `handlabel_200_key.csv`, `airline_list.csv` |
+| (by hand) | The airline business-model table: drafted by the agent from its own knowledge with a source per row, checked row by row by the user (not made by a script; mistakes.md M16) | `data/derived/airline_business_model_draft.csv` → `data/raw/airline_business_model.csv` |
 | `05_extract_behaviour.py` | Extract the 3 traits (local model, logged, checked against the taxonomy) | `data/derived/behaviour.csv` |
 | `06_check_behaviour.py` | `--build`: blind check sheet from model vs. second-coder labels; then: model vs. checked truth; leakage regression | `data/derived/check_sheet.xlsx`, `results/06_check_behaviour/` |
 | `07_make_personas.py` | Build L2 and L3 prompts; leak check | `data/derived/prompts.jsonl` |
@@ -242,3 +243,4 @@ None. Settled on 2026-11-18: verdict thresholds (§3), κ threshold (§5.3), tem
 | 2026-11-20 | Build the optional Streamlit UI (§9) now, before the fresh-session re-run and run-twice: `src/10_app.py`, results view + new-product test (N twins re-asked with one added product sentence; the L2 answers without it come from the cache; calls logged as `app_product_v1`). Not part of the analysis; adds nothing to `results/` | User |
 | 2026-11-20 | Exploratory placebo test of the UI's product test (`src/11_placebo.py`): the same 30 twins re-asked with a neutral and a negative product (60 calls), then a positive control, free Wi-Fi (20 new calls, 10 cached from the UI test). Not one of H1–H5 | User |
 | 2026-11-18 | Temperature 0.8; κ ≥ 0.6 to keep a trait (fixed before the check was scored); verdict thresholds ρ 0.7 / MAE 0.5 / H4 ρ 0.5 confirmed before any full-run persona answer | User |
+| 2026-11-30 | §8 corrected: the airline business-model table was drafted by hand, not by `04_sample.py` (mistakes.md M16); no design change | User |

@@ -149,7 +149,7 @@ The agent drafted one row per sampled airline with a Wikipedia source; the user 
 - `sample.csv`: the 3,000 sampled reviews (30 airlines × 100), with all columns of `reviews_clean.csv` plus `distance_km` and `haul`.
 - `handlabel_200_key.csv`: the 200 check reviews: `label_id`, `raw_row`, `half` (random / enriched). The name is kept from the original hand-label plan.
 - `airline_list.csv`: the 30 sampled airlines.
-- `airline_business_model_draft.csv`: agent's draft (`business_model`, `source_url`, `agent_confidence`, `agent_note`, `user_checked`).
+- `airline_business_model_draft.csv`: agent's draft (`business_model`, `source_url`, `agent_confidence`, `agent_note`, `user_checked`). **Not made by `04_sample.py`:** the agent wrote it by hand on 2026-11-12; the user checked it (mistakes.md M16).
 - `data/derived/model_calls.jsonl`: log of every model call (prompt, output, model, seed).
 
 ## 8. Behaviour check files (2026-11-18)

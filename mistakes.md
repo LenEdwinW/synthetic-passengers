@@ -16,11 +16,11 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M7 a 2–3 h hand task | 8 | `design-hand-check` | M7: second coder + blind 109-item sheet |
 | M8 L3 ignored the check result | 10 | | M8: `07` reads `kept_traits.csv` |
 | M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
-| M11, M13 a description that didn't match the code or the logs | none yet (rule 3 in spirit; a rule is proposed if it happens a third time) | `design-hand-check` (M11) | M13: every L3 prompt compared with its L2 prompt |
+| M11, M13, M16 a description that didn't match the code, the logs or the history | 13 | `design-hand-check` (M11) | M13: every L3 prompt compared with its L2 prompt; M16: `git log -S` |
 | M12 a cached copy of the call log went stale in the UI | none (specific to a long-lived app) | | M12: a fresh client per test |
 | M14 a re-run of the same script reproduced its bootstrap bug | 12 | `fresh-rerun` | M14: the blind re-run (`docs/run_twice.md` run B) |
 | M15 a 3-hour model run started without asking | 8, and "Don't start long model runs unless the user asks" | `long-model-run` | M15: the run stopped, resumed from the cache overnight |
-| all (the reflection itself) | | `log-mistake` | M1–M15 |
+| all (the reflection itself) | | `log-mistake` | M1–M16 |
 
 The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
 
@@ -55,8 +55,9 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 | M13 | L3 described as elite status only | B | agent (prompt check before submission) | wrong method and reading in the write-up |
 | M14 | H5 bootstrap merged duplicated airlines | A | independent re-run (fresh session) | "the error grew" claimed on a too-narrow CI |
 | M15 | A 3-hour run started without asking | C | user | the user's laptop busy for hours without consent |
+| M16 | Plan said a script drafted the airline table | B | agent (run twice, git history) | a wrong account of where data came from; the data itself was checked |
 
-**Counts.** By type: A silent wrong result 4 (M3, M5, M8, M14), C cost not weighed 3 (M4, M7, M15), E environment 3 (M2, M9, M12), B claim ≠ code 2 (M11, M13), D format 2 (M6, M10), F crash 1 (M1). By who caught it: the agent's own checks 7 (M3, M5, M6, M8, M11, M12, M13), the user 5 (M4, M7, M9, M10, M15), an independent re-run 1 (M14), an error message 2 (M1, M2). The four silent wrong results were all caught by a check that looked at the output (rule 7) or by independent code (rule 12); none by an error. The three cost mistakes were all caught by the user.
+**Counts.** By type: A silent wrong result 4 (M3, M5, M8, M14), C cost not weighed 3 (M4, M7, M15), E environment 3 (M2, M9, M12), B claim ≠ code 3 (M11, M13, M16), D format 2 (M6, M10), F crash 1 (M1). By who caught it: the agent's own checks 8 (M3, M5, M6, M8, M11, M12, M13, M16), the user 5 (M4, M7, M9, M10, M15), an independent re-run 1 (M14), an error message 2 (M1, M2). The four silent wrong results were all caught by a check that looked at the output (rule 7) or by independent code (rule 12); none by an error. The three cost mistakes were all caught by the user.
 
 ---
 
@@ -222,3 +223,12 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 - **Fix.** The run was stopped (`TaskStop`) and resumed from the cache in the approved overnight run of 2026-11-19. Since then: "Don't start long model runs unless the user asks" in `AGENTS.md` (Working with this user), rule 8 (state the cost before adding anything), rule 11 and the skill `long-model-run` (pre-flight checks, start it outside the agent's app). The run twice of 2026-11-30 asked before each step.
 - **Lesson.** "Go ahead with what you can" is not consent to anything expensive. Before an action that takes long, keeps the user's machine busy, or uses a decision the plan reserves for the user, state the cost and wait for a yes.
 - **New rule?** No: covered by `AGENTS.md` rule 8 and the line "Don't start long model runs unless the user asks" (both added after this case, before it was logged).
+
+## M16 (2026-11-30) The plan said a script drafts the airline table; the agent wrote it by hand
+
+- **What happened.** `plan.md` §8 says `04_sample.py` "draft[s] the airline business-model table" and lists `airline_business_model_draft.csv` as its output; `data/README.md` §7 lists the file under "Sample files (made by `src/04_sample.py`)". No script has ever written that file (`git log -S` finds it in no script). On 2026-11-12 I (Claude Code) wrote the 30 rows directly into `data/derived/`, from my own knowledge of the airlines, with a source URL and a confidence per row. This breaks the project rule that data is made by scripts, and the plan and data description described it wrongly for 18 days. The data itself is fine: the user checked all 30 rows against their sources and changed none (hand check Task 2), and the checked file is in `data/raw/`, where hand-made files belong.
+- **Cause.** I described the pipeline as it was meant to be (every file from a script) instead of as it was. The table needs judgement, not code, so writing it by hand was reasonable; saying a script made it was not.
+- **How it was caught.** By me, in the run twice (`docs/run_twice.md`, run A, step 4): `04` didn't write the file, and the git history showed that no script ever had.
+- **Fix.** `plan.md` §8 and `data/README.md` §7 now say that the agent drafted the table by hand and the user checked it (`plan.md` §14 entry of 2026-11-30, with the user's OK).
+- **Lesson.** Third case of type B (M11, M13, M16): the agent states what seems natural about its own pipeline without looking. Where data came from is a claim like any other.
+- **New rule?** *Describe what code does, what was sent to a model, or where data came from only after reading the code or the log that shows it.* Adopted 2026-11-30 as `AGENTS.md` rule 13 (user's OK; proposed in M13 for a third case).
