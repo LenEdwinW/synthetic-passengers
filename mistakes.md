@@ -16,11 +16,47 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M7 a 2–3 h hand task | 8 | `design-hand-check` | M7: second coder + blind 109-item sheet |
 | M8 L3 ignored the check result | 10 | | M8: `07` reads `kept_traits.csv` |
 | M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
+| M11, M13 a description that didn't match the code or the logs | none yet (rule 3 in spirit; a rule is proposed if it happens a third time) | `design-hand-check` (M11) | M13: every L3 prompt compared with its L2 prompt |
+| M12 a cached copy of the call log went stale in the UI | none (specific to a long-lived app) | | M12: a fresh client per test |
 | M14 a re-run of the same script reproduced its bootstrap bug | 12 | `fresh-rerun` | M14: the blind re-run (`docs/run_twice.md` run B) |
 | M15 a 3-hour model run started without asking | 8, and "Don't start long model runs unless the user asks" | `long-model-run` | M15: the run stopped, resumed from the cache overnight |
 | all (the reflection itself) | | `log-mistake` | M1–M15 |
 
 The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
+
+
+## Error types (taxonomy, added 2026-11-30)
+
+Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say which kind happened most. One question per type: *what kind of failure was it?* Each mistake has exactly one type, its main one.
+
+| Type | Definition | Example | Not this |
+|---|---|---|---|
+| **A. Silent wrong result** | Code runs without an error and produces output that looks plausible but is wrong. | M3: Athens, Greece matched to Athens, Georgia | A crash (F) |
+| **B. Claim doesn't match the code or data** | The agent describes what the code does, what was sent, or what a result means, and the description is wrong; the code itself may be right. | M11: "add the legs" when the code ignores the stopover | A wrong number from code (A) |
+| **C. Cost not weighed** | The agent adds or starts work whose cost (scope, the user's time, hours of laptop time) it didn't state or weigh first. | M15: a 3-hour run started without asking | A run that breaks (E) |
+| **D. Wrong format for the human** | A file or task the user handles breaks in their tools or setting. | M10: a CSV with free text broke in Excel | A wrong instruction (B) |
+| **E. Environment and state** | The setup changes files or processes behind the agent's back: sync, app restarts, stale caches. | M9: an app restart killed the overnight run | Wrong code (A) |
+| **F. Crash** | Code stops with an error before writing output. | M1: missing values | Wrong output without an error (A) |
+
+| # | Mistake | Type | Caught by | Would have gone wrong without the catch |
+|---|---|---|---|---|
+| M1 | Missing values crashed the route parser | F | the error | nothing (it stopped) |
+| M2 | OneDrive broke the uv environment (not an agent error) | E | the error | nothing (it stopped) |
+| M3 | Four wrong-airport matching rules | A | agent's own check (top matches, 30-route sample) | wrong haul for some routes, e.g. Athens–Boston short instead of long haul |
+| M4 | The plan grew to ~15,000 calls | C | user | a project too big to check by the deadline |
+| M5 | First extraction prompt filled in defaults | A | agent's own check (read every non-default code) | behaviours wrong for most reviews |
+| M6 | Notes cut off by the user's Excel | D | agent (parser error on reading back) | two notes lost; values unaffected |
+| M7 | A 2–3 h hand-label task | C | user | a check done badly or not at all |
+| M8 | L3 ignored the check result | A | agent's own check (read `07`) | traits that failed the check in the personas |
+| M9 | Overnight run killed by an app restart | E | user (morning check) | nothing lost (cache); a night of laptop time |
+| M10 | Task 3 CSV broke in Excel | D | user | a hand check that could neither confirm nor reject |
+| M11 | Wrong instruction "add the legs" | B | agent (read the code before re-explaining) | half the haul check would have "failed" wrongly |
+| M12 | The UI re-sent 20 logged calls | E | agent (browser check) | 1.5 min of laptop time; answers identical |
+| M13 | L3 described as elite status only | B | agent (prompt check before submission) | wrong method and reading in the write-up |
+| M14 | H5 bootstrap merged duplicated airlines | A | independent re-run (fresh session) | "the error grew" claimed on a too-narrow CI |
+| M15 | A 3-hour run started without asking | C | user | the user's laptop busy for hours without consent |
+
+**Counts.** By type: A silent wrong result 4 (M3, M5, M8, M14), C cost not weighed 3 (M4, M7, M15), E environment 3 (M2, M9, M12), B claim ≠ code 2 (M11, M13), D format 2 (M6, M10), F crash 1 (M1). By who caught it: the agent's own checks 7 (M3, M5, M6, M8, M11, M12, M13), the user 5 (M4, M7, M9, M10, M15), an independent re-run 1 (M14), an error message 2 (M1, M2). The four silent wrong results were all caught by a check that looked at the output (rule 7) or by independent code (rule 12); none by an error. The three cost mistakes were all caught by the user.
 
 ---
 
@@ -31,6 +67,7 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 - **How it was caught.** Running the script. It stopped before writing any output, so no wrong data was produced.
 - **Fix.** I parse routes with a vectorised regex (`str.extract`) and store `is_connecting` as a nullable `boolean`. After the fix I checked that origin/destination/via are filled in, and that the 2,681 rows without a route have `is_connecting` missing rather than False.
 - **Lesson.** A crash is the harmless case. The dangerous version is a missing route silently turning into `False` ("direct flight"). That would bias any later comparison of connecting and direct flights. Missing values must stay missing.
+- *Note 2026-11-30:* the script is now `src/01_clean_reviews.py`.
 - **New rule?** Not yet. If the same kind of error comes back, I'll propose: "Never turn a missing value into False/0; use nullable dtypes and check the missing count after each recode."
 
 ## M2 (2026-11-12) Setup: OneDrive broke the uv environment (not an agent error, logged for the record)
@@ -44,7 +81,7 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 
 ## M3 (2026-11-12) Haul matching: four wrong-airport rules, caught by checking the output
 
-- **What happened.** I (Claude Code) wrote four rules in the first versions of `01a_add_haul.py` that picked the wrong airport:
+- **What happened.** I (Claude Code) wrote four rules in the first versions of `01a_add_haul.py` (now `src/02_add_haul.py`) that picked the wrong airport:
   1. *Averaging airports with the same name.* "Portland" (Oregon and Maine, 4,070 km apart) and "florida" became the midpoint of their airports, a point with no airport near it.
   2. *A loose word match.* "las_palmas" matched Palmas in Brazil (not Gran Canaria), and "labuan_bajo" (Indonesia) matched Labuan in Malaysia.
   3. *Exact city before airport size.* "athens" matched the small airport of Athens, Georgia (USA), because Athens, Greece is filed under the municipality "Spata". So Athens to Boston came out as 1,424 km, short haul, when the true distance is ~7,600 km, long haul.
