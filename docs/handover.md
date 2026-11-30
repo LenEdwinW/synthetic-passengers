@@ -1,4 +1,4 @@
-# Handover (updated 2026-11-29, evening; written with the skill `handover`)
+# Handover (updated 2026-11-30, evening; written with the skill `handover`)
 
 For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only imports it) and `plan.md` first. This file is the current state and the road to the hand-in.
 
@@ -21,23 +21,24 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 
 First results (`results/09_compare/hypotheses.csv`, not yet read with the user): H1 supported (+1.76), H2 supported (SD ratio 0.42), H3 compressed only for business vs economy, H4 rejected (ρ 0.49), H5 rejected (n = 82).
 
-## Where we are (29 Nov): work from `todo.md`
+## Where we are (30 Nov): work from `todo.md`
 
-`todo.md` (root, temporary, deleted at the end) is the ordered road to the hand-in, 14 steps. **Steps 1–4 are done** (requirements, ontology, sub-agents, prompt check). **Next: step 5, run twice**, then step 6, the fresh-session re-run. The decisions of 29 Nov are written into the steps themselves:
-- Hand-in (email): one GitHub repo with the agents' code, a README, an error analysis (.md/PDF) and a **one-page** reflection (.md/PDF); link + zip on Blackboard by **Sun 6 Dec 2026, 23:59**. So `writeup.md` will be split (step 12).
-- Ontology: taxonomy exists; add a things / relations / rules section to `data/README.md` (step 11) and error types for M1–M13 (step 8). Both accepted by the user.
-- Sub-agents: used for the "agent alone" run (step 5) and the fresh re-run (step 6), each as a separate session with a written brief; nothing written yet. No sub-agents inside the pipeline.
-- Prompt check found M13 (L3 = 54 "elite status" + 28 "member" sentences; write-up fixed). Other findings in `todo.md` step 4.
+`todo.md` (root, temporary) is the ordered road to the hand-in (**Sun 6 Dec 2026, 23:59**). Done on 30 Nov: steps 5–11, all committed.
+- Run twice (`docs/run_twice.md`): run A step by step, 70 of 70 files identical; run B = a blind fresh session (`src/12_fresh_rerun.py`), 27 of 28 estimates and all verdicts the same. It found a bug in the H5 CIs (M14, fixed: [−0.44, +0.06]; "the error grew" removed everywhere).
+- `mistakes.md`: M1–M16, error types A–F, the chain mistake → rule → skill; new AGENTS.md rules 12 (CIs by independent code) and 13 (describe code and data origins only from the code or log).
+- Data committed (byte for byte, `.gitattributes`), except `reviews_clean.csv` (rebuilt by `01`); a fresh clone reproduces every result.
+- README rewritten (no results; the app featured); `writeup.md` draft 2 (analysis + verification); `reflection.md` drafted.
 
-## What the user does next
+## What the user does next (planned Tue 1 Dec)
 
-1. Read `todo.md` and say go for step 5.
-2. Send the syllabus reflection points (needed for step 12) and your own list of agent mistakes (step 7).
+1. Step 12: rewrite `reflection.md` in your own voice against the syllabus reflection points; add Galiani, López & Sosa (2026)'s full reference; read `writeup.md`.
+2. Step 12a: check the app by hand (all four tabs, one product test, the download); report bugs.
+3. Give the professor access to the private repo.
 
 ## What the agent does next
 
-1. Step 5 (run twice), step 6 (fresh re-run; first fix the `fresh-rerun` skill, it names `src/10_…` and `11_…`, now taken by the app and the placebo test).
-2. Then `todo.md` steps 7–14 in order.
+1. Fix any app bugs from 12a; check the reflection against the syllabus points if sent.
+2. Step 13 (requirements check against the brief and the email), then step 14 with the user (read-through, delete `todo.md`, zip, Blackboard).
 
 ## The UI (`src/10_app.py`, optional, plan.md §9 and §14 2026-11-20)
 
@@ -45,9 +46,7 @@ Four tabs, redesigned 2026-11-20 at your request (interactive Altair charts, col
 
 ## Open decisions (the user decides)
 
-- Which outputs go on GitHub: the small ones (`behaviour.csv`, `synthetic.csv`, `model_calls.jsonl`, `second_coder/`, `check_sheet_done.xlsx`) committed, the large ones (`reviews_clean.csv`, 63 MB) as download links + MD5 checksums? (The user said "not now" on 2026-11-18; decided in `todo.md` step 11, the zip for Blackboard counts too.)
-- `llm_log.py` stops if the model digest isn't `46e0c10c039e`: keep it stopping, or only warn on the professor's machine?
-- Optional, only after the first draft: a small Gemini Flash-Lite robustness check of the L2 personas (discussed 2026-11-19; not in the plan).
+- None open. Settled 30 Nov: data on GitHub (all but `reviews_clean.csv`); a different model digest still stops `llm_log.py` unless `LLM_ALLOW_OTHER_DIGEST=1`. The optional Gemini robustness check is dropped (not in the plan, no time).
 
 ## The professor's answers (Teams, 2026-11-17)
 
@@ -59,7 +58,7 @@ Four tabs, redesigned 2026-11-20 at your request (interactive Altair charts, col
 ## Rules that are easy to forget
 
 - `plan.md` changes only for real design changes, and only after asking.
-- Log your own mistakes (M1–M13 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
+- Log your own mistakes (M1–M16 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
 - Every file the user opens in Excel is `.xlsx` with only the needed columns, never CSV (rule 9); anything the user made by hand goes into `data/raw/` (no version history in `data/derived/`).
 - Long runs: macOS Terminal app, OneDrive paused (rule 11).
 - Commit and push straight to `main`.
