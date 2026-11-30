@@ -25,8 +25,8 @@ my-analysis/
 │
 ├── data/
 │   ├── README.md        every data file and column: meaning, units, missing share, cleaning rules
-│   ├── raw/             original files, never edited (not in git)
-│   └── derived/         everything the scripts make from raw (not in git)
+│   ├── raw/             original files, never edited (in git, byte for byte)
+│   └── derived/         everything the scripts make from raw (in git, except reviews_clean.csv: rebuilt by 01)
 │
 ├── src/             the analysis, one script per step, numbered in run order
 │   ├── 01_clean_reviews.py   raw reviews → data/derived/reviews_clean.csv
@@ -59,7 +59,7 @@ my-analysis/
 ├── pyproject.toml   Python dependencies (managed by uv)
 ├── uv.lock          exact versions of every package (the reproducibility record)
 ├── .python-version  Python 3.14
-└── .gitignore       keeps data, the virtual environment and secrets out of git
+└── .gitignore       keeps the virtual environment, secrets and the one 60 MB data file out of git
 ```
 
 ## How to run

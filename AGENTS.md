@@ -12,7 +12,7 @@ Brief idea 12, "Synthetic customers": LLM personas, digital twins of real Skytra
 
 ## Layout and pipeline
 
-- `data/raw/`: original files, read-only (rule 1). `data/derived/`: everything the scripts make. Both git-ignored, so no version history: anything the user makes by hand goes into `data/raw/`.
+- `data/raw/`: original files, read-only (rule 1). `data/derived/`: everything the scripts make. Both are in git since 2026-11-30, stored byte for byte (`.gitattributes`), except `data/derived/reviews_clean.csv` (60 MB), which `01` rebuilds identically. Anything the user makes by hand goes into `data/raw/`, because scripts overwrite `data/derived/`.
 - `src/`: scripts **numbered in run order** (`01_...py`, `02_...py`, ...). Each writes tables and figures only into `results/<script name>/`, so every number traces back to one script.
 - `docs/`: hand-written definitions. `taxonomy.json` and `codebook.md` are FROZEN (v1.0); a change needs the user's OK and a `plan.md` §14 entry.
 - `plan.md` comes before any code: question, theory, the result that would prove the hypothesis wrong. `mistakes.md`: agent errors, graded. `docs/hand_checks.md`: the user's hand checks.

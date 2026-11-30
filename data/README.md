@@ -1,6 +1,6 @@
 # data/README.md: the data in this project
 
-The data files are git-ignored. This file describes them so the analysis can be understood and rebuilt without them.
+The data files are in the repository (since 2026-11-30), stored byte for byte (`.gitattributes`: no line-ending conversion). One exception: `data/derived/reviews_clean.csv` (60 MB, above GitHub's 50 MB limit for a normal file) is not committed; `src/01_clean_reviews.py` rebuilds it from `data/raw/` in about a minute, identical byte for byte (`docs/run_twice.md`, run A step 1). So after cloning: `uv sync`, then `uv run python src/01_clean_reviews.py`, and every later script runs. Licences: the Skytrax data is CC BY 4.0 (attribution below), OurAirports is public domain.
 Every count below comes from `results/01_clean_reviews/` (written by `src/01_clean_reviews.py`) or `results/02_add_haul/` (written by `src/02_add_haul.py`).
 
 ## 1. Raw source: `data/raw/Skytrax Airline Review Data.xlsx`
