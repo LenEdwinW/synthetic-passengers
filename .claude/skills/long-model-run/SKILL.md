@@ -5,6 +5,8 @@ description: Prepares, starts and monitors a model run that takes longer than ~1
 
 # long-model-run
 
+**Where it comes from.** Grew out of logged mistakes: M9 (the overnight run killed by an app restart, an empty log) and M2 (OneDrive conflict copies) → AGENTS.md rule 11. Sharpened by M12 (20 duplicate keys in the cache) and M15 (a 3-hour run started without asking → rule 8).
+
 On 2026-11-19 the overnight run was killed at 01:41 by a restart of the agent's own app, the log was empty because of buffered output, and OneDrive made a conflict copy of the call log (M9). Every finished call was safe in the cache, which is why runs are built to resume.
 
 **Only start a long run when the user has asked for it** (AGENTS.md). On 2026-11-12 the agent started a 3-hour extraction on its own and the user had to stop it (M15). Before asking, tell the user the estimate from step 6 below and what it does to their laptop (kept awake, busy for hours).

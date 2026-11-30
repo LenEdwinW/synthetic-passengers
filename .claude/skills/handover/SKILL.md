@@ -5,6 +5,8 @@ description: Updates docs/handover.md at the end of a work session so a fresh ch
 
 # handover
 
+**Where it comes from.** Not from a logged mistake: from the user's wish (2026-11-18) to continue in a new chat without losing what a long chat knew (the brief's "compaction: details get lost"). Sharpened by M16 → rule 13 (facts from files, not memory, step 1).
+
 A chat's context is lost when the session ends or gets compacted. `docs/handover.md` is the memory that survives: AGENTS.md tells every new agent to read it first.
 
 ## Steps

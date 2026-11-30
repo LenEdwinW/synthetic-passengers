@@ -5,6 +5,8 @@ description: Traces a number to its source before it goes into the write-up, a r
 
 # trace-number
 
+**Where it comes from.** The brief's starter rule 3 (AGENTS.md rule 3) and the headline recomputation of `plan.md` §7.5. Sharpened by M14 (a bootstrap bug that re-running the same script could not reveal) → rule 12, the CI step below.
+
 AGENTS.md rule 3: every number in a write-up comes from a file in `results/`, and the text names the script that made it. This skill makes that checkable.
 
 ## Steps

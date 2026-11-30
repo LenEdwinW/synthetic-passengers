@@ -22,7 +22,20 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M15 a 3-hour model run started without asking | 8, and "Don't start long model runs unless the user asks" | `long-model-run` | M15: the run stopped, resumed from the cache overnight |
 | all (the reflection itself) | | `log-mistake` | M1–M16 |
 
-The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
+### The chain, skill by skill (2026-11-30)
+
+The pattern is **mistake → rule → skill**: a logged mistake shows what went wrong, a rule in `AGENTS.md` (loaded in every session) says what must hold from now on, and a skill (loaded only when its task comes up, lecture 12) turns the rule into steps that are done the same way every time. Each skill names its origin at the top of its `SKILL.md`.
+
+| Skill | Grew out of | Rule in between | Sharpened later by |
+|---|---|---|---|
+| `design-hand-check` | M7 (a 2–3 h hand task), M6 and M10 (CSVs broke in Excel) | 8, 9 | M11 → 13 (define the number from the code) |
+| `long-model-run` | M9 (overnight run killed, empty log), M2 (OneDrive) | 11 | M12 (duplicate keys), M15 → 8 (ask first, with the time) |
+| `log-mistake` | the brief's `mistakes.md`; format first done by hand in M1–M8 | — | error types A–F (lecture 12) |
+| `trace-number` | the brief's starter rule 3; `plan.md` §7.5 | 3 | M14 → 12 (CIs by independent code) |
+| `fresh-rerun` | the brief's fresh-session re-run; `plan.md` §7.6 | — | M14 → 12, found by its own first use |
+| `handover` | the user's wish to continue in a new chat (context lost on compaction) | — | M16 → 13 (facts from files) |
+
+So two skills grew directly out of mistakes, three out of requirements of the brief, and one out of a need of the user; but **every skill was changed by at least one later mistake**. And the loop also runs the other way: `fresh-rerun`, used for the first time, *found* a mistake (M14), which became rule 12, which changed `trace-number`.
 
 
 ## Error types (taxonomy, added 2026-11-30)

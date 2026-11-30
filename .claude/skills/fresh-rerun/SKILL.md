@@ -5,6 +5,8 @@ description: Runs the brief's fresh-session re-run - a new agent session with no
 
 # fresh-rerun
 
+**Where it comes from.** The brief's requirement of a fresh-session re-run (`plan.md` §7.6). Sharpened after its first use on 2026-11-30, which found M14 → rule 12 (and the worktree warning in step 3).
+
 The brief asks for "the same question re-run in a fresh session or with the other free model, and the differences explained". Studies show that re-running the same agent moves a quarter to a third of estimates by more than two standard errors (Kohler et al. 2026), so differences are expected. The point is to find and explain them.
 
 ## Steps
