@@ -428,7 +428,7 @@ VERDICT_TEXT = {
     "H3 business_vs_leisure_traveller": ("Business vs leisure travellers", "Not testable: real travellers rate about the same."),
     "H3 full_service_vs_low_cost": ("Full-service beats low-cost, but less?", "Points that way, but with 30 airlines the CI is too wide."),
     "H4": ("Same airline ranking", "Only moderate (ρ 0.49), just under the 0.5 bar set in advance."),
-    "H5": ("More persona detail helps", "No: telling a twin it holds elite status made its error larger."),
+    "H5": ("More persona detail helps", "No: telling a twin about its frequent-flyer membership did not reduce its error."),
 }
 
 
@@ -511,18 +511,20 @@ def results_tab(m, hyp, pairs, air):
                      hide_index=True, width="stretch")
 
     st.divider()
-    section("Finding 4 · H5", "More detail about the passenger made the twins worse",
-            f"For the {est(m, 'h5_n_trait_subset'):.0f} reviewers who mention a frequent-flyer status, the twin was "
-            "asked twice: once as before, once with *“You hold elite status in a frequent-flyer programme.”*")
+    section("Finding 4 · H5", "More detail about the passenger did not make the twins better",
+            f"For the {est(m, 'h5_n_trait_subset'):.0f} reviewers who mention a frequent-flyer membership, the twin was "
+            "asked twice: once as before, once with one added sentence: *“You hold elite status in a frequent-flyer "
+            "programme.”* (54 reviewers) or *“You are a member of a frequent-flyer programme.”* (28).")
     c = st.columns(3)
-    c[0].metric("Too high, without status", f"{est(m, 'h5_bias_L2'):+.2f} points")
-    c[1].metric("Too high, with status", f"{est(m, 'h5_bias_L3'):+.2f} points")
+    c[0].metric("Too high, without membership", f"{est(m, 'h5_bias_L2'):+.2f} points")
+    c[1].metric("Too high, with membership", f"{est(m, 'h5_bias_L3'):+.2f} points")
     c[2].metric("Error change (L2 − L3)", f"{est(m, 'h5_mae_diff_L2_minus_L3'):+.2f}",
                 f"95% CI {ci(m, 'h5_mae_diff_L2_minus_L3')}", delta_color="off", delta_arrow="off",
-                help="Mean absolute error without minus with the status sentence. Negative = the sentence made it worse.")
-    st.markdown("The model seems to read status as *“valued customer, good trip”*, while status holders who write "
-                "reviews are often complaining. Only that one sentence differs, so this is a clean comparison "
-                "**inside this model**; it says nothing about real passengers.")
+                help="Mean absolute error without minus with the membership sentence. Negative = larger error with the sentence; the CI includes 0, so it did not help, but a real increase is not shown.")
+    st.markdown("The sentence did not reduce the error; its CI includes 0, so whether it made the error larger is "
+                "not shown. The twins did rate higher with it: the model seems to read membership as *“valued "
+                "customer, good trip”*, while members who write reviews are often complaining. Only that one "
+                "sentence differs, so this is a comparison **inside this model**; it says nothing about real passengers.")
 
     st.divider()
     section("Scorecard", "Every hypothesis, judged by the rule fixed before the run",
@@ -822,9 +824,9 @@ def why_tab(m, pairs, air, band, placebo):
          body("Personas reproduce what a group is “supposed” to think and flatten differences between and within groups "
               "(Wang, Morgenstern & Dickerson 2025).",
               f"the business-vs-economy gap shrinks to <b>{est(m, 'gap_ratio_business_vs_economy_class'):.0%}</b> of "
-              f"its real size (H3). Telling a twin it holds elite status made it more positive "
-              f"({est(m, 'h5_bias_L2'):+.2f} → {est(m, 'h5_bias_L3'):+.2f} points too high) and its error larger "
-              "(H5): status reads as “valued customer”, while real status holders often wrote to complain.", "yes"),
+              f"its real size (H3). Telling a twin about its frequent-flyer membership made it more positive "
+              f"({est(m, 'h5_bias_L2'):+.2f} → {est(m, 'h5_bias_L3'):+.2f} points too high) and did not reduce its "
+              "error (H5): membership reads as “valued customer”, while real members often wrote to complain.", "yes"),
          "#008300"),
         ("🎲", "A small model gives noisy answers",
          body("An 8-billion-parameter model on a laptop, sampling at temperature 0.8, gives different answers to "

@@ -108,7 +108,10 @@ def metrics_l3(d):
     t = d[d.in_trait_subset.fillna(False).astype(bool)]
     if not (t.level == "L3").any():
         return {}
-    w = t.pivot_table(index="raw_row", columns="level", values=["overall", "overall_rating"]).dropna()
+    # Pair L2 and L3 per review AND airline cluster: in a bootstrap resample an airline drawn twice has the
+    # same raw_row values twice (renamed airline_name "<airline>#<i>"); keying on raw_row alone made
+    # pivot_table average the copies into one row, so the CIs were too narrow (mistakes.md M14).
+    w = t.pivot_table(index=["airline_name", "raw_row"], columns="level", values=["overall", "overall_rating"]).dropna()
     real, l2, l3 = w[("overall_rating", "L2")], w[("overall", "L2")], w[("overall", "L3")]
     return {"h5_n_trait_subset": len(w), "h5_mae_L2": (l2 - real).abs().mean(), "h5_mae_L3": (l3 - real).abs().mean(),
             "h5_mae_diff_L2_minus_L3": (l2 - real).abs().mean() - (l3 - real).abs().mean(),

@@ -13,7 +13,7 @@ Made by `src/09_compare.py`. 3,000 L2 pairs over 30 airlines; 95% CIs from a clu
 | H3 business_vs_leisure_traveller | Gap reproduced in direction but compressed | real -0.10, synthetic -0.22, ratio 2.24 [-17.14, 17.68] | rejected (not compressed) |
 | H3 full_service_vs_low_cost | Gap reproduced in direction but compressed | real +1.41, synthetic +0.89, ratio 0.63 [-0.10, 1.60] | rejected (not compressed) |
 | H4 | Airlines ranked similarly (rho >= 0.5) | rho 0.49 [0.13, 0.75] over 30 airlines | rejected |
-| H5 | Behaviours reduce the error (MAE L2 - L3 > 0, trait subset) | MAE diff -0.20 [-0.41, -0.02], n = 82 | rejected |
+| H5 | Behaviours reduce the error (MAE L2 - L3 > 0, trait subset) | MAE diff -0.20 [-0.44, +0.06], n = 82 | rejected |
 | Verdict | Usable for ranking airlines (rho >= 0.7) | rho 0.49 | no |
 | Verdict | Usable for predicting levels (also MAE of airline means <= 0.5) | MAE 1.99 | no |
 

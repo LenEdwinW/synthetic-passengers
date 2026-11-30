@@ -43,8 +43,8 @@ Today is 29 Nov, so there are 7 days left. Tick a box when its step is done.
 
 ## B. The two brief requirements still open (evidence for verification)
 
-- [~] **5. Run twice.** Run A done 30 Nov: 70 files identical, 0 model calls (`docs/run_twice.md`, with the list of choices made without asking, for you to check). Run B = the fresh session of step 6. Once step by step with your approval (workflow), once by the agent alone (agent), plus the list of choices the agent made without asking. Model calls replay from the cache, so this takes minutes, not hours (decide whether that's acceptable).
-- [ ] **6. Fresh-session re-run.** A new session with no memory redoes the analysis from `plan.md` alone (skill `fresh-rerun`); the differences are explained.
+- [x] **5. Run twice.** Run A done 30 Nov: 70 files identical, 0 model calls (`docs/run_twice.md`, with the list of choices made without asking, for you to check). Run B = the fresh session of step 6 (37 choices, `results/12_fresh_rerun/choices.md`). Once step by step with your approval (workflow), once by the agent alone (agent), plus the list of choices the agent made without asking. Model calls replay from the cache, so this takes minutes, not hours (decide whether that's acceptable).
+- [x] **6. Fresh-session re-run.** Done 30 Nov: 27 of 28 estimates, all 9 verdicts the same; it found a bug in the H5 CIs (M14, fixed; write-up corrected). Open: your OK on the rule M14 proposes. (Old text:) A new session with no memory redoes the analysis from `plan.md` alone (skill `fresh-rerun`); the differences are explained.
   *Why 5–6 before the write-up:* their results go into the verification part and the error analysis; they may also produce new mistakes to log.
 
 ## C. Errors and how they became rules and skills (the 30% axis)
