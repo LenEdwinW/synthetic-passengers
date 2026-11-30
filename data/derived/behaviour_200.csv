@@ -1,0 +1,201 @@
+raw_row,travel_party,loyalty_status,airline_familiarity,status,attempts,downgraded,travel_party_model,loyalty_status_model,airline_familiarity_model,travel_party_evidence,loyalty_status_evidence,airline_familiarity_evidence
+29237,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,,,We had room to spread out,,
+29343,not_mentioned,member,not_mentioned,ok,1,2,adults_only,member,repeat_customer,,I am a million mile frequent flier of Alaska Air,After 3 return trips
+29491,not_mentioned,not_mentioned,not_mentioned,ok,1,1,not_mentioned,,repeat_customer,,,over 30 years of frequent flying
+29602,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+29716,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,on other Aer Lingus planes I have been on
+47277,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,,,I had to buy a second ticket to go home including one for my son who is 1 yr old,,
+47287,not_mentioned,not_mentioned,not_mentioned,ok,1,1,not_mentioned,,first_time_on_airline,,,
+47565,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+47666,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+38533,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+38779,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+38841,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+39224,not_mentioned,not_mentioned,repeat_customer,ok,1,0,not_mentioned,,repeat_customer,,,Once Again staff fall far short of the basics in respect for those customers paying the bills.
+39495,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+40029,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+40043,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+40354,with_children,not_mentioned,not_mentioned,ok,1,1,with_children,,repeat_customer,My wife and I were not seated together,,
+40411,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+40439,not_mentioned,not_mentioned,not_mentioned,ok,1,0,not_mentioned,,,,,
+37070,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+37136,not_mentioned,not_mentioned,not_mentioned,ok,1,0,not_mentioned,,,,,
+37271,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,,,We,,
+37839,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+38002,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+12974,not_mentioned,not_mentioned,not_mentioned,ok,1,1,not_mentioned,,repeat_customer,,,
+13069,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+13334,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+13367,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,,,I was with baby,,
+13448,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+13476,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,repeat_customer,,,
+13505,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+13518,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+13543,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,,,,,
+13974,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_children,,,My 3 year old,,
+11159,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+11220,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+11302,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+11321,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+56626,not_mentioned,not_mentioned,repeat_customer,ok,1,1,with_children,,repeat_customer,my v vacation during my stay in San Antonio,,I used to absolutely love them
+56753,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,not_mentioned,not_mentioned,my husband,,
+56897,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,,repeat_customer,,,Used to be my favorite airline
+56998,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+57019,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_children,not_mentioned,not_mentioned,"We were given 3 seat assignments, all of us separated from one another.",,
+57079,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,,repeat_customer,,,
+57213,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+42050,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+42464,with_children,not_mentioned,not_mentioned,ok,1,1,with_children,,repeat_customer,We had six kids and my wife on this flight.,,We have been using this wagon as a stroller that folds up very nice for a year now on every flight with no issues.
+44761,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,,repeat_customer,We were both assigned center section seats,,I have never heard of a company that brings out a product and then makes sure you hate it
+44927,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,,repeat_customer,,,
+45047,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,,repeat_customer,,,I always fly out with Virgin Atlantic when flying to America
+45064,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+45513,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+46370,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_children,,,"my wife, my daughter",,
+46543,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_children,,,my family,,
+46841,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,,repeat_customer,the six of us,,our first leg of the trip and that went smoothly
+25352,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+25978,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,,repeat_customer,,,
+26035,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+26233,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+26350,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,first_time_on_airline,,,my first experience of Gatwick crew
+26669,not_mentioned,not_mentioned,repeat_customer,ok,1,1,adults_only,,repeat_customer,,,what British Airways used to be
+26760,not_mentioned,member_with_status,not_mentioned,ok,1,1,,member_with_status,repeat_customer,,I have been a gold member of BA over 25 years,I have been a gold member of BA over 25 years
+27259,not_mentioned,not_mentioned,first_time_on_airline,ok,1,0,,,first_time_on_airline,,,First time flying BA
+27302,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+27858,with_children,not_mentioned,repeat_customer,ok,1,0,with_children,,repeat_customer,with adult children,,never fly British Airways again
+27882,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+18457,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,member_with_status,not_mentioned,,I'm a Gold member,
+18481,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+18505,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+18699,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+18740,not_mentioned,not_mentioned,not_mentioned,ok,1,2,with_children,,repeat_customer,,,
+19077,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+19210,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,,,I asked the Chief Purser to see what she could do,,
+19354,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+19355,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,,repeat_customer,,,
+19363,not_mentioned,not_mentioned,not_mentioned,ok,1,0,not_mentioned,,,,,
+14423,not_mentioned,not_mentioned,first_time_on_airline,ok,1,1,adults_only,,first_time_on_airline,I'm alone,,It was my first time to experience these procedures
+14489,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,,,I was carrying my 8 moth old baby on my lap for nine hours,,
+14808,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+14974,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+15192,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,not_mentioned,repeat_customer,,"I have complained and the answer was they only have one word to apologise "" sorry """,I really expected that they would offer me any gift like Miles or Voucher like what KLM So that was last time to fly with China Southern Airlines !
+15194,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,not_mentioned,,,
+15339,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,repeat_customer,,,
+15700,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,,,we have two children to look after,,
+15848,not_mentioned,not_mentioned,first_time_on_airline,ok,1,1,with_children,,first_time_on_airline,my daughter,,my first time to travel with my daughter
+47945,not_mentioned,not_mentioned,repeat_customer,ok,1,1,,member_with_status,repeat_customer,,I have been loyal for over 40 years,I have been loyal for over 40 years
+48195,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_children,,,us,,
+48291,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,I do not typically choose as travel partners
+48515,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,,,My family of four,,
+49290,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+49921,not_mentioned,member_with_status,not_mentioned,ok,1,0,,member_with_status,,,As a delta skymiles member,
+49987,not_mentioned,member_with_status,not_mentioned,ok,1,0,,member_with_status,not_mentioned,,I am a loyal Platinum member,
+50317,adults_only,member_with_status,not_mentioned,ok,1,0,adults_only,member_with_status,not_mentioned,My spouse and I,She has platinum status on Delta,
+57506,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+58167,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+58703,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+58704,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+58882,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,not_mentioned,not_mentioned,With 2 kids,,
+60152,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,after 12 years loyality
+60286,with_children,not_mentioned,repeat_customer,ok,1,0,with_children,,repeat_customer,I am travelling with a small child.,,they are not the same airline as they used to be in the past
+60445,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+60654,not_mentioned,not_mentioned,not_mentioned,ok,1,0,not_mentioned,,,,,
+61023,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+61090,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,repeat_customer,,,
+3841,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+3938,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,member_with_status,,,Platinum Card,
+3945,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+3974,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+4248,not_mentioned,not_mentioned,first_time_on_airline,ok,1,0,,,first_time_on_airline,,,First time flying with Garuda Indonesia
+4284,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,repeat_customer,,,
+50603,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+51022,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,,repeat_customer,,,
+51062,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+51192,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+51538,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+51702,adults_only,not_mentioned,not_mentioned,ok,1,0,adults_only,,,My wife and I were trying our best to calm her down,,
+51939,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,,repeat_customer,,,I usually fly Delta or American
+6810,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,not_mentioned,,We were,,
+6956,not_mentioned,member_with_status,not_mentioned,ok,1,1,adults_only,member_with_status,,We are life members VIP of Qantas and only heard bad things about Jetstar.,We are life members VIP of Qantas,
+7012,not_mentioned,member_with_status,not_mentioned,ok,1,0,,member_with_status,not_mentioned,,As a Qantas Gold,
+7085,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+7302,adults_only,not_mentioned,not_mentioned,ok,1,1,adults_only,,repeat_customer,We also had a situation last year where my boyfriend got food poisoning,,This has happened to me twice now
+7523,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+7557,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,repeat_customer,,,
+7560,not_mentioned,not_mentioned,not_mentioned,ok,1,2,adults_only,not_mentioned,repeat_customer,We've flown to a load of places,,We've flown to a load of places
+7564,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+20822,not_mentioned,member,not_mentioned,ok,1,0,,member,not_mentioned,,My eurobonus membership qualified me to get a free checked baggage on the trip,
+21035,not_mentioned,member_with_status,repeat_customer,ok,1,0,,member_with_status,repeat_customer,,Flying Blue (elite) card holders,"As usual, luggage was handled correct"
+21454,adults_only,member_with_status,not_mentioned,ok,1,1,adults_only,member_with_status,repeat_customer,My wife and I,I am a Flying Silver member,Having travelled with KLM for over 15 years
+21472,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+21574,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+35389,not_mentioned,member,not_mentioned,ok,1,0,,member,not_mentioned,,Miles and More does not give you any benefits ever.,
+36342,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,,repeat_customer,,,Will definitely fly Lufthansa again!
+36545,adults_only,member,not_mentioned,ok,1,0,adults_only,member,,I travelled with 2 other colleagues,of whom only one had frequent flyer status with Lufthansa,
+36749,with_children,not_mentioned,repeat_customer,ok,1,0,with_children,,repeat_customer,flying with children,,I have previously flown on a Lufthansa 747-400
+17246,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+17404,not_mentioned,not_mentioned,not_mentioned,ok,1,1,not_mentioned,,repeat_customer,,,
+17625,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,repeat_customer,,,
+17679,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+17862,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,,,,,
+17943,not_mentioned,member_with_status,not_mentioned,ok,1,0,,member_with_status,,,My emerald status with ONE WORLD afforded me entry to MH first class lounge.,
+3120,not_mentioned,not_mentioned,not_mentioned,ok,1,2,with_children,,repeat_customer,my child,,This is my 4th flight on PAL in the past 30 days
+3213,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+3479,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,not_mentioned,repeat_customer,,,The arrival time to Riyadh has always been my preference for taking this airline.
+3581,not_mentioned,not_mentioned,first_time_on_airline,ok,1,0,,,first_time_on_airline,,,First time flying business class with Philippine Airlines
+3617,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+3653,not_mentioned,member_with_status,not_mentioned,ok,1,1,adults_only,member_with_status,,,I'm a premier elite member,
+3711,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+62044,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,,repeat_customer,,,I am flying Qatar often for many years
+62281,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+62800,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,,not_mentioned,my mother and father,,
+62864,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,,,we were travelling as a group of 6 3 adults and 3 children,,
+63474,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+63717,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+24202,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+24284,not_mentioned,not_mentioned,not_mentioned,ok,1,1,not_mentioned,member_with_status,not_mentioned,,I identified with my frequent flyer number,
+24371,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+24491,not_mentioned,not_mentioned,first_time_on_airline,ok,1,0,,,first_time_on_airline,,,First time with SAS
+8846,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+9147,not_mentioned,not_mentioned,not_mentioned,ok,1,0,not_mentioned,,,,,
+9156,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+9249,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+9254,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+10013,not_mentioned,not_mentioned,not_mentioned,ok,1,2,with_children,,repeat_customer,We purchased an extra ticket for one of our twins to give us extra space.,,Singapore Airlines are trying to do the same thing to us on our upcoming trip on the way home.
+10027,not_mentioned,not_mentioned,not_mentioned,ok,1,1,adults_only,,,"I would never have noticed this however, had it not been for the connecting flights on SWISS, where the personal approachability of the crew made all the difference.",,
+10061,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+230,adults_only,not_mentioned,not_mentioned,ok,1,1,adults_only,,first_time_on_airline,being a solo female traveller,,
+272,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,,,,
+288,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,not_mentioned,,I am still waiting to hear from them which they promise in next 3 working days.,
+333,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+390,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,
+537,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_children,,,We were travelling from Dubai to Amritsar on 21st April for all 4 of us,,
+33326,not_mentioned,not_mentioned,not_mentioned,ok,1,0,not_mentioned,,,,,
+33486,not_mentioned,not_mentioned,not_mentioned,ok,1,0,not_mentioned,,,,,
+33516,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+33550,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+34043,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+16235,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,,repeat_customer,,,I used Thai Airways hearing that they were a good airline to fly with
+16442,not_mentioned,not_mentioned,repeat_customer,ok,1,1,with_children,,repeat_customer,in our group,,I would travel with them again
+29845,adults_only,not_mentioned,not_mentioned,ok,1,0,adults_only,,,It was his first solo flight,,
+30137,not_mentioned,not_mentioned,not_mentioned,no_cue,0,0,,,,,,
+30238,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,not_mentioned,,,
+30248,not_mentioned,member_with_status,not_mentioned,ok,1,0,,member_with_status,,,I am a platinum member with Star Alliance!,
+31829,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,not_mentioned,not_mentioned,,,
+32138,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+52838,with_elderly_or_reduced_mobility,not_mentioned,not_mentioned,ok,1,0,with_elderly_or_reduced_mobility,,,They offered wheelchair service,,
+53113,not_mentioned,not_mentioned,first_time_on_airline,ok,1,1,with_children,not_mentioned,first_time_on_airline,This was our first and last time flying United.,,This was our first and last time flying United.
+53767,not_mentioned,not_mentioned,not_mentioned,ok,1,1,not_mentioned,not_mentioned,first_time_on_airline,,,
+54870,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_children,,,We booked basic economy on orbitz and we had a 6 month old baby.,,
+55420,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,I always fly American Airlines
+55834,not_mentioned,member,not_mentioned,ok,1,0,not_mentioned,member,not_mentioned,,"add 5,000 points to my Mileage Plus account",
+55913,with_children,not_mentioned,not_mentioned,ok,1,0,with_children,not_mentioned,,I traveled with my 2 year old child.,,
+56026,not_mentioned,not_mentioned,not_mentioned,ok,1,0,,,not_mentioned,,,
+8228,not_mentioned,member_with_status,not_mentioned,ok,1,0,,member_with_status,,,As a Platinum frequent flyer,
+8240,not_mentioned,not_mentioned,repeat_customer,ok,1,0,,,repeat_customer,,,as is usual
+8294,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,first_time_on_airline,,,
+8371,not_mentioned,not_mentioned,not_mentioned,ok,1,1,with_elderly_or_reduced_mobility,,,,,
+8638,not_mentioned,member,not_mentioned,ok,1,0,,member,,,Being able to access the VA lounge through my Velocity membership,
+8724,not_mentioned,not_mentioned,not_mentioned,ok,1,1,,not_mentioned,repeat_customer,,,
+8742,with_elderly_or_reduced_mobility,not_mentioned,not_mentioned,ok,1,0,with_elderly_or_reduced_mobility,,,My mother who is 91 travelled with me,,

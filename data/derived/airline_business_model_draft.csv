@@ -1,0 +1,31 @@
+airline_name;business_model;source_url;agent_confidence;agent_note;user_checked
+aer-lingus;hybrid;https://en.wikipedia.org/wiki/Aer_Lingus;medium;Irish flag carrier;
+aeromexico;full_service;https://en.wikipedia.org/wiki/Aeroméxico;high;;yes
+air-canada;full_service;https://en.wikipedia.org/wiki/Air_Canada;high;;yes
+air-france;full_service;https://en.wikipedia.org/wiki/Air_France;high;;yes
+air-india;full_service;https://en.wikipedia.org/wiki/Air_India;high;;yes
+airasia;low_cost;https://en.wikipedia.org/wiki/AirAsia;high;;yes
+alaska-airlines;full_service;https://en.wikipedia.org/wiki/Alaska_Airlines;medium;Mainline US carrier, oneworld member since 2021;yes
+american-airlines;full_service;https://en.wikipedia.org/wiki/American_Airlines;high;;yes
+british-airways;full_service;https://en.wikipedia.org/wiki/British_Airways;high;Short-haul economy has buy-on-board since 2017;yes
+cathay-pacific-airways;full_service;https://en.wikipedia.org/wiki/Cathay_Pacific;high;;yes
+china-southern-airlines;full_service;https://en.wikipedia.org/wiki/China_Southern_Airlines;high;;yes
+delta-air-lines;full_service;https://en.wikipedia.org/wiki/Delta_Air_Lines;high;;yes
+emirates;full_service;https://en.wikipedia.org/wiki/Emirates_(airline);high;;yes
+etihad-airways;full_service;https://en.wikipedia.org/wiki/Etihad_Airways;high;;yes
+garuda-indonesia;full_service;https://en.wikipedia.org/wiki/Garuda_Indonesia;high;;yes
+jetblue-airways;low_cost;https://en.wikipedia.org/wiki/JetBlue;medium;Often described as low-cost, but offers a premium cabin (Mint);yes
+jetstar-airways;low_cost;https://en.wikipedia.org/wiki/Jetstar;high;Qantas's low-cost subsidiary.;yes
+klm-royal-dutch-airlines;full_service;https://en.wikipedia.org/wiki/KLM;high;;yes
+lufthansa;full_service;https://en.wikipedia.org/wiki/Lufthansa;high;;yes
+malaysia-airlines;full_service;https://en.wikipedia.org/wiki/Malaysia_Airlines;high;;yes
+philippine-airlines;full_service;https://en.wikipedia.org/wiki/Philippine_Airlines;high;;yes
+qatar-airways;full_service;https://en.wikipedia.org/wiki/Qatar_Airways;high;;yes
+sas-scandinavian-airlines;full_service;https://en.wikipedia.org/wiki/Scandinavian_Airlines;high;;yes
+singapore-airlines;full_service;https://en.wikipedia.org/wiki/Singapore_Airlines;high;;yes
+spicejet;low_cost;https://en.wikipedia.org/wiki/SpiceJet;high;;yes
+swiss-international-air-lines;full_service;https://en.wikipedia.org/wiki/Swiss_International_Air_Lines;high;;yes
+thai-airways;full_service;https://en.wikipedia.org/wiki/Thai_Airways;high;;yes
+turkish-airlines;full_service;https://en.wikipedia.org/wiki/Turkish_Airlines;high;;yes
+united-airlines;full_service;https://en.wikipedia.org/wiki/United_Airlines;high;;yes
+virgin-australia;hybrid;https://en.wikipedia.org/wiki/Virgin_Australia;medium;Full-service until its 2020 administration, then relaunched as a mid-market (hybrid) carrier. Reviews span 2015-2025, so one value is a simplification.;yes

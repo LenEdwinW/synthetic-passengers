@@ -1,0 +1,165 @@
+
+=== 22:31:01 1/6 build L2 prompts (07; L2 only until behaviour.csv exists)
+[load] sample.csv: 3,000 reviews
+level  prompts  with_problems
+   L2     3000              0
+wrote data/derived/prompts.jsonl: 3,000 prompts (3,000 L2, 0 L3)
+
+=== 22:31:01 2/6 L2 personas, all 3,000 (08)
+[load] prompts.jsonl: 3,000 prompts ({'L2': 3000})
+  100/3,000, 0 sent, 100 cached, 0.0 min, ~0 min left
+  200/3,000, 0 sent, 200 cached, 0.0 min, ~0 min left
+  300/3,000, 0 sent, 300 cached, 0.0 min, ~0 min left
+  400/3,000, 0 sent, 400 cached, 0.0 min, ~0 min left
+  500/3,000, 0 sent, 500 cached, 0.0 min, ~0 min left
+  600/3,000, 0 sent, 600 cached, 0.0 min, ~0 min left
+  700/3,000, 0 sent, 700 cached, 0.0 min, ~0 min left
+  800/3,000, 0 sent, 800 cached, 0.0 min, ~0 min left
+  900/3,000, 0 sent, 900 cached, 0.0 min, ~0 min left
+  1,000/3,000, 0 sent, 1000 cached, 0.0 min, ~0 min left
+  1,100/3,000, 0 sent, 1100 cached, 0.0 min, ~0 min left
+  1,200/3,000, 0 sent, 1200 cached, 0.0 min, ~0 min left
+  1,300/3,000, 0 sent, 1300 cached, 0.0 min, ~0 min left
+  1,400/3,000, 0 sent, 1400 cached, 0.0 min, ~0 min left
+  1,500/3,000, 0 sent, 1500 cached, 0.0 min, ~0 min left
+  1,600/3,000, 0 sent, 1600 cached, 0.0 min, ~0 min left
+  1,700/3,000, 0 sent, 1700 cached, 0.0 min, ~0 min left
+  1,800/3,000, 0 sent, 1800 cached, 0.0 min, ~0 min left
+  1,900/3,000, 0 sent, 1900 cached, 0.0 min, ~0 min left
+  2,000/3,000, 0 sent, 2000 cached, 0.0 min, ~0 min left
+  2,100/3,000, 68 sent, 2032 cached, 3.6 min, ~2 min left
+  2,200/3,000, 167 sent, 2033 cached, 11.6 min, ~4 min left
+  2,300/3,000, 266 sent, 2034 cached, 19.6 min, ~6 min left
+  2,400/3,000, 363 sent, 2037 cached, 27.5 min, ~7 min left
+  2,500/3,000, 462 sent, 2038 cached, 36.5 min, ~7 min left
+  2,600/3,000, 560 sent, 2040 cached, 45.1 min, ~7 min left
+  2,700/3,000, 659 sent, 2041 cached, 53.8 min, ~6 min left
+  2,800/3,000, 758 sent, 2042 cached, 62.4 min, ~4 min left
+  2,900/3,000, 858 sent, 2042 cached, 70.7 min, ~2 min left
+  3,000/3,000, 958 sent, 2042 cached, 78.7 min, ~0 min left
+wrote data/derived/synthetic.csv: 3,000 rows, 100.0% valid
+<sys>:0: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=6, laddr=('127.0.0.1', 63712), raddr=('127.0.0.1', 11434)>
+
+=== 23:49:47 3/6 behaviour extraction, all 3,000 (05)
+[load] sample.csv: 3,000 reviews
+  200/3,000 done, 0 sent, 130 cached, 0.0 min elapsed, ~0 min left
+  500/3,000 done, 112 sent, 179 cached, 17.9 min elapsed, ~90 min left
+  800/3,000 done, 278 sent, 198 cached, 34.4 min elapsed, ~95 min left
+  900/3,000 done, 342 sent, 206 cached, 41.6 min elapsed, ~97 min left
+  1,300/3,000 done, 559 sent, 237 cached, 61.6 min elapsed, ~81 min left
+  1,600/3,000 done, 737 sent, 254 cached, 78.1 min elapsed, ~68 min left
+  1,700/3,000 done, 794 sent, 261 cached, 82.6 min elapsed, ~63 min left
+  1,800/3,000 done, 852 sent, 264 cached, 88.6 min elapsed, ~59 min left
+  1,900/3,000 done, 908 sent, 268 cached, 93.4 min elapsed, ~54 min left
+  2,000/3,000 done, 954 sent, 274 cached, 97.6 min elapsed, ~49 min left
+  2,200/3,000 done, 1076 sent, 286 cached, 108.9 min elapsed, ~40 min left
+  2,300/3,000 done, 1138 sent, 288 cached, 114.7 min elapsed, ~35 min left
+  2,700/3,000 done, 1323 sent, 306 cached, 130.3 min elapsed, ~14 min left
+  2,900/3,000 done, 1442 sent, 321 cached, 141.6 min elapsed, ~5 min left
+cue gate: 1,179 of 3,000 reviews had no cue word and were not sent
+wrote data/derived/behaviour.csv (3,000 rows); trait subset = 567 reviews
+
+=== 02:16:11 4/6 behaviour check again, now with the leakage regression (06)
+[load] model labels data/derived/behaviour.csv: 3,000 -> 200 rows (the 200 check reviews)
+[load] second coder: 200 reviews; found codes downgraded for a missing/non-verbatim quote: {'travel_party': 0, 'loyalty_status': 0, 'airline_familiarity': 0}
+[load] filled sheet data/raw/check_sheet_done.xlsx: 109 rows; key 109 rows
+# Behaviour labels: model vs. checked truth
+
+Made by `src/06_check_behaviour.py`. Truth = the user's code where checked (all disagreements + sampled agreements), otherwise the code both coders agreed on.
+
+| Trait | Half | n | Model accuracy | Model κ | Cases (truth) | Cases (model) | Claude κ |
+|---|---|---|---|---|---|---|---|
+| travel_party | random | 100 | 0.90 | 0.45 | 14 | 5 | 0.87 |
+| travel_party | enriched | 100 | 0.76 | 0.45 | 35 | 18 | 0.92 |
+| travel_party | all | 200 | 0.83 | 0.47 | 49 | 23 | 0.91 |
+| loyalty_status | random | 100 | 0.99 | 0.80 | 3 | 2 | 1.00 |
+| loyalty_status | enriched | 100 | 0.92 | 0.73 | 18 | 16 | 0.83 |
+| loyalty_status | all | 200 | 0.95 | 0.75 | 21 | 18 | 0.86 |
+| airline_familiarity | random | 100 | 0.87 | 0.33 | 15 | 6 | 0.96 |
+| airline_familiarity | enriched | 100 | 0.76 | 0.41 | 32 | 18 | 0.91 |
+| airline_familiarity | all | 200 | 0.81 | 0.40 | 47 | 24 | 0.93 |
+
+**Checked agreements overturned by the user:** travel_party agree_found: 0 of 5; travel_party agree_none: 1 of 5; loyalty_status agree_found: 1 of 5; loyalty_status agree_none: 1 of 5; airline_familiarity agree_found: 0 of 5; airline_familiarity agree_none: 1 of 2
+
+**Disagreements, whose side the user took:** travel_party: model 2, Claude 29, neither 4 (of 35); loyalty_status: model 2, Claude 6, neither 1 (of 9); airline_familiarity: model 2, Claude 34, neither 2 (of 38)
+
+**Claude quotes failing the verbatim rule (downgraded):** {'travel_party': 0, 'loyalty_status': 0, 'airline_familiarity': 0}
+
+**Kept in L3** (model κ ≥ 0.6 on the enriched half): loyalty_status
+
+**Cue gate (random half):** travel_party: 2 of 14 true cases had no cue word; loyalty_status: 1 of 3 true cases had no cue word; airline_familiarity: 4 of 15 true cases had no cue word
+
+**Leakage check:** R² 0.274 with L2 attributes, 0.276 with the traits added (Δ +0.001; flag if > 0.1): not flagged.
+
+Caveat: agreements that were not checked are assumed correct; `agreement_check.csv` shows how often a checked agreement was wrong. Both coders are models, so errors they share are only caught by that sample.
+
+=== 02:16:15 5/6 L3 prompts with the kept traits (07) and L3 personas (08; L2 answers come from the cache)
+[load] sample.csv: 3,000 reviews
+[L3] traits kept by 06: ['loyalty_status']; dropped: ['travel_party', 'airline_familiarity']
+level  prompts  with_problems
+   L2     3000              0
+   L3       82              0
+wrote data/derived/prompts.jsonl: 3,082 prompts (3,000 L2, 82 L3)
+[load] prompts.jsonl: 3,082 prompts ({'L2': 3000, 'L3': 82})
+  100/3,082, 2 sent, 98 cached, 0.2 min, ~6 min left
+  200/3,082, 4 sent, 196 cached, 0.3 min, ~5 min left
+  300/3,082, 4 sent, 296 cached, 0.3 min, ~3 min left
+  400/3,082, 6 sent, 394 cached, 0.5 min, ~3 min left
+  500/3,082, 6 sent, 494 cached, 0.5 min, ~2 min left
+  600/3,082, 6 sent, 594 cached, 0.5 min, ~2 min left
+  700/3,082, 8 sent, 692 cached, 0.6 min, ~2 min left
+  800/3,082, 14 sent, 786 cached, 1.0 min, ~3 min left
+  900/3,082, 19 sent, 881 cached, 1.3 min, ~3 min left
+  1,000/3,082, 21 sent, 979 cached, 1.5 min, ~3 min left
+  1,100/3,082, 21 sent, 1079 cached, 1.5 min, ~3 min left
+  1,200/3,082, 24 sent, 1176 cached, 1.7 min, ~3 min left
+  1,300/3,082, 28 sent, 1272 cached, 2.0 min, ~3 min left
+  1,400/3,082, 30 sent, 1370 cached, 2.1 min, ~3 min left
+  1,500/3,082, 32 sent, 1468 cached, 2.3 min, ~2 min left
+  1,600/3,082, 34 sent, 1566 cached, 2.5 min, ~2 min left
+  1,700/3,082, 37 sent, 1663 cached, 2.6 min, ~2 min left
+  1,800/3,082, 43 sent, 1757 cached, 3.1 min, ~2 min left
+  1,900/3,082, 47 sent, 1853 cached, 3.4 min, ~2 min left
+  2,000/3,082, 50 sent, 1950 cached, 3.7 min, ~2 min left
+  2,100/3,082, 52 sent, 2048 cached, 4.0 min, ~2 min left
+  2,200/3,082, 60 sent, 2140 cached, 4.8 min, ~2 min left
+  2,300/3,082, 62 sent, 2238 cached, 5.1 min, ~2 min left
+  2,400/3,082, 66 sent, 2334 cached, 5.5 min, ~2 min left
+  2,500/3,082, 67 sent, 2433 cached, 5.5 min, ~1 min left
+  2,600/3,082, 68 sent, 2532 cached, 5.6 min, ~1 min left
+  2,700/3,082, 69 sent, 2631 cached, 5.7 min, ~1 min left
+  2,800/3,082, 70 sent, 2730 cached, 5.8 min, ~1 min left
+  2,900/3,082, 75 sent, 2825 cached, 6.1 min, ~0 min left
+  3,000/3,082, 77 sent, 2923 cached, 6.3 min, ~0 min left
+  3,082/3,082, 82 sent, 3000 cached, 6.6 min, ~0 min left
+wrote data/derived/synthetic.csv: 3,082 rows, 100.0% valid
+<sys>:0: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=6, laddr=('127.0.0.1', 58916), raddr=('127.0.0.1', 11434)>
+
+=== 02:22:51 6/6 analysis H1-H5 (09)
+[load] synthetic: 3,082 rows {'L2': 3000, 'L3': 82}; real sample: 3,000
+[filter] 3,082 -> 3,082 rows: dropped invalid model answers
+[H5] trait subset: 82 reviews with an L3 answer
+# Results
+
+Made by `src/09_compare.py`. 3,000 L2 pairs over 30 airlines; 95% CIs from a cluster bootstrap by airline (2,000 resamples, seed 20595).
+
+- Mean rating: real 4.53, synthetic 6.29; SD real 3.53, synthetic 1.49.
+- Recommend: real 41%, synthetic 31%.
+
+| Hypothesis | Statement | Estimate [95% CI] | Verdict |
+|---|---|---|---|
+| H1 | Synthetic ratings are higher (positivity bias) | mean diff +1.76 [+1.28, +2.18] | supported |
+| H2 | Synthetic spread is smaller (SD ratio < 1) | SD ratio 0.42 [0.39, 0.45] | supported |
+| H3 business_vs_economy_class | Gap reproduced in direction but compressed | real +1.90, synthetic +0.77, ratio 0.41 [0.24, 0.60] | supported (compressed) |
+| H3 business_vs_leisure_traveller | Gap reproduced in direction but compressed | real -0.10, synthetic -0.22, ratio 2.24 [-17.14, 17.68] | rejected (not compressed) |
+| H3 full_service_vs_low_cost | Gap reproduced in direction but compressed | real +1.41, synthetic +0.89, ratio 0.63 [-0.10, 1.60] | rejected (not compressed) |
+| H4 | Airlines ranked similarly (rho >= 0.5) | rho 0.49 [0.13, 0.75] over 30 airlines | rejected |
+| H5 | Behaviours reduce the error (MAE L2 - L3 > 0, trait subset) | MAE diff -0.20 [-0.41, -0.02], n = 82 | rejected |
+| Verdict | Usable for ranking airlines (rho >= 0.7) | rho 0.49 | no |
+| Verdict | Usable for predicting levels (also MAE of airline means <= 0.5) | MAE 1.99 | no |
+
+![distribution](fig_distribution.png)
+
+![airline means](fig_airline_means.png)
+
+=== 02:23:13 done. Log: data/derived/logs/overnight_20261119_2231.log
