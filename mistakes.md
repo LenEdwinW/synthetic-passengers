@@ -16,7 +16,8 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M7 a 2–3 h hand task | 8 | `design-hand-check` | M7: second coder + blind 109-item sheet |
 | M8 L3 ignored the check result | 10 | | M8: `07` reads `kept_traits.csv` |
 | M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
-| all (the reflection itself) | | `log-mistake` | M1–M12 |
+| M14 a re-run of the same script reproduced its bootstrap bug | 12 | `fresh-rerun` | M14: the blind re-run (`docs/run_twice.md` run B) |
+| all (the reflection itself) | | `log-mistake` | M1–M14 |
 
 The other skills serve the verification steps of `plan.md` §7: `trace-number` (§7.5, headline recomputed), `fresh-rerun` (§7.6), and `handover` keeps `docs/handover.md` current between chats.
 
@@ -173,4 +174,4 @@ The other skills serve the verification steps of `plan.md` §7: `trace-number` (
 - **How it was caught.** By the blind fresh-session re-run (plan.md §7.6, `docs/run_twice.md` run B): an independent session wrote its own analysis from `plan.md` and got the same −0.195 but a CI of [−0.437, +0.065]. `src/13_compare_rerun.py` flagged every H5 CI as different. I then ran the first run's code with the pairing keyed on review and resampled airline, and it reproduced the re-run's CI exactly. Neither my own trace of the headline numbers (`docs/numbers_traced.md`) nor the user's Excel recomputation could catch it: both checked point estimates, and the CIs were "reproduced" only by re-running the same script.
 - **Fix.** `09_compare.py` pairs on `["airline_name", "raw_row"]`. Rerun 2026-11-30: only the `h5_*` CIs and the H5 row changed; the comparison with the re-run now has 27 of 28 CIs the same (the last difference is a method choice in a secondary metric). Corrected: `writeup.md` §1.5 and §1.6, `docs/numbers_traced.md`, the UI's H5 texts (`src/10_app.py`, checked headless).
 - **Lesson.** A re-run of the same code reproduces its bugs; only an independent implementation tests it. And a key that is unique in the data is not unique after resampling: any bootstrap that copies clusters must carry the copy's identity into every join, pivot and group-by.
-- **New rule?** *Every confidence interval in the write-up is reproduced once by code written independently of the script that made it (a fresh session or a separate short script), not only by re-running that script.* Proposed for AGENTS.md (would extend rule 3 / the skill `trace-number`); needs the user's OK.
+- **New rule?** *Every confidence interval in the write-up is reproduced once by code written independently of the script that made it (a fresh session or a separate short script), not only by re-running that script.* Adopted 2026-11-30 as AGENTS.md rule 12.

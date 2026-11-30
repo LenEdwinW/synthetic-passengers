@@ -45,6 +45,7 @@ There are no tests, linter or CI.
 9. **Every file the user opens in Excel, to edit or only to read, is `.xlsx` with only the columns the task needs, never CSV** (M6, M10).
 10. **A decision written by one script must be read by the next** (M8). When a script writes a file that a later step must obey, the later script reads it and stops if it is missing.
 11. **Long runs must outlive the agent** (M9). Start them in the macOS Terminal app, not in the agent's own terminal panel; with unbuffered logging; with OneDrive syncing paused; and check the log after the first few minutes.
+12. **Every confidence interval in the write-up is reproduced once by independent code** (M14): a fresh session or a separate short script, not only a re-run of the script that made it. A re-run reproduces its bugs. In a bootstrap that copies clusters, carry the copy's identity into every join, pivot and group-by.
 
 ### Details
 
