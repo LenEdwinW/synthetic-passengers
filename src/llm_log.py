@@ -11,6 +11,7 @@ answers, and an interrupted run continues where it stopped.
 
 import hashlib
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,10 +24,20 @@ EXPECTED_DIGEST = "46e0c10c039e"  # plan.md §5.4; the run stops if the local mo
 
 
 def model_digest(model=MODEL):
+    """The installed model's digest. Stops if it isn't the one in plan.md, unless LLM_ALLOW_OTHER_DIGEST=1.
+
+    With another digest the cache keys differ, so no logged answer is reused: every call is sent again
+    (a full re-run of the model, ~7-8 h), and the new answers are logged with the new digest next to the old.
+    """
     m = [x for x in ollama.list().models if x.model == model]
-    assert m, f"{model} is not installed in Ollama"
+    assert m, f"{model} is not installed in Ollama (run: ollama pull {model})"
     digest = m[0].digest
-    assert digest.startswith(EXPECTED_DIGEST), f"model digest {digest[:12]} != plan.md {EXPECTED_DIGEST}"
+    if not digest.startswith(EXPECTED_DIGEST):
+        msg = f"model digest {digest[:12]} != plan.md {EXPECTED_DIGEST}"
+        assert os.environ.get("LLM_ALLOW_OTHER_DIGEST") == "1", (
+            msg + ". To re-run the model with this version anyway (all calls are sent again, ~7-8 h), "
+            "set LLM_ALLOW_OTHER_DIGEST=1 (README: 'Re-run the model yourself').")
+        print(f"WARNING: {msg}; LLM_ALLOW_OTHER_DIGEST=1, so every call is sent to this model again", flush=True)
     return digest
 
 

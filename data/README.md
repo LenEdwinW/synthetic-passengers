@@ -3,6 +3,40 @@
 The data files are in the repository (since 2026-11-30), stored byte for byte (`.gitattributes`: no line-ending conversion). One exception: `data/derived/reviews_clean.csv` (60 MB, above GitHub's 50 MB limit for a normal file) is not committed; `src/01_clean_reviews.py` rebuilds it from `data/raw/` in about a minute, identical byte for byte (`docs/run_twice.md`, run A step 1). So after cloning: `uv sync`, then `uv run python src/01_clean_reviews.py`, and every later script runs. Licences: the Skytrax data is CC BY 4.0 (attribution below), OurAirports is public domain.
 Every count below comes from `results/01_clean_reviews/` (written by `src/01_clean_reviews.py`) or `results/02_add_haul/` (written by `src/02_add_haul.py`).
 
+
+## 0. The ontology: what the data describes, how it connects, and which rules always hold
+
+Lecture 12: a data description becomes an ontology once it names the things, their relations and the rules, and "every rule is a check you can run". Column details follow in §1–8.
+
+**Things** (with their key)
+- **Real passenger** = one review (`raw_row`): ratings, recommendation, text. One review is one passenger on one trip.
+- **Airline** (`airline_name`, the Skytrax slug), with one **business model** (`full_service` / `low_cost` / `hybrid`).
+- **Trip**: seat type, traveller type, route (origin, destination, stopover), month flown, aircraft; from the route, the **haul** via **airports** (OurAirports).
+- **Trait**: a pre-flight behaviour a review mentions (`travel_party`, `loyalty_status`, `airline_familiarity`), coded from `docs/taxonomy.json`.
+- **Twin**: the synthetic passenger of one real passenger, at level **L2** (the trip) or **L3** (the trip + kept traits).
+- **Model call**: one prompt to one model with its seed and temperature, and its answer (`data/derived/model_calls.jsonl`).
+
+**Relations**
+- A real passenger *flew* a trip *with* an airline; an airline *has* a business model; a trip's route *connects* airports, which *give* its haul.
+- A review *mentions* traits (coded by the behaviour labeller, `05`; checked against a second coder and the user, `06`).
+- A twin *copies* one real passenger's trip (L2), plus the traits that passed the check (L3); a twin *answers* through one model call.
+- A **pair** = one twin's rating next to its real passenger's rating; every hypothesis is computed on pairs (`results/09_compare/pairs.csv`).
+
+**Rules, and the check that enforces each**
+
+| Rule | Checked by |
+|---|---|
+| One review = one real passenger: `raw_row` is unique in the sample | `04_sample.py` (assert) |
+| Every sampled passenger has exactly one L2 twin; an L3 twin only if a kept trait was found | `07_make_personas.py`, `09_compare.py` (assert: every answer matches one review) |
+| A twin's prompt never contains the review's title, text or any rating | `07` leak check: 0 problems in 3,082 prompts (`results/07_make_personas/leak_check.csv`) |
+| L3 uses only traits with κ ≥ 0.6 | `07` reads `results/06_check_behaviour/kept_traits.csv` and stops without it (AGENTS.md rule 10) |
+| A rating is an integer 1–10; a trait code is one of the taxonomy's codes | the JSON schema of every model call (`llm_log.py`); invalid answers retried once, then counted, never repaired |
+| A trait describes the passenger **before** the flight, never how it went | codebook rule G2; checked by the user's blind check (`06`), not by code |
+| Each airline has exactly one business model | `09_compare.py` (assert: all 30 airlines covered) |
+| Haul = straight line from origin to final destination (stopover ignored); an unmatched route stays `unknown` | `02_add_haul.py`; hand check Task 5 |
+| An empty cell means missing, never False or 0 | nullable types since M1 (e.g. `is_connecting`) |
+| Every model answer is logged with model, digest, prompt, seed and temperature, and the same call is never sent twice | `llm_log.py` (the cache key includes all of them) |
+
 ## 1. Raw source: `data/raw/Skytrax Airline Review Data.xlsx`
 
 | | |

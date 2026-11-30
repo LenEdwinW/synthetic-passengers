@@ -1,79 +1,178 @@
-# Synthetic passengers vs. real passengers
+# ✈️ Synthetic passengers vs. real passengers
 
-Individual AI Project, 20595 Business Analytics (Bocconi). Do LLM "synthetic passengers" (digital twins of real Skytrax reviewers) rate their flights the way the real passengers did? The design is in `plan.md`.
+**Individual AI Project · 20595 Business Analytics · Bocconi University · 2026**
 
-## What every file is for
+> Can an airline ask an LLM instead of its passengers? Each of 3,000 real Skytrax reviewers gets a **digital twin**: a local LLM (`llama3.1:8b`) told the reviewer's own trip facts, then asked to rate that same flight. The twins' answers are compared with what the real passengers said.
+
+**Short answer: no.** The twins rate too high on average and far too uniformly, shrink the differences between segments, rank airlines only moderately, and don't get better when told more about the passenger. 👉 Details in [§ Results](#-results-in-one-table).
+
+---
+
+## 🗺️ Where to find each part of the hand-in
+
+| Part | File | What's in it |
+|---|---|---|
+| 🤖 **Code of the agents** | [`src/`](src/), [`AGENTS.md`](AGENTS.md), [`.claude/skills/`](.claude/skills/) | the pipeline, the agents inside it, and the instructions and skills of the coding agent ([§ The agents](#-the-agents)) |
+| 📊 **Analysis** | [`writeup.md`](writeup.md) §1 | question, theory, data, method, results, interpretation, limitations |
+| 🐞 **Error analysis** | [`mistakes.md`](mistakes.md) | 16 agent mistakes: what happened, why, how each was caught, the fix, the lesson; error types and who caught what at the top |
+| 💭 **Reflection** (one page) | [`reflection.md`](reflection.md) | what I learned: what I did, how, why, and how it connects |
+| ✅ **Verification** | [`writeup.md`](writeup.md) §3, [`docs/`](docs/) | hand checks, numbers traced, the analysis run twice, the blind fresh-session re-run |
+| 📐 **Plan** | [`plan.md`](plan.md) | hypotheses and the results that would reject them, fixed **before** any model answer; decision log |
+
+---
+
+## 📈 Results in one table
+
+From [`results/09_compare/hypotheses.csv`](results/09_compare/hypotheses.csv) (made by `src/09_compare.py`). 95% CIs from a cluster bootstrap by airline (2,000 resamples). n = 3,000 real passengers and their twins, 30 airlines.
+
+| | Hypothesis | Estimate [95% CI] | Verdict |
+|---|---|---|---|
+| H1 | Twins rate higher | mean difference **+1.76** [+1.28, +2.18] | ✅ supported |
+| H2 | Twins vary less | SD ratio **0.42** [0.39, 0.45] | ✅ supported |
+| H3 | Segment gaps compressed: business vs. economy class | gap ratio **0.41** [0.24, 0.60] | ✅ supported |
+| H3 | … business vs. leisure traveller | ratio 2.24 [−17.14, 17.68] (real gap ≈ 0) | ❌ rejected |
+| H3 | … full-service vs. low-cost | ratio 0.63 [−0.10, 1.60] | ❌ rejected |
+| H4 | Twins rank airlines like real passengers (ρ ≥ 0.5) | ρ **0.49** [0.13, 0.75] | ❌ rejected |
+| H5 | More persona detail (loyalty status) reduces the error | MAE(L2) − MAE(L3) **−0.20** [−0.44, +0.06], n = 82 | ❌ rejected |
+| ⚖️ | Usable for ranking airlines (ρ ≥ 0.7)? | ρ 0.49 | **no** |
+| ⚖️ | Usable for predicting levels (also MAE ≤ 0.5)? | MAE of airline means 1.99 | **no** |
+
+Interpretation and limitations: [`writeup.md`](writeup.md) §1.6–1.8.
+
+---
+
+## 🤖 The agents
+
+**1. The coding agent: Claude Code**, which wrote and ran this project with the user. What makes it behave the same way in every session:
+- 📜 [`AGENTS.md`](AGENTS.md): the single instruction file, loaded at the start of every session (`CLAUDE.md` only imports it). 13 rules: the brief's six starter rules, and rules 7–13, each added after a logged mistake.
+- 🧰 [`.claude/skills/`](.claude/skills/): six skills, loaded only when their task comes up (`log-mistake`, `trace-number`, `design-hand-check`, `long-model-run`, `fresh-rerun`, `handover`). Each names at its top the mistake or requirement it grew from; the chain mistake → rule → skill is in [`mistakes.md`](mistakes.md). OpenCode reads `.claude/skills/` too.
+
+**2. The agents inside the code.** Each is a model with one job, fixed instructions and a fixed output format; every call is logged and cached by [`src/llm_log.py`](src/llm_log.py) (prompt, answer, model, digest, seed, temperature).
+
+| Agent | Model | Job | Code |
+|---|---|---|---|
+| 🏷️ Behaviour labeller | `llama3.1:8b`, temperature 0 | codes 3 pre-flight behaviours from the review text; the codebook is its instructions, the taxonomy its only allowed answers, and every code needs a verbatim quote | [`05_extract_behaviour.py`](src/05_extract_behaviour.py) |
+| 🕵️ Blind second coder | Claude, a sub-agent with its own context | codes the same 200 check reviews without seeing the first coder's labels | [`src/prompts/second_coder.md`](src/prompts/second_coder.md) |
+| 🧑‍✈️ Synthetic passengers (twins) | `llama3.1:8b`, temperature 0.8, one seed per review | one twin per real reviewer rates the flight 1–10, says whether it would recommend the airline, and gives a reason | [`07_make_personas.py`](src/07_make_personas.py), [`08_run_personas.py`](src/08_run_personas.py) |
+| 🧪 Product tester | `llama3.1:8b` | re-asks the same twins with one new product added (exploratory; with a placebo check) | [`10_app.py`](src/10_app.py), [`11_placebo.py`](src/11_placebo.py) |
+| 🔁 Fresh-session analyst | Claude Code, a new session with no memory | redid the whole analysis from `plan.md` alone, blind to the results, and listed its own choices | [`docs/fresh_rerun_brief.md`](docs/fresh_rerun_brief.md) → [`12_fresh_rerun.py`](src/12_fresh_rerun.py) |
+
+**♻️ What generalises beyond airlines:** the twin design (copy a real respondent's facts, never invent demographics), the labeller with codebook + taxonomy + verbatim evidence, `llm_log.py` (log and cache any model call), and the rules and skills, which are about how to work with an agent, not about airlines.
+
+---
+
+## 🚀 How to run it
+
+**Requirements:** macOS/Linux, [uv](https://docs.astral.sh/uv/) (it installs Python 3.14 and the exact package versions from `uv.lock`). [Ollama](https://ollama.com) only for the model steps.
+
+```bash
+git clone https://github.com/LenEdwinW/business-analytics-analysis.git
+cd business-analytics-analysis
+uv sync                                    # exact package versions from uv.lock
+uv run python src/01_clean_reviews.py      # rebuilds data/derived/reviews_clean.csv (60 MB, not in git), ~1 min
+```
+
+### ① Rerun the analysis from the stored model answers (no model needed, minutes)
+
+All model answers are in the repo (`data/derived/model_calls.jsonl`, `synthetic.csv`, `behaviour.csv`), so every number can be rebuilt without running a model:
+
+```bash
+uv run python src/02_add_haul.py           # route distances
+uv run python src/03_describe.py           # data report
+uv run python src/04_sample.py             # the 3,000-review sample (seed 20595)
+uv run python src/06_check_behaviour.py    # behaviour labels vs. the checked truth (kappa)
+uv run python src/07_make_personas.py      # the twins' prompts + leak check
+uv run python src/09_compare.py            # H1-H5 with bootstrap CIs  -> results/09_compare/
+uv run python src/13_compare_rerun.py      # first run vs. the blind re-run
+```
+
+Expected: every file in `results/` comes out identical to the committed one (Excel files: same cell values). Tested on 2026-11-30: step by step in this folder, and on a fresh clone from GitHub ([`docs/run_twice.md`](docs/run_twice.md)).
+
+### ② Replay the model steps from the cache (Ollama running, minutes)
+
+```bash
+ollama pull llama3.1:8b                    # digest must start with 46e0c10c039e (ollama list)
+uv run python src/05_extract_behaviour.py  # every answer comes from the log: "0 sent"
+uv run python src/08_run_personas.py       # every answer comes from the log: "0 sent"
+```
+
+### ③ Re-run the model yourself (Ollama, ~7–8 hours)
+
+`llm_log.py` stops if the installed model is not the exact version used here (digest `46e0c10c039e`), so a different version can never mix with the stored answers. To re-run with your own version, allow it explicitly; every call is then sent again and logged next to the old ones:
+
+```bash
+LLM_ALLOW_OTHER_DIGEST=1 bash src/run_overnight.sh    # 07 -> 08 (L2) -> 05 -> 06 -> 07 -> 08 (L3) -> 09
+```
+
+Start it in a normal terminal, with the computer plugged in (it keeps the Mac awake). On other hardware or another model build, the answers will differ one by one; the metrics should be close, not identical. The blind second coder (Claude) is not re-run by script: its labels are stored in `data/derived/second_coder/`.
+
+### 🖥️ Optional: the app
+
+```bash
+uv run streamlit run src/10_app.py         # results, explanations, and a new-product test (needs Ollama)
+```
+
+---
+
+## 📁 Every file
 
 ```
 my-analysis/
-├── README.md        this map
-├── plan.md          the research question, hypotheses, design, and decision log (the plan governs the analysis)
-├── mistakes.md      where the agent went wrong, how it was caught, the lesson (graded: reflection)
-├── writeup.md       the final project text: analysis, reflection, verification (draft 1, 2026-11-20)
-├── AGENTS.md        the single instruction file for any AI agent: project, commands, all rules, the skills list
-├── CLAUDE.md        one line, `@AGENTS.md`, so Claude Code loads AGENTS.md
-├── .claude/skills/  repeatable procedures, one SKILL.md each: log-mistake, trace-number, design-hand-check,
-│                    long-model-run, fresh-rerun, handover (each turns a lesson from mistakes.md into steps)
+├── README.md            📖 this page
+├── plan.md              📐 question, hypotheses, rejection rules (fixed before any model answer), design, decision log
+├── writeup.md           📊 the report: analysis (§1), reflection notes (§2), verification (§3)
+├── reflection.md        💭 the one-page reflection
+├── mistakes.md          🐞 error analysis: 16 agent mistakes, error types, mistake → rule → skill
+├── AGENTS.md            📜 the instruction file for any AI agent (CLAUDE.md only imports it)
+├── CLAUDE.md               one line: @AGENTS.md
+├── .claude/skills/      🧰 six skills, one SKILL.md each
 │
-├── docs/            definitions written by hand (with the agent), not generated
-│   ├── taxonomy.json    every category and its allowed codes; scripts and prompts read it
-│   ├── codebook.md      labelling rules for the 3 behaviours (for the model, the second coder and the user's check)
-│   ├── hand_checks.md   the user's hand tasks and what they found (verification evidence)
-│   ├── after_run_check.md  agent's checks of the overnight run (log, invalid answers, leaks, 10 calls read)
-│   ├── numbers_traced.md   headline numbers with source and independent recomputation (skill trace-number)
-│   └── handover.md      state and open points for a new chat
+├── docs/                ✍️ written by hand (with the agent)
+│   ├── taxonomy.json       every category and its allowed codes; scripts and prompts read it (frozen v1.0)
+│   ├── codebook.md         labelling rules for the 3 behaviours (frozen v1.0)
+│   ├── hand_checks.md      the user's six hand checks and what they found
+│   ├── numbers_traced.md   every headline number: source file, script, independent recomputation
+│   ├── run_twice.md        the analysis run twice (step by step, and by an agent alone) + choices made without asking
+│   ├── fresh_rerun_brief.md  the brief the blind fresh session got
+│   ├── after_run_check.md  checks of the overnight model run
+│   └── handover.md         state of the project for a new chat
 │
 ├── data/
-│   ├── README.md        every data file and column: meaning, units, missing share, cleaning rules
-│   ├── raw/             original files, never edited (in git, byte for byte)
-│   └── derived/         everything the scripts make from raw (in git, except reviews_clean.csv: rebuilt by 01)
+│   ├── README.md           every file and column, the cleaning rules, and the ontology (things, relations, rules)
+│   ├── raw/                original files, never edited (Skytrax reviews, airports, the user's filled check sheets)
+│   └── derived/            everything the scripts make; the model log model_calls.jsonl (5,143 calls)
 │
-├── src/             the analysis, one script per step, numbered in run order
-│   ├── 01_clean_reviews.py   raw reviews → data/derived/reviews_clean.csv
-│   ├── 02_add_haul.py        route distances → data/derived/route_haul.csv
-│   ├── 03_describe.py        first data report (describes only, changes no data); task3_check.xlsx
-│   ├── 04_sample.py          30 airlines × 100 reviews; the 200 check reviews
-│   ├── 05_extract_behaviour.py  local model codes the 3 behaviours (quote + cue-word check)
-│   ├── 06_check_behaviour.py --build: blind check sheet (model vs. Claude second coder); then model vs. checked truth (κ, cue-gate misses, leakage)
-│   ├── 07_make_personas.py   builds the L2/L3 persona prompts; automatic leak check
-│   ├── 08_run_personas.py    sends the prompts to the model (--pilot 50 for a test run)
-│   ├── 09_compare.py         the analysis: H1–H5 with cluster-bootstrap CIs, figures (--pilot for a test)
-│   ├── 10_app.py             optional UI (plan.md §9): Results, Why the twins fail, Try a new product, About; own toolbar + light/dark toggle; `uv run streamlit run src/10_app.py` (theme: .streamlit/config.toml)
-│   ├── 11_placebo.py         exploratory: do the twins reward any new product? neutral + negative product, same 30 twins
-│   ├── llm_log.py            helper: the only way scripts call the model; logs and caches every call
-│   ├── prompts/second_coder.md  the logged prompt for the blind Claude second coder (plan.md §5.3)
-│   └── run_overnight.sh      the full model run in one go: 07 → 08 (L2) → 05 → 06 → 07 → 08 (L3) → 09
+├── src/                 🐍 one script per step, numbered in run order
+│   ├── 01_clean_reviews.py    raw reviews -> reviews_clean.csv (64,740 -> 64,540 reviews)
+│   ├── 02_add_haul.py         route distances and haul via OurAirports
+│   ├── 03_describe.py         first data report (describes only)
+│   ├── 04_sample.py           30 airlines x 100 reviews; the 200 check reviews
+│   ├── 05_extract_behaviour.py  the behaviour labeller (local model)
+│   ├── 06_check_behaviour.py  blind check sheet; model vs. checked truth (kappa); leakage regression
+│   ├── 07_make_personas.py    the twins' prompts (L2, L3) + automatic leak check
+│   ├── 08_run_personas.py     the twins answer (local model)
+│   ├── 09_compare.py          the analysis: H1-H5, bootstrap CIs, figures
+│   ├── 10_app.py              optional Streamlit app
+│   ├── 11_placebo.py          exploratory: placebo test of the app's product test
+│   ├── 12_fresh_rerun.py      written by the blind fresh session
+│   ├── 13_compare_rerun.py    first run vs. fresh re-run
+│   ├── 14_check_placebo.py    independent check of the placebo CIs (AGENTS.md rule 12)
+│   ├── llm_log.py             the only way any script calls a model: logs and caches every call
+│   ├── check_identical.py     helper for the run twice: compares a re-run with the first run
+│   ├── prompts/second_coder.md  the blind second coder's instructions
+│   └── run_overnight.sh       the full model run in one go
 │
-├── results/         tables and figures; one subfolder per script, named like the script
-│   ├── 01_clean_reviews/     cleaning log, column summary, rows flagged for a hand check
-│   ├── 02_add_haul/          match rates, 30-route sample for the hand check
-│   ├── 03_describe/          data_report.md, tables per airline and segment, 3 figures
-│   ├── 04_sample/            sample vs. eligible per segment; size of the two check halves
-│   ├── 05_extract_behaviour/ code counts, invalid/downgraded answers, the 40-review test run
-│   ├── 06_check_behaviour/   check-sheet size; model vs. checked truth (κ), kept traits, leakage
-│   ├── 07_make_personas/     leak check, example prompts to read by hand
-│   ├── 08_run_personas/      pilot report (50 personas)
-│   ├── 09_compare/           results; exploratory_*.csv = descriptive tables added after reading the results; pilot/ = pipeline test (not a result)
-│   └── 11_placebo/           placebo test of the UI's product test (summary, pairs, report)
-│
-├── pyproject.toml   Python dependencies (managed by uv)
-├── uv.lock          exact versions of every package (the reproducibility record)
-├── .python-version  Python 3.14
-└── .gitignore       keeps the virtual environment, secrets and the one 60 MB data file out of git
+├── results/             📊 tables and figures; one folder per script, named like the script
+├── pyproject.toml, uv.lock, .python-version   exact environment (Python 3.14)
+└── .gitattributes, .gitignore                 data stored byte for byte; reviews_clean.csv and secrets kept out
 ```
 
-## How to run
+---
 
-```bash
-uv sync                                          # install the exact package versions
-uv run python src/01_clean_reviews.py            # data steps, no model (minutes)
-uv run python src/02_add_haul.py
-uv run python src/03_describe.py
-uv run python src/04_sample.py
-uv run python src/05_extract_behaviour.py --handlabel   # model labels for the 200 check reviews (~15 min)
-uv run python src/06_check_behaviour.py --build  # blind check sheet; the user fills it -> data/raw/check_sheet_done.xlsx
-uv run python src/06_check_behaviour.py          # score the check; writes kept_traits.csv
-bash src/run_overnight.sh                        # everything with the model, then the analysis (~7-8 h)
-```
+## 📚 Data and licences
 
-The raw files must be in `data/raw/` first (see `data/README.md`). The model runs locally through Ollama (`llama3.1:8b`, digest `46e0c10c039e`). Every model call is logged and cached in `data/derived/model_calls.jsonl`, so a rerun with that file present reproduces the answers without calling the model again.
+- **Reviews:** Mendeley, "Airline Travel Reviews Data (Skytrax)", 64,740 reviews of 109 airlines, 2015–2025, **CC BY 4.0**. No reviewer names, ages or countries.
+- **Airports:** [OurAirports](https://ourairports.com/data/), public domain.
+- **Model:** Meta `llama3.1:8b` (Llama 3.1 Community Licence), run locally through Ollama: the twins and the behaviour labeller never sent data anywhere. The blind second coder and the coding agent (Claude) did read review texts.
+
+*Built with Claude Code as the coding agent; every agent mistake is in [`mistakes.md`](mistakes.md).*
