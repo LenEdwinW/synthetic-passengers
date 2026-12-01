@@ -1,4 +1,4 @@
-# run_twice.md: the main analysis run twice (brief, session of 12 Nov; todo step 5)
+# run_twice.md: the main analysis run twice (brief, session of 12 Nov)
 
 The brief asks for the main analysis "run twice: once step by step, approving each step (a workflow), and once by the agent on its own (an agent)", plus "a list of the choices the agent made without asking you".
 

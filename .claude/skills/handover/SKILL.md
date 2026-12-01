@@ -11,7 +11,7 @@ A chat's context is lost when the session ends or gets compacted. `docs/handover
 
 ## Steps
 
-1. **Collect the facts** from files, not from memory (AGENTS.md rule 13): `git log --oneline` since the last handover update, `git status`, `todo.md` while it exists (the ordered road to the hand-in), the newest log in `data/derived/logs/`, the last entries in `mistakes.md`, `plan.md` §13–14, `docs/hand_checks.md`, `docs/run_twice.md`.
+1. **Collect the facts** from files, not from memory (AGENTS.md rule 13): `git log --oneline` since the last handover update, `git status`, the newest log in `data/derived/logs/`, the last entries in `mistakes.md`, `plan.md` §13–14, `docs/hand_checks.md`, `docs/run_twice.md`.
 2. **Update `docs/handover.md`**, keeping its sections:
    - the date in the title
    - *The project in five lines* (change only if the design changed)

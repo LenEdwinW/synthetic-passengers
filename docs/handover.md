@@ -21,24 +21,21 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 
 First results (`results/09_compare/hypotheses.csv`, not yet read with the user): H1 supported (+1.76), H2 supported (SD ratio 0.42), H3 compressed only for business vs economy, H4 rejected (ρ 0.49), H5 rejected (n = 82).
 
-## Where we are (30 Nov): work from `todo.md`
+## Where we are (1 Dec)
 
-`todo.md` (root, temporary) is the ordered road to the hand-in (**Sun 6 Dec 2026, 23:59**). Done on 30 Nov: steps 5–11, all committed.
-- Run twice (`docs/run_twice.md`): run A step by step, 70 of 70 files identical; run B = a blind fresh session (`src/12_fresh_rerun.py`), 27 of 28 estimates and all verdicts the same. It found a bug in the H5 CIs (M14, fixed: [−0.44, +0.06]; "the error grew" removed everywhere).
-- `mistakes.md`: M1–M17, error types A–F, the chain mistake → rule → skill; new AGENTS.md rules 12 (CIs by independent code) and 13 (describe code and data origins only from the code or log).
-- Data committed (byte for byte, `.gitattributes`), except `reviews_clean.csv` (rebuilt by `01`); a fresh clone reproduces every result.
-- README rewritten (no results; the app featured); `writeup.md` draft 2 (analysis + verification); `reflection.md` drafted.
+All analysis, checks and documentation work is done and pushed (the temporary `todo.md` was closed on 1 Dec; its history is in git). Done 29 Nov–1 Dec: prompt check (M13), the analysis run twice and re-run blind (`docs/run_twice.md`; the re-run found M14), `mistakes.md` with error types and the chain mistake → rule → skill (M1–M17, rules 12–13), skills checked, data on GitHub, README rewritten (no results, the app featured), `writeup.md` draft 2, `reflection.md` drafted, the user's hand check of the app (fixes, M17, the "reasons" finding).
 
-## What the user does next
+## What the user does next (before Sun 6 Dec, 23:59)
 
-1. Step 12: rewrite `reflection.md` in your own voice against the syllabus reflection points; add Galiani, López & Sosa (2026)'s full reference; read `writeup.md`.
-2. ~~Step 12a~~ done 1 Dec: app findings fixed (banner for Rerun / Clear cache, Auto-refresh explained, M17), new finding documented (the twins make any product their reason: write-up §1.7, tenth card in the app).
+1. Clean up the repo: go through every file, decide what goes (in progress 1 Dec).
+2. Rewrite `reflection.md` in your own voice against the syllabus reflection points; add the full reference for Galiani, López & Sosa (2026); read `writeup.md`; adjust the README where you want.
 3. Give the professor access to the private repo.
+4. Last commit and push, zip the repo, post the link and the zip on Blackboard.
 
 ## What the agent does next
 
-1. Check the reflection against the syllabus points if the user sends them.
-2. Step 13 (requirements check against the brief and the email), then step 14 with the user (read-through, delete `todo.md`, zip, Blackboard).
+1. Help with the clean-up (explain files, delete what the user decides, fix every reference to a deleted file).
+2. Final check of the email's four requirements against the repo; check the reflection against the syllabus points if sent.
 
 ## The UI (`src/10_app.py`, optional, plan.md §9 and §14 2026-11-20)
 
