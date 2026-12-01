@@ -16,19 +16,19 @@ For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only 
 |---|---|---|
 | Clean, haul, data report, sample | `01`–`04` | done |
 | Behaviour check of the 200 (Llama + blind Claude coder + the user's 109-item sheet) | `05 --handlabel`, `06` | done: only `loyalty_status` kept (κ 0.73 on the enriched half); `travel_party` 0.45 and `airline_familiarity` 0.41 dropped (`results/06_check_behaviour/kept_traits.csv`) |
-| L2 personas, extraction, leakage check, L3, analysis H1–H5 | `05`–`09` via `src/run_overnight.sh` | **done** (2026-11-19 22:31 → 2026-11-20 02:23, no stop): 3,000 L2 + 82 L3 answers, 0 invalid; leak check 0 problems; leakage ΔR² 0.0014, not flagged. Checks: `docs/after_run_check.md` |
+| L2 personas, extraction, leakage check, L3, analysis H1–H5 | `05`–`09` via `src/run_model_pipeline.sh` | **done** (2026-11-19 22:31 → 2026-11-20 02:23, no stop): 3,000 L2 + 82 L3 answers, 0 invalid; leak check 0 problems; leakage ΔR² 0.0014, not flagged. Checks: `docs/after_run_check.md` |
 | Headline numbers traced | `docs/numbers_traced.md` | **done** by the agent (all equal `results/09_compare/metrics.csv`); the user recomputed H1 and H4 in Excel (Task 6), identical |
 
 First results (`results/09_compare/hypotheses.csv`, not yet read with the user): H1 supported (+1.76), H2 supported (SD ratio 0.42), H3 compressed only for business vs economy, H4 rejected (ρ 0.49), H5 rejected (n = 82).
 
 ## Where we are (1 Dec)
 
-All analysis, checks and documentation work is done and pushed (the temporary `todo.md` was closed on 1 Dec; its history is in git). Done 29 Nov–1 Dec: prompt check (M13), the analysis run twice and re-run blind (`docs/run_twice.md`; the re-run found M14), `mistakes.md` with error types and the chain mistake → rule → skill (M1–M17, rules 12–13), skills checked, data on GitHub, README rewritten (no results, the app featured), `writeup.md` draft 2, `reflection.md` drafted, the user's hand check of the app (fixes, M17, the "reasons" finding).
+All analysis, checks and documentation work is done and pushed (the temporary `todo.md` was closed on 1 Dec; its history is in git). Done 29 Nov–1 Dec: prompt check (M13), the analysis run twice and re-run blind (`docs/run_twice.md`; the re-run found M14), `mistakes.md` with error types and the chain mistake → rule → skill (M1–M17, rules 12–13), skills checked, data on GitHub, README rewritten (no results, the app featured), `analysis.md` (was `writeup.md`) draft 2, `reflection.md` drafted, the user's hand check of the app (fixes, M17, the "reasons" finding).
 
 ## What the user does next (before Sun 6 Dec, 23:59)
 
 1. Clean up the repo: go through every file, decide what goes (in progress 1 Dec).
-2. Rewrite `reflection.md` in your own voice against the syllabus reflection points; add the full reference for Galiani, López & Sosa (2026); read `writeup.md`; adjust the README where you want.
+2. Rewrite `reflection.md` in your own voice against the syllabus reflection points; add the full reference for Galiani, López & Sosa (2026); read `analysis.md`; adjust the README where you want.
 3. Give the professor access to the private repo.
 4. Last commit and push, zip the repo, post the link and the zip on Blackboard.
 

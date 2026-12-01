@@ -1,6 +1,6 @@
 """14_check_placebo.py: independent check of the placebo test's numbers (AGENTS.md rule 12, mistakes.md M14).
 
-11_placebo.py made the three exploratory rating changes and their 95% CIs quoted in writeup.md §1.7. This
+11_placebo.py made the three exploratory rating changes and their 95% CIs quoted in analysis.md §1.7. This
 script recomputes them WITHOUT using 11's code or its pairs.csv:
   - the answers are rebuilt from the raw model log (data/derived/model_calls.jsonl): the answer WITH the
     product = the logged app_product_v1 call whose prompt ends in the product sentence; the answer WITHOUT
@@ -37,7 +37,7 @@ MENTION = {  # name: keywords that mean a reason names the product (case-insensi
     "negative": r"\bfee\b|carry-?on|euro",
     "positive": r"wi-?fi|internet",
 }
-PRODUCTS = {  # name: the sentence the product test appends (writeup.md §1.7)
+PRODUCTS = {  # name: the sentence the product test appends (analysis.md §1.7)
     "neutral": "a new logo printed on the headrest covers.",
     "negative": "a fee of 20 euros for every carry-on bag.",
     "positive": "free high-speed Wi-Fi for the whole flight.",

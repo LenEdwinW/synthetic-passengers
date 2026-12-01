@@ -32,10 +32,10 @@ uv run streamlit run src/10_app.py
 | Part | File | What's in it |
 |---|---|---|
 | 🤖 **Code of the agents** | [`src/`](src/), [`AGENTS.md`](AGENTS.md), [`.claude/skills/`](.claude/skills/) | the pipeline, the agents inside it, and the instructions and skills of the coding agent ([§ The agents](#-the-agents)) |
-| 📊 **Analysis** | [`writeup.md`](writeup.md) §1 | question, theory, data, method, results, interpretation, limitations |
+| 📊 **Analysis** | [`analysis.md`](analysis.md) §1 | question, theory, data, method, results, interpretation, limitations |
 | 🐞 **Error analysis** | [`mistakes.md`](mistakes.md) | 17 agent mistakes: what happened, why, how each was caught, the fix, the lesson; error types and who caught what at the top |
 | 💭 **Reflection** (one page) | [`reflection.md`](reflection.md) | what I learned: what I did, how, why, and how it connects |
-| ✅ **Verification** | [`writeup.md`](writeup.md) §3, [`docs/`](docs/) | hand checks, numbers traced, the analysis run twice, the blind fresh-session re-run |
+| ✅ **Verification** | [`analysis.md`](analysis.md) §3, [`docs/`](docs/) | hand checks, numbers traced, the analysis run twice, the blind fresh-session re-run |
 | 📐 **Plan** | [`plan.md`](plan.md) | hypotheses and the results that would reject them, fixed **before** any model answer; decision log |
 | 🖥️ **App** | [`src/10_app.py`](src/10_app.py) | interactive results and the new-product test (the app section at the top) |
 
@@ -101,7 +101,7 @@ uv run python src/08_run_personas.py       # every answer comes from the log: "0
 `llm_log.py` stops if the installed model is not the exact version used here (digest `46e0c10c039e`), so a different version can never mix with the stored answers. To re-run with your own version, allow it explicitly; every call is then sent again and logged next to the old ones:
 
 ```bash
-LLM_ALLOW_OTHER_DIGEST=1 bash src/run_overnight.sh    # 07 -> 08 (L2) -> 05 -> 06 -> 07 -> 08 (L3) -> 09
+LLM_ALLOW_OTHER_DIGEST=1 bash src/run_model_pipeline.sh    # 07 -> 08 (L2) -> 05 -> 06 -> 07 -> 08 (L3) -> 09
 ```
 
 Start it in a normal terminal, with the computer plugged in (it keeps the Mac awake). On other hardware or another model build, the answers will differ one by one; the metrics should be close, not identical. The blind second coder (Claude) is not re-run by script: its labels are stored in `data/derived/second_coder/`.
@@ -120,7 +120,7 @@ uv run streamlit run src/10_app.py         # see § The app at the top
 my-analysis/
 ├── README.md            📖 this page
 ├── plan.md              📐 question, hypotheses, rejection rules (fixed before any model answer), design, decision log
-├── writeup.md           📊 the report: analysis (§1) and verification (§3); §2 points to the reflection
+├── analysis.md          📊 the report: analysis (§1) and verification (§3); §2 points to the reflection
 ├── reflection.md        💭 the one-page reflection
 ├── mistakes.md          🐞 error analysis: 17 agent mistakes, error types, mistake → rule → skill
 ├── AGENTS.md            📜 the instruction file for any AI agent (CLAUDE.md only imports it)
@@ -160,7 +160,7 @@ my-analysis/
 │   ├── llm_log.py             the only way any script calls a model: logs and caches every call
 │   ├── check_identical.py     helper for the run twice: compares a re-run with the first run
 │   ├── prompts/second_coder.md  the blind second coder's instructions
-│   └── run_overnight.sh       the full model run in one go
+│   └── run_model_pipeline.sh  all model steps and the analysis in one go (~7–8 h)
 │
 ├── results/             📊 tables and figures; one folder per script, named like the script
 ├── pyproject.toml, uv.lock, .python-version   exact environment (Python 3.14)

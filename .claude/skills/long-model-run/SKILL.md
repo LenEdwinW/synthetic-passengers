@@ -1,6 +1,6 @@
 ---
 name: long-model-run
-description: Prepares, starts and monitors a model run that takes longer than ~15 minutes (persona answers, behaviour extraction, src/run_overnight.sh) - pre-flight checks, starting it outside the agent's app, checking the log early, resuming from the cache. Use whenever a long Ollama run is about to start or has stopped.
+description: Prepares, starts and monitors a model run that takes longer than ~15 minutes (persona answers, behaviour extraction, src/run_model_pipeline.sh) - pre-flight checks, starting it outside the agent's app, checking the log early, resuming from the cache. Use whenever a long Ollama run is about to start or has stopped.
 ---
 
 # long-model-run
@@ -23,7 +23,7 @@ On 2026-11-19 the overnight run was killed at 01:41 by a restart of the agent's 
 ## The user starts it
 
 - Pause OneDrive syncing (menu bar → Pause syncing → 24 h).
-- Open the **macOS Terminal app** (not the agent's terminal panel) and run, from the project root: `bash src/run_overnight.sh`. It keeps the Mac awake (`caffeinate`) and logs unbuffered to `data/derived/logs/`.
+- Open the **macOS Terminal app** (not the agent's terminal panel) and run, from the project root: `bash src/run_model_pipeline.sh`. It keeps the Mac awake (`caffeinate`) and logs unbuffered to `data/derived/logs/`.
 
 ## After a few minutes (agent)
 

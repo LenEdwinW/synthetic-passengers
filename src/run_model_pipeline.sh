@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# run_overnight.sh: the full model run in one go (plan.md §5.5). Run from the project root:
-#   bash src/run_overnight.sh
+# run_model_pipeline.sh: every model step and the analysis in one go, ~7-8 h on a laptop (plan.md §5.5; called
+# run_overnight.sh until 2026-12-01, because it was first run overnight). Run from the project root:
+#   bash src/run_model_pipeline.sh
 # Order: L2 first, so H1-H4 are safe even if the night is too short. Every model call is cached in
 # data/derived/model_calls.jsonl, so if the run stops, starting it again resumes where it stopped.
 # Needs: Ollama running with llama3.1:8b, the Mac plugged in. caffeinate keeps it awake while this runs.
 # Start it in the macOS Terminal app, NOT in the Claude app's terminal panel: an app restart (e.g. an
 # update) kills the panel's processes (mistakes.md M9). Pause OneDrive syncing while it runs: OneDrive
 # made a conflict copy of the call log mid-write on 2026-11-19 and one record went missing from it (M9).
-# Log: data/derived/logs/overnight_<date>.log (unbuffered, so progress is visible while it runs)
+# Log: data/derived/logs/model_run_<date>.log (the two runs of 18 and 19 Nov are named overnight_<date>.log) (unbuffered, so progress is visible while it runs)
 set -euo pipefail
 export PYTHONUNBUFFERED=1
 mkdir -p data/derived/logs
-LOG="data/derived/logs/overnight_$(date +%Y%m%d_%H%M).log"
+LOG="data/derived/logs/model_run_$(date +%Y%m%d_%H%M).log"
 exec > >(tee -a "$LOG") 2>&1
 caffeinate -i -w $$ &
 

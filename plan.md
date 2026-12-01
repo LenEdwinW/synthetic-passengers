@@ -113,7 +113,7 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
 | Behaviour extraction, all 3,000 | ~2,250 (the cue gate skips ~20%; 330 cached) | ~3–3.5 h (5.6 s/call) |
 | L3 personas, trait subset only | ~400–600 (estimate) | ~0.5 h |
 
-One overnight run (`src/run_overnight.sh`), L2 first so that H1–H4 are safe even if the night is too short. Every call is cached, so an interrupted run resumes where it stopped.
+One overnight run (`src/run_model_pipeline.sh`, called `run_overnight.sh` until 1 Dec), L2 first so that H1–H4 are safe even if the night is too short. Every call is cached, so an interrupted run resumes where it stopped.
 
 ---
 
