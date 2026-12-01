@@ -140,7 +140,7 @@ my-analysis/
 ├── data/
 │   ├── README.md           every file and column, the cleaning rules, and the ontology (things, relations, rules)
 │   ├── raw/                original files, never edited (Skytrax reviews, airports, the user's filled check sheets)
-│   └── derived/            everything the scripts make; the model log model_calls.jsonl (5,143 calls)
+│   └── derived/            everything the scripts make; the model log model_calls.jsonl (every model call, including app tests)
 │
 ├── src/                 🐍 one script per step, numbered in run order
 │   ├── 01_clean_reviews.py    raw reviews -> reviews_clean.csv (64,740 -> 64,540 reviews)
