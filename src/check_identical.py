@@ -2,7 +2,7 @@
 
 Compares what a re-run produced with the first run:
   - results/<folder>/  against the last commit (git), file by file
-  - data/derived/      against a backup copy made before the re-run (data/derived is not in git)
+  - data/derived/      against a backup copy made before the re-run (data/derived was not yet in git then)
 An .xlsx file is compared by its cell values, not its bytes (Excel files store a creation time, so two
 identical tables never have identical bytes). Everything else is compared byte for byte.
 
