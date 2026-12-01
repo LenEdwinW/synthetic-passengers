@@ -131,6 +131,13 @@ CSS = """
 .st-key-toolbar button {border-radius: 999px; padding: 0 .7rem; min-height: 1.95rem; height: 1.95rem;}
 .st-key-toolbar button p, .st-key-toolbar label p {font-size: .84rem;}
 .st-key-toolbar [data-testid="stCheckbox"], .st-key-toolbar label {margin: 0 0 0 .35rem !important; align-items: center;}
+.flash {position: fixed; top: 7.5rem; left: 50%; transform: translateX(-50%); z-index: 999990; pointer-events: none;
+         display: flex; align-items: center; gap: .6rem; padding: .7rem 1.2rem; border-radius: 999px; font-weight: 600;
+         background: #2a78d6; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.22); animation: flash 2.4s ease forwards;}
+.flash .spin {display: inline-block; animation: spin .8s linear 2;}
+@keyframes flash {0% {opacity: 0; transform: translate(-50%, -14px);} 12% {opacity: 1; transform: translate(-50%, 0);}
+                  80% {opacity: 1;} 100% {opacity: 0; transform: translate(-50%, -8px);}}
+@keyframes spin {to {transform: rotate(360deg);}}
 .banner {border-radius: 14px; padding: 1rem 1.2rem; margin: .3rem 0 1rem; font-size: 1.02rem; line-height: 1.5;
          background: linear-gradient(90deg, rgba(42,120,214,.14), rgba(235,104,52,.12));}
 </style>
@@ -179,21 +186,31 @@ def toolbar():
         ss["dark"] = getattr(st.context.theme, "type", None) == "dark"
     with st.container(key="toolbar", horizontal=True, horizontal_alignment="right", vertical_alignment="center",
                       gap="small"):
-        st.button("Rerun", icon=":material/refresh:", help="Run the app again")
-        st.button("Clear cache", icon=":material/cleaning_services:", help="Reload all data from disk",
-                  on_click=lambda: (st.cache_data.clear(), st.toast("Cache cleared: data reloaded from disk.")))
+        st.button("Rerun", icon=":material/refresh:", help="Run the app again from the top (keeps your inputs)",
+                  on_click=lambda: ss.update(flash=("🔄", "App rerun")))
+        st.button("Clear cache", icon=":material/cleaning_services:",
+                  help="Forget the data the app keeps in memory and read every results file from disk again",
+                  on_click=lambda: (st.cache_data.clear(), ss.update(flash=("🧹", "Cache cleared · data reloaded from disk"))))
         st.button("Print", icon=":material/print:", help="Print this page or save it as a PDF",
                   on_click=request_js, args=("print",))
         st.button("Record screen", icon=":material/videocam:", help="Record a video of this tab",
                   on_click=request_js, args=("record",))
-        st.toggle("⚡ Auto rerun", key="auto_rerun")
+        st.toggle("⚡ Auto-refresh", key="auto_rerun",
+                  help="When on, the app checks every 2 seconds whether a results file or the app's code has changed "
+                       "(for example after a script was rerun) and then reloads itself. Off: it only reloads when "
+                       "you press Rerun.")
         st.toggle("🌙 Dark mode", key="dark", on_change=lambda: request_js("dark" if ss["dark"] else "light"))
     action = ss.pop("js_action", None)
     if action:
         ss["js_n"] = ss.get("js_n", 0) + 1   # a new iframe each time, so the script runs exactly once
         components.html(f"<script>/* {ss['js_n']} */{JS_HELPERS}{JS_ACTIONS[action]}</script>", height=0)
     if ss.pop("auto_reloaded", False):
-        st.toast("Files changed, so the app reloaded itself.", icon=":material/bolt:")
+        ss["flash"] = ("⚡", "Files changed · the app reloaded itself")
+    flash = ss.pop("flash", None)
+    if flash:   # a short banner that slides in and fades out, so every reload is visible
+        icon, text = flash
+        st.markdown(f"<div class='flash'><span class='spin'>{icon}</span>{html.escape(text)} · "
+                    f"{time.strftime('%H:%M:%S')}</div>", unsafe_allow_html=True)
     if ss.get("auto_rerun"):
         watch_files()
 
