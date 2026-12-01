@@ -11,7 +11,7 @@ Open the CSV and xlsx files in Excel. The data files are in `data/derived/` and 
 *Changed 2026-11-18 (plan.md §5.3, §14; mistakes.md M7). The old task, labelling all 200 full reviews (~2–3 h), is dropped; `handlabel_200.xlsx` is no longer used.*
 
 **File:** `data/derived/check_sheet.xlsx` (made by `06_check_behaviour.py --build`)
-**Rules:** `docs/codebook.md` sections 1 and 2. Keep them open.
+**Rules:** `docs/definitions/codebook.md` sections 1 and 2. Keep them open.
 
 Two coders (the local model and a blind Claude second coder) labelled the 200 check reviews. The sheet holds every case where they disagree, plus some where they agree, mixed together. You don't see who said what.
 
@@ -74,6 +74,6 @@ No filter needed (the file holds only L2). Then:
 1. The mean of (`overall` − `overall_rating`): the mean paired difference (H1).
 2. Per airline, the mean of `overall_rating` and of `overall`; then Spearman's ρ between the two columns of 30 airline means (H4): rank both columns with `RANK.AVG` and take `CORREL` of the ranks.
 
-Compare with `results/09_compare/metrics.csv`. The agent records both values in `docs/numbers_traced.md` (skill `trace-number`).
+Compare with `results/09_compare/metrics.csv`. The agent records both values in `docs/verification/numbers_traced.md` (skill `trace-number`).
 
-- Result (2026-11-20): **done, both match to every digit shown.** Mean paired difference (H1) = 1.756666667 (`metrics.csv`: 1.7567); Spearman ρ of the 30 airline means via `RANK.AVG` + `CORREL` (H4) = 0.489541611 (`metrics.csv`: 0.4895). The user's workbook is saved as `data/raw/task6_check_done.xlsx`; recorded in `docs/numbers_traced.md`.
+- Result (2026-11-20): **done, both match to every digit shown.** Mean paired difference (H1) = 1.756666667 (`metrics.csv`: 1.7567); Spearman ρ of the 30 airline means via `RANK.AVG` + `CORREL` (H4) = 0.489541611 (`metrics.csv`: 0.4895). The user's workbook is saved as `data/raw/task6_check_done.xlsx`; recorded in `docs/verification/numbers_traced.md`.

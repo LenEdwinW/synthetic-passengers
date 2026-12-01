@@ -1,6 +1,6 @@
 # Synthetic passengers vs. real passengers: analysis and verification
 
-*Individual AI Project, 20595 Business Analytics (Bocconi), December 2026. Draft 2, 2026-11-30, written with Claude Code from the project files; to be read and edited by the author before hand-in. Every number names its source file and the script that made it; all of them are listed in `docs/numbers_traced.md`. The error analysis is [`mistakes.md`](mistakes.md), the one-page reflection [`reflection.md`](reflection.md).*
+*Individual AI Project, 20595 Business Analytics (Bocconi), December 2026. Draft 2, 2026-11-30, written with Claude Code from the project files; to be read and edited by the author before hand-in. Every number names its source file and the script that made it; all of them are listed in `docs/verification/numbers_traced.md`. The error analysis is [`mistakes.md`](mistakes.md), the one-page reflection [`reflection.md`](reflection.md).*
 
 ---
 
@@ -35,7 +35,7 @@ Verdict rule, also fixed in advance: "usable for ranking airlines" if ρ ≥ 0.7
 - **Digital twins.** Each sampled review gets one synthetic twin that copies all of that reviewer's observed trip facts at once: airline, traveller type, seat class, route, haul, direct or connecting, month flown, aircraft. This keeps real combinations of traits and invents nothing (no age, gender or income, which the data doesn't have). This is the **L2** persona.
 - **Behaviours (L3).** Three pre-flight traits (travel party, loyalty status, airline familiarity) were extracted from the review text by the local model, with a codebook, a cue-word gate and a verbatim-quote rule (`src/05_extract_behaviour.py`). They were checked on 200 reviews against a blind Claude second coder and my own blind coding of every disagreement and a sample of agreements (§3.1). Only `loyalty_status` passed the threshold set in advance (κ ≥ 0.6 on the enriched half: 0.73; travel party 0.45, airline familiarity 0.41; `results/06_check_behaviour/kept_traits.csv`). L3 = L2 + one sentence about the reviewer's frequent-flyer membership, for the **82 reviews** that mention one: "You hold elite status in a frequent-flyer programme." (54 reviews) or "You are a member of a frequent-flyer programme." (28 reviews; `results/05_extract_behaviour/summary.csv`).
 - **Model and question.** `llama3.1:8b` via Ollama, local (digest `46e0c10c039e`), temperature 0.8, a fixed seed per review. Each twin is told who it is and which flight it took, and gives an overall rating 1–10, whether it would recommend the airline, and a one-sentence reason, in JSON. No prompt contains the review text, its title or any rating (checked by script for all 3,082 prompts). Every call is logged and cached in `data/derived/model_calls.jsonl`.
-- **Run.** One overnight run, 2026-11-19 22:31 to 2026-11-20 02:23: 3,000 L2 and 82 L3 answers, 0 invalid (`docs/after_run_check.md`).
+- **Run.** One overnight run, 2026-11-19 22:31 to 2026-11-20 02:23: 3,000 L2 and 82 L3 answers, 0 invalid (`docs/verification/model_run_check.md`).
 - **Analysis.** Paired comparison per review; 95% CIs from a cluster bootstrap by airline (2,000 resamples) (`src/09_compare.py`).
 
 ### 1.5 Results
@@ -99,7 +99,7 @@ A tool like this is only worth something if the twins react to *what* the produc
 - **Self-selected reviewers.** Skytrax reviewers are not all passengers: the U-shaped real ratings reflect who writes reviews. The comparison is twin vs. that reviewer, not vs. the average passenger.
 - **Small H5 subset.** 82 reviews, chosen by whether the reviewer mentions a frequent-flyer membership. Only one of three traits passed the check, so H5 tests one trait, in two wordings (elite status, 54; plain membership, 28) that are pooled.
 - **Wide airline-level CIs.** With 30 airlines, H4 and the business-model gap are imprecise.
-- **Prompt text.** 85 of 3,000 prompts carry messy route text from how reviewers typed it ("Paris Cdg"); the meaning stays clear (`docs/after_run_check.md` §5).
+- **Prompt text.** 85 of 3,000 prompts carry messy route text from how reviewers typed it ("Paris Cdg"); the meaning stays clear (`docs/verification/model_run_check.md` §5).
 - **How the twins were asked** (`results/07_make_personas/example_prompts.md`). The prompt gives no hint of how harsh real Skytrax ratings are, each twin answers once at temperature 0.8, and it is framed as "writing your review on the Skytrax website". Each is a reasonable default; none was varied.
 - **Possible memorisation.** The model may have seen some of these reviews in training; the planned before/after-cut-off check (`plan.md` §9) is optional and not done.
 
@@ -107,7 +107,7 @@ A tool like this is only worth something if the twins react to *what* the produc
 
 ## 2. Reflection
 
-Moved to its own files, as the hand-in asks: the **error analysis** is [`mistakes.md`](mistakes.md) (17 agent mistakes, their types, who caught each, and how each became a rule or skill) and the **one-page reflection** is [`reflection.md`](reflection.md).
+Moved to its own files, as the hand-in asks: the **error analysis** is [`mistakes.md`](mistakes.md) (19 agent mistakes, their types, who caught each, and how each became a rule or skill) and the **one-page reflection** is [`reflection.md`](reflection.md).
 
 ---
 
@@ -115,7 +115,7 @@ Moved to its own files, as the hand-in asks: the **error analysis** is [`mistake
 
 The method, in one line: every output of the agent was tested against something outside it, by me by hand, by a check the agent had to run, or by an agent that had not seen the first run.
 
-### 3.1 What I checked by hand (`docs/hand_checks.md`)
+### 3.1 What I checked by hand (`docs/verification/hand_checks.md`)
 
 | Check | Against | Result |
 |---|---|---|
@@ -129,18 +129,18 @@ The method, in one line: every output of the agent was tested against something 
 
 ### 3.2 What the agent had to check, and where I can see it
 
-- **Leaks:** every prompt checked by script for the review title, pieces of its text and rating words: 0 of 3,082 flagged (`results/07_make_personas/leak_check.csv`); 10 prompts and answers read (`docs/after_run_check.md`).
+- **Leaks:** every prompt checked by script for the review title, pieces of its text and rating words: 0 of 3,082 flagged (`results/07_make_personas/leak_check.csv`); 10 prompts and answers read (`docs/verification/model_run_check.md`).
 - **Leakage of the behaviours into the rating:** the traits add ΔR² = 0.001 beyond the L2 attributes (`results/06_check_behaviour/leakage.csv`), far below the 0.10 flag.
 - **Matching rules:** for every rule that maps text to categories, the most frequent matches were printed and a sample checked against an outside truth (`AGENTS.md` rule 7); this caught M3 and M5.
 - **The prompts themselves:** every prompt family read and every L3 prompt compared with its L2 prompt; this found that the method section described the L3 sentence wrongly (M13).
-- **Every headline number traced** to its results file and recomputed independently (`docs/numbers_traced.md`, skill `trace-number`).
+- **Every headline number traced** to its results file and recomputed independently (`docs/verification/numbers_traced.md`, skill `trace-number`).
 
-### 3.3 The analysis run twice, and re-run blind (`docs/run_twice.md`)
+### 3.3 The analysis run twice, and re-run blind (`docs/verification/run_twice.md`)
 
 - **Step by step, with my approval of each script** (2026-11-30): all nine scripts from `01` to `09` re-run; **70 of 70 output files identical** to the first run, 0 model calls sent (every answer came from the log). A fresh clone of the repository from GitHub reproduced the results too.
 - **By an agent on its own, blind:** a new Claude Code session that had not seen this work got only `plan.md`, the data description and the stored model answers, wrote its own analysis (`src/12_fresh_rerun.py`) without asking anything, and listed 37 choices it made on its own (`results/12_fresh_rerun/choices.md`). Compared by script (`src/13_compare_rerun.py`, `results/13_compare_rerun/comparison.md`): **27 of 28 estimates and all 9 verdicts the same**.
 - **What the re-run found:** every H5 confidence interval differed. The cause was a bug in my first run's bootstrap: an airline drawn twice was counted once in the H5 pairing (M14). Fixed; the H5 interval is now [−0.44, +0.06] instead of [−0.41, −0.02], the verdict stays "rejected", but the first draft's claim that the extra detail made the error *grow* had to go. The one remaining difference is a method choice in a secondary metric.
-- **The choices the agent made without asking:** 15 in the first run (`docs/run_twice.md`), 37 in the blind re-run (`results/12_fresh_rerun/choices.md`).
+- **The choices the agent made without asking:** 15 in the first run (`docs/verification/run_twice.md`), 37 in the blind re-run (`results/12_fresh_rerun/choices.md`).
 - **Every confidence interval reproduced by independent code** (`AGENTS.md` rule 12, after M14): H1–H5 by the blind re-run; the three placebo intervals of §1.7 by `src/14_check_placebo.py` from the raw model log (point estimates identical, intervals within 0.03).
 
 ### 3.4 What the checks could not cover

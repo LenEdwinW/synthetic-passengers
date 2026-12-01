@@ -20247,7 +20247,7 @@ mad_to_yul_via_lhr,mad,yul,1,iata,"MAD (Adolfo Suárez Madrid–Barajas Airport,
 mad_to_yvr_via_muc,mad,yvr,1,iata,"MAD (Adolfo Suárez Madrid–Barajas Airport, ES)",iata,"YVR (Vancouver International Airport, CA)",8424.0,long_haul
 mad_to_yyz_via_cdg,mad,yyz,1,iata,"MAD (Adolfo Suárez Madrid–Barajas Airport, ES)",iata,"YYZ (Toronto Pearson International Airport, CA)",6058.0,long_haul
 mad_to_zrh,mad,zrh,4,iata,"MAD (Adolfo Suárez Madrid–Barajas Airport, ES)",iata,"ZRH (Zürich Airport, CH)",1239.0,short_haul
-madeira_funchal_to_athens_via_oslo,madeira_funchal,athens,1,contains,funchal -> FNC (PT),within,athens -> ATH (GR),3710.0,medium_haul
+madeira_funchal_to_athens_via_oslo,madeira_funchal,athens,1,contains,madeira -> FNC (PT),within,athens -> ATH (GR),3710.0,medium_haul
 madeira_to_gatwick,madeira,gatwick,1,exact,madeira -> FNC (PT),within,gatwick -> LGW (GB),2456.0,medium_haul
 madinah_to_alexandria,madinah,alexandria,1,unmatched,,exact,alexandria -> HBE (EG),,unknown
 madinah_to_delhi_via_riyadh,madinah,delhi,1,unmatched,,within,delhi -> DEL (IN),,unknown

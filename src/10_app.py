@@ -775,7 +775,7 @@ def about_tab(m):
             "Hand checks of the cleaning, the route distances, the behaviour labels and the headline numbers "
             "(recomputed in Excel to the last digit), an automated check that no prompt leaks the review, and a log "
             "of every mistake the AI agent made while building this (<code>mistakes.md</code>, "
-            "<code>docs/hand_checks.md</code>).", "#6250d6")], cols=2)
+            "<code>docs/verification/hand_checks.md</code>).", "#6250d6")], cols=2)
 
 
 def why_tab(m, pairs, air, band, placebo):

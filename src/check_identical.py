@@ -1,4 +1,4 @@
-"""check_identical.py: helper for the brief's "run twice" (docs/run_twice.md). Not a pipeline step.
+"""check_identical.py: helper for the brief's "run twice" (docs/verification/run_twice.md). Not a pipeline step.
 
 Compares what a re-run produced with the first run:
   - results/<folder>/  against the last commit (git), file by file

@@ -1,6 +1,6 @@
 """12_fresh_rerun.py: independent fresh-session re-run of the analysis H1-H5 (plan.md §3, §6, §7.6).
 
-Written from plan.md alone (docs/fresh_rerun_brief.md), without the first run's code or numbers.
+Written from plan.md alone (docs/agent_briefs/blind_rerun.md), without the first run's code or numbers.
 Inputs (finished, not regenerated here):
   data/derived/sample.csv              3,000 real reviews (overall_rating, recommended, segments)
   data/derived/synthetic.csv           model answers per raw_row x level (L2 for all, L3 for the trait subset)

@@ -2,12 +2,12 @@
 
 Method (changed 2026-11-18, plan.md §14; replaces the user labelling all 200 full reviews):
   1. Two coders label the 200 reviews independently: the local model (05_extract_behaviour.py --handlabel)
-     and a blind Claude second coder (prompt: src/prompts/second_coder.md).
+     and a blind Claude second coder (prompt: docs/agent_briefs/second_coder.md).
   2. --build writes a blind check sheet for the user. It contains, for each (review, trait):
        - every DISAGREEMENT between the two coders,
        - a random sample of AGREEMENTS on a found trait (AGREE_FOUND_N per trait),
        - a random sample of AGREEMENTS on not_mentioned in reviews that contain a strong trigger
-         word of that trait (docs/taxonomy.json; AGREE_NONE_N per trait).
+         word of that trait (docs/definitions/taxonomy.json; AGREE_NONE_N per trait).
      The user sees only a short passage (the quoted sentence +- 1, or the trigger-word sentences) and
      the question, never which coder said what or what kind of item it is. They pick the code.
   3. Scoring (no flag): truth = the user's code where checked, otherwise the code both coders agreed on.
@@ -54,7 +54,7 @@ BEHAV_FULL = Path("data/derived/behaviour.csv")
 BEHAV_200 = Path("data/derived/behaviour_200.csv")
 CODER2 = Path("data/derived/second_coder")
 SAMPLE = Path("data/derived/sample.csv")
-TAXONOMY = Path("docs/taxonomy.json")
+TAXONOMY = Path("docs/definitions/taxonomy.json")
 SHEET = Path("data/derived/check_sheet.xlsx")
 SHEET_KEY = Path("data/derived/check_sheet_key.csv")
 DONE = Path("data/raw/check_sheet_done.xlsx")

@@ -1,6 +1,6 @@
 # Shell scripts must keep Unix line endings, or bash fails (core.autocrlf is on for this user)
 *.sh text eol=lf
 # Data files are stored byte for byte: no line-ending conversion (data/raw is read-only, AGENTS.md rule 1;
-# results are compared byte for byte, docs/run_twice.md)
+# results are compared byte for byte, docs/verification/run_twice.md)
 data/** -text
 results/** -text

@@ -65,7 +65,7 @@ All CIs are 95%, from a cluster bootstrap by airline (§6).
 | `data/raw/airports.csv` | OurAirports, public domain; for route distances (haul) | Downloaded 2026-11-12 |
 | `data/raw/airline_business_model.csv` | One row per sampled airline: `full_service` / `low_cost` / `hybrid`, with a source URL. The agent drafts it; the user checks every row and puts it here. | Checked by the user 2026-11-12, 0 changes ✅ |
 
-Every column, its meaning, units and missing share are in `data/README.md`. The categories are in `docs/taxonomy.json`. The data has no reviewer names, country, age or income.
+Every column, its meaning, units and missing share are in `data/README.md`. The categories are in `docs/definitions/taxonomy.json`. The data has no reviewer names, country, age or income.
 
 ---
 
@@ -80,7 +80,7 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
 - **L2 (context) persona:** airline name + traveller type + seat type + route + haul + direct/connecting + month and year flown + aircraft (when known).
 
 ### 5.3 Behavioural variables from the review text (prof Q2)
-- **Three pre-flight traits**, defined in `docs/taxonomy.json` and `docs/codebook.md`:
+- **Three pre-flight traits**, defined in `docs/definitions/taxonomy.json` and `docs/definitions/codebook.md`:
   - `travel_party`: with children / with an elderly or reduced-mobility person / adults only / not mentioned
   - `loyalty_status`: member with status / member / not mentioned
   - `airline_familiarity`: first time on this airline / repeat customer / not mentioned
@@ -91,7 +91,7 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
   - It answers in JSON, and each value is checked against the taxonomy. An invalid answer is retried once; if it is still invalid, it is stored as `invalid` and counted, never fixed by hand.
 - **L3 persona** = L2 + the traits found. It is generated **only for the trait subset**: reviews with at least one trait other than `not_mentioned`. For all other reviews, L3 would be identical to L2. The size of the trait subset is reported, and is itself a finding: how much persona detail public reviews contain.
 - **Check set (verification).** **200 reviews**: **100 random** + **100 enriched** (reviews containing a trigger word from the taxonomy, because behaviours are rare: ~6% mention children, ~2% a status tier).
-  - *Changed 2026-11-18 (§14):* instead of the user labelling all 200 full reviews (~31,000 words, 2–3 h), two coders label them independently: the local model and a **blind Claude second coder** (prompt `src/prompts/second_coder.md`, codebook §1–2 only, no access to model labels).
+  - *Changed 2026-11-18 (§14):* instead of the user labelling all 200 full reviews (~31,000 words, 2–3 h), two coders label them independently: the local model and a **blind Claude second coder** (prompt `docs/agent_briefs/second_coder.md`, codebook §1–2 only, no access to model labels).
   - The user then codes, **blind** (a short passage and the question only, not which coder said what), **every disagreement** plus a check sample of **agreements** (5 per trait on a found trait, 5 per trait on `not_mentioned` in reviews with a trigger word). Sheet: `data/derived/check_sheet.xlsx` from `06_check_behaviour.py --build`.
   - Truth = the user's code where checked, otherwise the code both coders agreed on. The overturn rate of the checked agreements is reported, because errors both models share are only caught there.
   - Accuracy and Cohen's κ of the model vs. truth are reported per trait, separately for each half. A trait with κ < 0.6 on the enriched half is dropped from L3 (confirmed 2026-11-18, before the check was scored).
@@ -100,7 +100,7 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
 ### 5.4 Model
 - **`llama3.1:8b`** via Ollama 0.40.16 (digest `46e0c10c039e`, Q4_K_M, Llama 3.1 Community Licence), on the user's M2 MacBook (16 GB). Nothing leaves the laptop.
 - Persona answers: temperature **0.8** (confirmed 2026-11-18 after the pilot), a **fixed seed per call** derived from the review ID, and JSON output. Same seed + same prompt = same answer (checked 2026-11-12).
-- **Prompt:** a fixed template in `src/prompts/`. It contains persona and flight attributes only, **never a real rating or review text**. A script asserts this for every prompt.
+- **Prompt:** a fixed template in `src/07_make_personas.py`. It contains persona and flight attributes only, **never a real rating or review text**. A script asserts this for every prompt.
 - **Logging and cache:** every call goes to `data/derived/model_calls.jsonl` (time, model + digest, parameters, seed, prompt, raw answer, parsed answer, review ID). A call already in the log is never sent again.
 
 ### 5.5 Sample and call budget
@@ -138,7 +138,7 @@ One overnight run (`src/run_model_pipeline.sh`, called `run_overnight.sh` until 
 2. **Haul check.** 30 random matched routes: the script's distance vs. a manual lookup (`results/02_add_haul/haul_check_sample.csv`).
 3. **Behaviour labels.** Model labels on the 200 check reviews vs. truth from the second coder + the user's blind check of all disagreements and sampled agreements (accuracy, κ, per half; agreement overturn rate); plus the invalid-answer count. Designed as in skill `design-hand-check`.
 4. **Leak check.** An automated assertion that no prompt contains a rating or review text; 10 prompts read by hand; plus the leakage regression (§5.3).
-5. **Headline recomputed without the agent.** Mean paired difference and ρ recomputed in a spreadsheet from `results/09_compare/pairs.csv` (skill `trace-number`; record in `docs/numbers_traced.md`).
+5. **Headline recomputed without the agent.** Mean paired difference and ρ recomputed in a spreadsheet from `results/09_compare/pairs.csv` (skill `trace-number`; record in `docs/verification/numbers_traced.md`).
 6. **Fresh-session re-run.** A new agent session re-runs the analysis from `plan.md` alone; the differences are explained (skill `fresh-rerun`).
 7. **Run twice (brief).** Once step by step, approving each step, and once by the agent alone; the choices the agent made without asking are listed.
 
@@ -186,7 +186,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 9. Inference = cluster bootstrap by airline, 2,000 resamples.
 10. Review text is never shown to a persona; it is read only for the behaviour extraction.
 11. Haul from great-circle distance via OurAirports; unmatched routes stay `unknown`.
-12. All categories live in `docs/taxonomy.json`, frozen before any model label is seen; an invalid answer is retried once, then stored as `invalid`.
+12. All categories live in `docs/definitions/taxonomy.json`, frozen before any model label is seen; an invalid answer is retried once, then stored as `invalid`.
 13. Verdict thresholds fixed before any full-run persona answer is seen (2026-11-18).
 
 ---
@@ -236,7 +236,7 @@ None. Settled on 2026-11-18: verdict thresholds (§3), κ threshold (§5.3), tem
 | 2026-11-12 | Local model `llama3.1:8b` | User |
 | 2026-11-12 | Haul via OurAirports; stratified hand labels (100 random + 100 enriched); richness test on the trait subset | User |
 | 2026-11-12 | **v0.4 lean scope:** H1–H5 as above; L2 + L3 only; airline always named; no second model (fresh-session re-run instead); 3 behaviours, extracted for all 3,000; L3 only for the trait subset; airline table = business model only; calibration and UI optional. Reason: keep the project at the brief's size so every part can be checked | User |
-| 2026-11-12 | `docs/taxonomy.json` v1.0 and `docs/codebook.md` v1.0 frozen (before any model label and before sampling) | User |
+| 2026-11-12 | `docs/definitions/taxonomy.json` v1.0 and `docs/definitions/codebook.md` v1.0 frozen (before any model label and before sampling) | User |
 | 2026-11-12 | Airline business models checked: all 30 agent drafts accepted unchanged | User |
 | 2026-11-18 | Behaviour check changed: no full hand-labelling of 200 reviews (too long). Blind Claude second coder + the user codes all disagreements and 30 sampled agreements from short passages (§5.3, §7.3). Codebook §1–2 unchanged; §3 marked as superseded (mistakes.md M7) | User |
 | 2026-11-18 | Extraction method v4 (cue gate + verbatim evidence rule) approved as the method of §5.3 | User |

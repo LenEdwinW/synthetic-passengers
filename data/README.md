@@ -1,6 +1,6 @@
 # data/README.md: the data in this project
 
-The data files are in the repository (since 2026-11-30), stored byte for byte (`.gitattributes`: no line-ending conversion). One exception: `data/derived/reviews_clean.csv` (60 MB, above GitHub's 50 MB limit for a normal file) is not committed; `src/01_clean_reviews.py` rebuilds it from `data/raw/` in about a minute, identical byte for byte (`docs/run_twice.md`, run A step 1). So after cloning: `uv sync`, then `uv run python src/01_clean_reviews.py`, and every later script runs. Licences: the Skytrax data is CC BY 4.0 (attribution below), OurAirports is public domain.
+The data files are in the repository (since 2026-11-30), stored byte for byte (`.gitattributes`: no line-ending conversion). `data/derived/reviews_clean.csv` (60 MB) was added on 2026-12-01, so every script runs right after cloning and `uv sync`; `src/01_clean_reviews.py` rebuilds it from `data/raw/` identically, byte for byte (`docs/verification/run_twice.md`, run A step 1). Licences: the Skytrax data is CC BY 4.0 (attribution below), OurAirports is public domain.
 Every count below comes from `results/01_clean_reviews/` (written by `src/01_clean_reviews.py`) or `results/02_add_haul/` (written by `src/02_add_haul.py`).
 
 
@@ -12,7 +12,7 @@ Lecture 12: a data description becomes an ontology once it names the things, the
 - **Real passenger** = one review (`raw_row`): ratings, recommendation, text. One review is one passenger on one trip.
 - **Airline** (`airline_name`, the Skytrax slug), with one **business model** (`full_service` / `low_cost` / `hybrid`).
 - **Trip**: seat type, traveller type, route (origin, destination, stopover), month flown, aircraft; from the route, the **haul** via **airports** (OurAirports).
-- **Trait**: a pre-flight behaviour a review mentions (`travel_party`, `loyalty_status`, `airline_familiarity`), coded from `docs/taxonomy.json`.
+- **Trait**: a pre-flight behaviour a review mentions (`travel_party`, `loyalty_status`, `airline_familiarity`), coded from `docs/definitions/taxonomy.json`.
 - **Twin**: the synthetic passenger of one real passenger, at level **L2** (the trip) or **L3** (the trip + kept traits).
 - **Model call**: one prompt to one model with its seed and temperature, and its answer (`data/derived/model_calls.jsonl`).
 
@@ -148,7 +148,7 @@ Made by `src/02_add_haul.py`. There's one row per distinct `route` (36,223 route
 | `origin_method`, `destination_method` | How the end was matched | `iata`, `iata_tail`, `exact`, `within`, `contains`, `ambiguous`, `unmatched`, `no_token`, `same_place` |
 | `origin_airport`, `destination_airport` | Matched airport(s), with IATA code(s) and country; mean coordinates are used if several | text |
 | `distance_km` | Great-circle distance from origin to final destination (stopover ignored) | km, rounded |
-| `haul` | Class from `docs/taxonomy.json` | `short_haul` < 1,500 km, `medium_haul` 1,500–4,000, `long_haul` > 4,000, `unknown` |
+| `haul` | Class from `docs/definitions/taxonomy.json` | `short_haul` < 1,500 km, `medium_haul` 1,500–4,000, `long_haul` > 4,000, `unknown` |
 
 **Coverage:** 57,007 of the 61,859 reviews that have a route get a haul (92.2%). The others are `unknown`:
 - **ambiguous:** one name, several countries or far-apart airports, e.g. Barcelona (ES/VE), Portland (OR/ME), Birmingham (GB/US), Kochi (IN/JP)
@@ -156,7 +156,7 @@ Made by `src/02_add_haul.py`. There's one row per distinct `route` (36,223 route
 
 ## 5. Airline business model: `data/raw/airline_business_model.csv`
 
-The agent drafted one row per sampled airline with a Wikipedia source; the user checked all 30 on 2026-11-12 and changed none (`docs/hand_checks.md`, Task 2).
+The agent drafted one row per sampled airline with a Wikipedia source; the user checked all 30 on 2026-11-12 and changed none (`docs/verification/hand_checks.md`, Task 2).
 
 | | |
 |---|---|
@@ -168,7 +168,7 @@ The agent drafted one row per sampled airline with a Wikipedia source; the user 
 | Column | Meaning |
 |---|---|
 | `airline_name` | Skytrax slug, as in `reviews_clean.csv` |
-| `business_model` | `full_service` / `low_cost` / `hybrid` (codes in `docs/taxonomy.json`) |
+| `business_model` | `full_service` / `low_cost` / `hybrid` (codes in `docs/definitions/taxonomy.json`) |
 | `source_url` | Wikipedia page used to check it |
 | `agent_confidence`, `agent_note` | The agent's confidence and reason. The notes for Aer Lingus and JetBlue are cut off at a `;` (mistakes.md M6) |
 | `user_checked` | `yes` for 29 rows; empty for Aer Lingus (lost in the same Excel split; the user confirmed all 30 in chat) |
@@ -190,6 +190,6 @@ The agent drafted one row per sampled airline with a Wikipedia source; the user 
 
 - `behaviour_200.csv` (`05_extract_behaviour.py --handlabel`): local-model labels for the 200 check reviews; same columns as `behaviour.csv`.
 - `second_coder/input_200.csv`: what the Claude second coder saw (`label_id`, airline, title, text).
-- `second_coder/part1-4.jsonl`: its labels, one line per review (`label_id`, per trait `code` + verbatim `evidence`). Prompt: `src/prompts/second_coder.md`; model: Claude Opus 5.5 (`claude-opus-5-5`) as a Claude Code subagent, run once on 2026-11-18. **Not regenerable by a script** (a subagent is not seeded), so this file is the record.
+- `second_coder/part1-4.jsonl`: its labels, one line per review (`label_id`, per trait `code` + verbatim `evidence`). Prompt: `docs/agent_briefs/second_coder.md`; model: Claude Opus 5.5 (`claude-opus-5-5`) as a Claude Code subagent, run once on 2026-11-18. **Not regenerable by a script** (a subagent is not seeded), so this file is the record.
 - `check_sheet.xlsx` (`06 --build`; deleted after the user filled it, rebuilt identically by `--build`): the blind sheet for the user. Sheet `check`: `check_id`, `review_ref`, `airline`, `question`, `passage`, `your_code` (dropdown), `needed_full_review`, `note`. Sheet `full_reviews`: `review_ref`, title, text.
 - `check_sheet_key.csv`: `check_id` → `label_id`, `raw_row`, `half`, `trait`, `kind` (disagreement / agree_found / agree_none), both coders' codes.

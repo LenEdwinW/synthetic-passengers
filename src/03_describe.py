@@ -2,7 +2,7 @@
 
 Input   data/derived/reviews_clean.csv   (01_clean_reviews.py)
         data/derived/route_haul.csv      (02_add_haul.py)
-        docs/taxonomy.json               (trigger words of the 3 behaviours)
+        docs/definitions/taxonomy.json               (trigger words of the 3 behaviours)
 Output  results/03_describe/data_report.md        the report, every number generated here
         results/03_describe/airlines.csv          per airline: reviews, eligible reviews, mean rating
         results/03_describe/rating_by_segment.csv mean / SD / n of overall rating per segment
@@ -19,6 +19,7 @@ This script only describes; it drops nothing from any file.
 """
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -32,7 +33,7 @@ CLEAN = Path("data/derived/reviews_clean.csv")
 TASK3 = Path("data/derived/task3_check.xlsx")
 TASK3_COLS = ["raw_row", "airline_name", "overall_rating", "seat_type", "type_of_traveller", "has_text"]
 HAUL = Path("data/derived/route_haul.csv")
-TAXONOMY = Path("docs/taxonomy.json")
+TAXONOMY = Path("docs/definitions/taxonomy.json")
 OUT = Path("results/03_describe")
 MIN_ELIGIBLE = 300      # plan.md §5.5: airlines with at least 300 reviews
 N_AIRLINES = 30
@@ -60,7 +61,11 @@ def main():
     print(f"eligible reviews: {len(el):,} of {len(df):,}")
 
     # --- hand check Task 3: an xlsx without free text (M10: Excel misreads the CSV's text) --
-    df[TASK3_COLS].to_excel(TASK3, index=False, sheet_name="reviews")
+    # Written to a temporary file first and then swapped in: writing over the existing file in place timed out
+    # repeatedly on 2026-12-01 while OneDrive was syncing it, and left an empty file behind (mistakes.md M19).
+    tmp = TASK3.with_name(TASK3.stem + "_tmp.xlsx")
+    df[TASK3_COLS].to_excel(tmp, index=False, sheet_name="reviews")
+    os.replace(tmp, TASK3)
     print(f"[export] {TASK3}: {len(df):,} rows (all rows, unfiltered), columns {TASK3_COLS}")
 
     # --- airlines -------------------------------------------------------------------------
@@ -179,7 +184,7 @@ Real segment gaps that H3 will test: business minus economy class = **{seat.loc[
 
 ## 5. How often the behaviours might be mentioned (trigger words)
 
-Share of eligible reviews containing at least one trigger word from `docs/taxonomy.json`. This is an **upper bound**: many hits are false (e.g. "gold members boarded first").
+Share of eligible reviews containing at least one trigger word from `docs/definitions/taxonomy.json`. This is an **upper bound**: many hits are false (e.g. "gold members boarded first").
 
 | Behaviour | Reviews with a trigger word | Share |
 |---|---|---|

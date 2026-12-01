@@ -11,10 +11,8 @@ wheels/
 .env
 .venv/
 
-# Data: committed since 2026-11-30 so the professor can rerun everything.
-# One exception: reviews_clean.csv (60 MB, above GitHub's 50 MB warning) is rebuilt in about a minute by
-# src/01_clean_reviews.py from data/raw/, identical byte for byte (docs/run_twice.md, run A step 1).
-data/derived/reviews_clean.csv
+# Data: all of data/ is committed (data/derived/reviews_clean.csv, 60 MB, since 2026-12-01), so the professor can
+# rerun everything right after cloning.
 # Excel lock files
 ~$*
 

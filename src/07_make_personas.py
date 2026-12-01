@@ -1,6 +1,6 @@
 """07_make_personas.py: build the persona prompts (plan.md §5.2-5.4) and check them for leaks.
 
-Input   data/derived/sample.csv, docs/taxonomy.json, data/derived/behaviour.csv (for L3, if present),
+Input   data/derived/sample.csv, docs/definitions/taxonomy.json, data/derived/behaviour.csv (for L3, if present),
         results/06_check_behaviour/kept_traits.csv (which traits passed the check; required for L3)
 Output  data/derived/prompts.jsonl                   one line per prompt: raw_row, level, seed, system, prompt
         results/07_make_personas/example_prompts.md  10 random L2 prompts (+ up to 5 L3) to read by hand
@@ -12,7 +12,7 @@ L2 = digital twin: airline name + traveller type + seat + route + connecting/dir
      month and year flown + aircraft (when the free-text field names an aircraft type). All traits come from ONE real reviewer.
 L3 = L2 + the KEPT behaviours found in the review (kappa >= 0.6 in 06; only for reviews with at least one; plan.md §5.3).
 The prompt never contains the review text, its title, or any rating (leak check below).
-Prompt wording for each code comes from docs/taxonomy.json ('prompt_text').
+Prompt wording for each code comes from docs/definitions/taxonomy.json ('prompt_text').
 """
 
 import json
@@ -24,7 +24,7 @@ import pandas as pd
 SAMPLE = Path("data/derived/sample.csv")
 BEHAV = Path("data/derived/behaviour.csv")
 KEPT = Path("results/06_check_behaviour/kept_traits.csv")
-TAXONOMY = Path("docs/taxonomy.json")
+TAXONOMY = Path("docs/definitions/taxonomy.json")
 OUT_JSONL = Path("data/derived/prompts.jsonl")
 OUT = Path("results/07_make_personas")
 SEED = 20595

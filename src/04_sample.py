@@ -1,6 +1,6 @@
 """04_sample.py: the analysis sample and the 200-review check set (plan.md §5.3, §5.5).
 
-Input   data/derived/reviews_clean.csv, data/derived/route_haul.csv, docs/taxonomy.json (frozen v1.0)
+Input   data/derived/reviews_clean.csv, data/derived/route_haul.csv, docs/definitions/taxonomy.json (frozen v1.0)
 Output  data/derived/sample.csv                  3,000 reviews: 30 airlines x 100
         data/derived/handlabel_200_key.csv       which half (random / enriched) each item is in.
                                                  DO NOT open while labelling.
@@ -16,7 +16,7 @@ Rules (seed 20595 everywhere):
   S3  100 reviews per airline, stratified by seat type x traveller type with proportional
       allocation (largest remainder), so each airline's sample has its real segment mix.
   S4  Hand labels: 100 random reviews from the sample, plus 100 drawn from the remaining sample
-      reviews that contain a trigger word of any of the 3 behaviours (docs/taxonomy.json).
+      reviews that contain a trigger word of any of the 3 behaviours (docs/definitions/taxonomy.json).
       Shuffled together; the half is stored only in the key file.
 """
 
@@ -28,7 +28,7 @@ import pandas as pd
 
 CLEAN = Path("data/derived/reviews_clean.csv")
 HAUL = Path("data/derived/route_haul.csv")
-TAXONOMY = Path("docs/taxonomy.json")
+TAXONOMY = Path("docs/definitions/taxonomy.json")
 DERIVED = Path("data/derived")
 OUT = Path("results/04_sample")
 SEED = 20595

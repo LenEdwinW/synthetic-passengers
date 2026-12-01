@@ -2,7 +2,7 @@
 
 Input   data/derived/reviews_clean.csv      (from 01_clean_reviews.py)
         data/raw/airports.csv                (OurAirports, public domain; read-only)
-        docs/taxonomy.json                   (haul cut-offs)
+        docs/definitions/taxonomy.json                   (haul cut-offs)
 Output  data/derived/route_haul.csv          one row per distinct route: matched airports, km, haul
         results/02_add_haul/haul_match.csv   match rates (routes and reviews) and haul shares
         results/02_add_haul/haul_check_sample.csv  30 random matched routes for the hand check (§7)
@@ -25,7 +25,8 @@ Matching rule, per route end (origin, destination), first rule that applies:
                M4 is used when M3 finds nothing, and also when M3 finds only medium airports:
                then a large M4 airport wins ('athens': ATH Greece, not AHN Athens, Georgia, US).
                If M3 finds a large airport, M4 is not used ('london' never pulls in East London, ZA).
-  M5 contains  Token contains a name key (4+ letters) as whole words; the longest key wins
+  M5 contains  Token contains a name key (4+ letters) as whole words; the longest key wins, and on a tie
+               the key that comes first in the token
                ('tokyo_narita' -> 'narita'). Accepted only if the leftover words are
                themselves a name key in the same country ('tokyo') or are 1-2 letters
                ('washington_dc'). Otherwise unmatched ('labuan_bajo' must not become Labuan, MY).
@@ -47,7 +48,7 @@ import pandas as pd
 
 CLEAN = Path("data/derived/reviews_clean.csv")
 AIRPORTS = Path("data/raw/airports.csv")
-TAXONOMY = Path("docs/taxonomy.json")
+TAXONOMY = Path("docs/definitions/taxonomy.json")
 DERIVED = Path("data/derived")
 RESULTS = Path("results/02_add_haul")
 SEED = 20595
@@ -162,7 +163,9 @@ def match(token, iata_lu, index):
     if found is None:
         inner = [k for k in index if len(k) >= 4 and f"_{k}_" in padded]
         if inner:
-            k = max(inner, key=len)
+            # longest key; on a tie the one that comes first in the text, usually the city ("bradley_airport",
+            # "sapporo_chitose"). max(inner, key=len) broke ties by set order, which changed between runs (M18).
+            k = min(inner, key=lambda x: (-len(x), padded.index(f"_{x}_")))
             rest = padded.replace(f"_{k}_", "_").strip("_")
             countries = set(index[k]["iso_country"])
             rest_ok = (all(len(w) <= 2 for w in rest.split("_"))

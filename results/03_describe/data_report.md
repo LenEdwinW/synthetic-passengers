@@ -54,7 +54,7 @@ Real segment gaps that H3 will test: business minus economy class = **+2.10** po
 
 ## 5. How often the behaviours might be mentioned (trigger words)
 
-Share of eligible reviews containing at least one trigger word from `docs/taxonomy.json`. This is an **upper bound**: many hits are false (e.g. "gold members boarded first").
+Share of eligible reviews containing at least one trigger word from `docs/definitions/taxonomy.json`. This is an **upper bound**: many hits are false (e.g. "gold members boarded first").
 
 | Behaviour | Reviews with a trigger word | Share |
 |---|---|---|

@@ -1,6 +1,6 @@
 # mistakes.md: where the agent went wrong
 
-*Renamed on 2026-12-01: `writeup.md` → `analysis.md`, `src/run_overnight.sh` → `src/run_model_pipeline.sh`. Older entries keep the names of their time.*
+*Renamed and moved on 2026-12-01: `writeup.md` → `analysis.md`, `src/run_overnight.sh` → `src/run_model_pipeline.sh`; `docs/` sorted into `definitions/`, `verification/` and `agent_briefs/` (with `src/prompts/second_coder.md`; `after_run_check.md` → `verification/model_run_check.md`, `fresh_rerun_brief.md` → `agent_briefs/blind_rerun.md`). Older entries keep the names of their time where they describe what happened then.*
 
 Each entry: what happened, the cause, how it was caught, the fix, the lesson, and whether a new rule is needed. Since 2026-11-19 entries are written with the skill `log-mistake` (`.claude/skills/log-mistake/SKILL.md`), which fixes this format.
 
@@ -20,9 +20,9 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M9 run killed by an app restart | 11 | `long-model-run` | M9: diagnosis from power log and process times, resume from cache |
 | M11, M13, M16 a description that didn't match the code, the logs or the history | 13 | `design-hand-check` (M11) | M13: every L3 prompt compared with its L2 prompt; M16: `git log -S` |
 | M12 a cached copy of the call log went stale in the UI | none (specific to a long-lived app) | | M12: a fresh client per test |
-| M14 a re-run of the same script reproduced its bootstrap bug | 12 | `fresh-rerun` | M14: the blind re-run (`docs/run_twice.md` run B) |
+| M14 a re-run of the same script reproduced its bootstrap bug | 12 | `fresh-rerun` | M14: the blind re-run (`docs/verification/run_twice.md` run B) |
 | M15 a 3-hour model run started without asking | 8, and "Don't start long model runs unless the user asks" | `long-model-run` | M15: the run stopped, resumed from the cache overnight |
-| all (the reflection itself) | | `log-mistake` | M1–M17 |
+| all (the reflection itself) | | `log-mistake` | M1–M19 |
 
 ### The chain, skill by skill (2026-11-30)
 
@@ -72,8 +72,10 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 | M15 | A 3-hour run started without asking | C | user | the user's laptop busy for hours without consent |
 | M16 | Plan said a script drafted the airline table | B | agent (run twice, git history) | a wrong account of where data came from; the data itself was checked |
 | M17 | Reload banner showed on the first click only | A | user (hand check of the app) | the app's buttons still gave no visible feedback after the fix |
+| M18 | Airport match broke ties at random | A | agent (re-run after moving files) | one route could match the wrong airport; `02` not reproducible line for line |
+| M19 | OneDrive write timeout left a file empty (not an agent error) | E | the error (exit code) | an empty check file for hand check 3 |
 
-**Counts.** By type: A silent wrong result 5 (M3, M5, M8, M14, M17), C cost not weighed 3 (M4, M7, M15), E environment 3 (M2, M9, M12), B claim ≠ code 3 (M11, M13, M16), D format 2 (M6, M10), F crash 1 (M1). By who caught it: the agent's own checks 8 (M3, M5, M6, M8, M11, M12, M13, M16), the user 6 (M4, M7, M9, M10, M15, M17), an independent re-run 1 (M14), an error message 2 (M1, M2). The five silent wrong results were all caught by someone looking at the output (rule 7, the user's hand check of the app) or by independent code (rule 12); none by an error. The three cost mistakes were all caught by the user.
+**Counts.** By type: A silent wrong result 6 (M3, M5, M8, M14, M17, M18), C cost not weighed 3 (M4, M7, M15), E environment 4 (M2, M9, M12, M19), B claim ≠ code 3 (M11, M13, M16), D format 2 (M6, M10), F crash 1 (M1). By who caught it: the agent's own checks 9 (M3, M5, M6, M8, M11, M12, M13, M16, M18), the user 6 (M4, M7, M9, M10, M15, M17), an independent re-run 1 (M14), an error message 3 (M1, M2, M19). The six silent wrong results were all caught by someone looking at the output (rule 7, the user's hand check of the app) or by independent code (rule 12); none by an error. The three cost mistakes were all caught by the user.
 
 ---
 
@@ -154,13 +156,13 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 - **What happened.** In the airline business-model draft I wrote notes containing semicolons ("Irish flag carrier; sells itself as…"). The user's Excel uses `;` as the column separator (European setting) and saved the file that way. Two notes were cut off at the `;` (Aer Lingus, JetBlue), and the Aer Lingus row lost its `user_checked` value. The 30 business-model values were not affected.
 - **Cause.** I (Claude Code) wrote a file meant for hand-editing in Excel as a comma CSV, without thinking about the user's Excel locale, and put separator characters inside a text field.
 - **How it was caught.** Reading `data/raw/airline_business_model.csv` back failed with a parser error. Comparing it row by row with the draft showed the cut-off notes and the empty `user_checked`.
-- **Fix.** I left the raw file unchanged (AGENTS.md rule 1). Its format (`;`) and the gaps are documented in `data/README.md`. Code reads it with `sep=";"`. The user's statement that they agreed with all 30 rows is recorded in `docs/hand_checks.md`.
+- **Fix.** I left the raw file unchanged (AGENTS.md rule 1). Its format (`;`) and the gaps are documented in `data/README.md`. Code reads it with `sep=";"`. The user's statement that they agreed with all 30 rows is recorded in `docs/verification/hand_checks.md`.
 - **Lesson.** A file the user edits by hand should be an `.xlsx` (as the hand-label file already is), or at least contain no separator characters in text.
 - **New rule?** Proposed for the user: *"Files for the user to edit by hand are written as .xlsx, never as CSV."* Adopted 2026-11-19 as `AGENTS.md` rule 9.
 
 ## M7 (2026-11-18) Hand-label task designed without weighing the user's time
 
-- **What happened.** I (Claude Code) planned the verification of the behaviour labels as the user labelling 200 full reviews: about 31,000 words, which I estimated at 2–3 h in `docs/hand_checks.md`. When the user opened the file for the first time, they found it far too long to do carefully.
+- **What happened.** I (Claude Code) planned the verification of the behaviour labels as the user labelling 200 full reviews: about 31,000 words, which I estimated at 2–3 h in `docs/verification/hand_checks.md`. When the user opened the file for the first time, they found it far too long to do carefully.
 - **Cause.** I took the brief's "200 items you labelled yourself" as fixed and designed for rigour, without asking whether the effort fitted the user's time, or whether the model's own design (every found code comes with a verbatim quote) allowed a cheaper check. Same pattern as M4: defensible one step at a time, not weighed against the cost.
 - **How it was caught.** The user, when opening `handlabel_200.xlsx`.
 - **Fix.** A blind Claude second coder labels the 200 reviews. The user codes, blind and from short passages, every disagreement and 30 sampled agreements (`06_check_behaviour.py --build`, plan.md §5.3, §14). Estimated user time: 30–45 min. Cost: the truth now rests partly on agreement between two models; the checked agreements measure how often that fails.
@@ -226,8 +228,8 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 
 - **What happened.** In `src/09_compare.py` (written 2026-11-18, run 2026-11-20), I (Claude Code) paired each review's L2 and L3 answers for H5 with `pivot_table(index="raw_row")`. The cluster bootstrap resamples airlines with replacement; an airline drawn twice brings its reviews twice, with the same `raw_row`. `pivot_table` averaged the copies into one row, so in each resample the duplicated airlines' reviews counted once instead of twice. All eight H5 CIs were too narrow. The headline: MAE(L2) − MAE(L3) = −0.20 with CI [−0.41, −0.02] instead of **[−0.44, +0.06]**. The verdict (rejected) is the same, but the write-up, the UI and the interpretation said "the error grew" / "more detail made it worse", which the correct CI does not support. The point estimates were right; the other metrics don't pivot and were not affected.
 - **Cause.** I took `raw_row` as a unique key, which it is in the data but not inside a bootstrap resample, where whole clusters are copied. The renaming of duplicated airlines ("<airline>#<i>") that I had added for H4 was not carried into the H5 pairing. The function was correct on the full data, so every check on point estimates passed.
-- **How it was caught.** By the blind fresh-session re-run (plan.md §7.6, `docs/run_twice.md` run B): an independent session wrote its own analysis from `plan.md` and got the same −0.195 but a CI of [−0.437, +0.065]. `src/13_compare_rerun.py` flagged every H5 CI as different. I then ran the first run's code with the pairing keyed on review and resampled airline, and it reproduced the re-run's CI exactly. Neither my own trace of the headline numbers (`docs/numbers_traced.md`) nor the user's Excel recomputation could catch it: both checked point estimates, and the CIs were "reproduced" only by re-running the same script.
-- **Fix.** `09_compare.py` pairs on `["airline_name", "raw_row"]`. Rerun 2026-11-30: only the `h5_*` CIs and the H5 row changed; the comparison with the re-run now has 27 of 28 CIs the same (the last difference is a method choice in a secondary metric). Corrected: `writeup.md` §1.5 and §1.6, `docs/numbers_traced.md`, the UI's H5 texts (`src/10_app.py`, checked headless).
+- **How it was caught.** By the blind fresh-session re-run (plan.md §7.6, `docs/verification/run_twice.md` run B): an independent session wrote its own analysis from `plan.md` and got the same −0.195 but a CI of [−0.437, +0.065]. `src/13_compare_rerun.py` flagged every H5 CI as different. I then ran the first run's code with the pairing keyed on review and resampled airline, and it reproduced the re-run's CI exactly. Neither my own trace of the headline numbers (`docs/verification/numbers_traced.md`) nor the user's Excel recomputation could catch it: both checked point estimates, and the CIs were "reproduced" only by re-running the same script.
+- **Fix.** `09_compare.py` pairs on `["airline_name", "raw_row"]`. Rerun 2026-11-30: only the `h5_*` CIs and the H5 row changed; the comparison with the re-run now has 27 of 28 CIs the same (the last difference is a method choice in a secondary metric). Corrected: `writeup.md` §1.5 and §1.6, `docs/verification/numbers_traced.md`, the UI's H5 texts (`src/10_app.py`, checked headless).
 - **Lesson.** A re-run of the same code reproduces its bugs; only an independent implementation tests it. And a key that is unique in the data is not unique after resampling: any bootstrap that copies clusters must carry the copy's identity into every join, pivot and group-by.
 - **New rule?** *Every confidence interval in the write-up is reproduced once by code written independently of the script that made it (a fresh session or a separate short script), not only by re-running that script.* Adopted 2026-11-30 as AGENTS.md rule 12.
 
@@ -244,7 +246,7 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 
 - **What happened.** `plan.md` §8 says `04_sample.py` "draft[s] the airline business-model table" and lists `airline_business_model_draft.csv` as its output; `data/README.md` §7 lists the file under "Sample files (made by `src/04_sample.py`)". No script has ever written that file (`git log -S` finds it in no script). On 2026-11-12 I (Claude Code) wrote the 30 rows directly into `data/derived/`, from my own knowledge of the airlines, with a source URL and a confidence per row. This breaks the project rule that data is made by scripts, and the plan and data description described it wrongly for 18 days. The data itself is fine: the user checked all 30 rows against their sources and changed none (hand check Task 2), and the checked file is in `data/raw/`, where hand-made files belong.
 - **Cause.** I described the pipeline as it was meant to be (every file from a script) instead of as it was. The table needs judgement, not code, so writing it by hand was reasonable; saying a script made it was not.
-- **How it was caught.** By me, in the run twice (`docs/run_twice.md`, run A, step 4): `04` didn't write the file, and the git history showed that no script ever had.
+- **How it was caught.** By me, in the run twice (`docs/verification/run_twice.md`, run A, step 4): `04` didn't write the file, and the git history showed that no script ever had.
 - **Fix.** `plan.md` §8 and `data/README.md` §7 now say that the agent drafted the table by hand and the user checked it (`plan.md` §14 entry of 2026-11-30, with the user's OK).
 - **Lesson.** Third case of type B (M11, M13, M16): the agent states what seems natural about its own pipeline without looking. Where data came from is a claim like any other.
 - **New rule?** *Describe what code does, what was sent to a model, or where data came from only after reading the code or the log that shows it.* Adopted 2026-11-30 as `AGENTS.md` rule 13 (user's OK; proposed in M13 for a third case).
@@ -257,3 +259,21 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 - **Fix.** Two identical animations, alternated on every click (`flash0` / `flash1`), so the browser plays it again each time. Checked in the browser: five clicks in a row, Rerun and Clear cache mixed, each showed the banner with its animation running.
 - **Lesson.** Test an interaction the way a user uses it: twice in a row, not once from a clean start.
 - **New rule?** No: a UI-specific case; the user's hand check of the app (step 12a) is the check that caught it.
+
+## M18 (2026-12-01) The airport match broke ties at random, so `02` did not give the same file every time
+
+- **What happened.** In `src/02_add_haul.py` (written 2026-11-12), the matching rule M5 ("contains") picks the longest airport name inside a route's place name with `max(inner, key=len)`. When two names have the same length, the winner depends on the order of a Python set, which can change from one run to the next. On 2026-12-01, while re-running the scripts after the files in `docs/` were moved, `route_haul.csv` came out different from the committed file in one line, then in others. Three routes have such a tie. For two of them it only changes which name is shown ("brussels" or "zaventem" → BRU; "madeira" or "funchal" → FNC). For one it changes the airport: "bradley_airport" can match "airport" (La Crosse, 1,917 km to Orlando) instead of "bradley" (Hartford, 1,673 km), which happens to stay medium haul. The committed file had the right airport, by chance. I am not sure why run A and the fresh clone on 2026-11-30 reproduced the file exactly; with an order that changes between runs they could have differed too.
+- **Cause.** I (Claude Code) wrote "the longest key wins" and didn't think about ties, nor that `max` over an unordered collection is only as stable as that collection's order. The run twice checked that the output was the same, not why it was the same.
+- **How it was caught.** By me, when re-running `02` after the `docs/` reorganisation (to show that moving files changed nothing) and comparing with the committed file.
+- **Fix.** On a tie, the key that comes first in the place name wins (`min(inner, key=lambda x: (-len(x), padded.index(...)))`), usually the city: "bradley", "sapporo", "madeira". Ran `02` four times: identical every time. Compared with the committed file, only one label differs ("madeira" instead of "funchal", same airport and distance), and `03`, `04`, `07` and `09` give the same sample, prompts and results as before.
+- **Lesson.** Getting the same output twice is not proof that the code is deterministic; any choice among equals needs an explicit tie-break.
+- **New rule?** No: covered in spirit by rule 5 (fixed seeds) and rule 12 (independent checks). If it recurs, propose "every choice among equals has an explicit tie-break".
+
+## M19 (2026-12-01) OneDrive made a file write time out and left the file empty (not an agent error, logged for the record)
+
+- **What happened.** `src/03_describe.py` stopped with `TimeoutError: [Errno 60] Operation timed out` while writing `data/derived/task3_check.xlsx`, three times in a row, and left the file at 0 bytes. Writing a different .xlsx file in the same folder worked.
+- **Cause.** The project folder is synced by OneDrive; the file was most likely being synced while the script tried to overwrite it in place (as in M2 and M9). I am not sure of the exact mechanism.
+- **How it was caught.** By the script's exit code during the re-run after the `docs/` reorganisation; the printed output alone looked successful.
+- **Fix.** The file was restored from git. `03` now writes to a temporary file and swaps it in (`os.replace`); it then ran without error, and the file has the same cell values as before.
+- **Lesson.** Check exit codes, not printed output: the script printed its last success line before the write failed at file close.
+- **New rule?** No: covered by AGENTS.md rule 11 (pause OneDrive syncing for runs); a third OneDrive case after M2 and M9.

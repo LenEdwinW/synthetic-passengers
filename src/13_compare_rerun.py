@@ -1,6 +1,6 @@
 """13_compare_rerun.py: the first run (09_compare.py) vs. the blind fresh-session re-run (12_fresh_rerun.py).
 
-plan.md §7.6; skill fresh-rerun step 5; docs/run_twice.md (run B).
+plan.md §7.6; skill fresh-rerun step 5; docs/verification/run_twice.md (run B).
 
 Input   results/09_compare/metrics.csv, results/09_compare/hypotheses.csv        (first run)
         results/12_fresh_rerun/metrics.csv, results/12_fresh_rerun/hypotheses.csv (fresh re-run)

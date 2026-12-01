@@ -1,6 +1,6 @@
 """05_extract_behaviour.py: the local model reads each sampled review and codes 3 pre-flight behaviours.
 
-Input   data/derived/sample.csv, docs/taxonomy.json (frozen), docs/codebook.md (frozen)
+Input   data/derived/sample.csv, docs/definitions/taxonomy.json (frozen), docs/definitions/codebook.md (frozen)
 Output  data/derived/behaviour.csv                 raw_row, travel_party, loyalty_status,
                                                    airline_familiarity, status, attempts
         results/05_extract_behaviour/summary.csv   counts per code, invalid answers, seconds per call
@@ -16,7 +16,7 @@ Run from the project root:
 The user must not open behaviour.csv / behaviour_200.csv: the check sheet (06 --build) is blind.
 
 Method (plan.md §5.3):
-  - Instructions = sections 1 and 2 of docs/codebook.md, copied verbatim at run time, so the model
+  - Instructions = sections 1 and 2 of docs/definitions/codebook.md, copied verbatim at run time, so the model
     and the human labeller follow the same rules.
   - Output is forced into a JSON schema: for each trait an "evidence" quote, then a "code" from
     the taxonomy. Evidence rule (added 2026-11-12 after the 20-review test, mistakes.md M5):
@@ -42,8 +42,8 @@ from llm_log import LLM
 
 SAMPLE = Path("data/derived/sample.csv")
 KEY = Path("data/derived/handlabel_200_key.csv")
-TAXONOMY = Path("docs/taxonomy.json")
-CODEBOOK = Path("docs/codebook.md")
+TAXONOMY = Path("docs/definitions/taxonomy.json")
+CODEBOOK = Path("docs/definitions/codebook.md")
 OUT_CSV = Path("data/derived/behaviour.csv")
 OUT = Path("results/05_extract_behaviour")
 TRAITS = ["travel_party", "loyalty_status", "airline_familiarity"]
