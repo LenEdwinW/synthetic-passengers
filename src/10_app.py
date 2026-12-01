@@ -49,6 +49,7 @@ run_personas = importlib.import_module("08_run_personas")     # SCHEMA, TEMPERAT
 
 RES = Path("results/09_compare")
 PLACEBO = Path("results/11_placebo/summary.csv")
+MENTIONS = Path("results/14_check_placebo/mentions.csv")   # does the reason name the product (14_check_placebo.py)
 SAMPLE = Path("data/derived/sample.csv")
 PROMPTS = Path("data/derived/prompts.jsonl")
 SYNTH = Path("data/derived/synthetic.csv")
@@ -777,9 +778,10 @@ def why_tab(m, pairs, air, band, placebo):
     r = air.set_index("airline_name")
     above = int((air["mean_synthetic"] > air["mean_real"]).sum())
     pb = placebo.set_index("product") if placebo is not None else None
+    mn = pd.read_csv(MENTIONS).set_index("product") if MENTIONS.exists() else None
 
     st.markdown("<div class='kicker'>Why the twins fail</div>", unsafe_allow_html=True)
-    st.subheader("Nine reasons synthetic passengers don't work here")
+    st.subheader("Ten reasons synthetic passengers don't work here")
     st.markdown("<div class='banner'>The research on AI “respondents” names several reasons why they drift from real "
                 "people. Each card below gives one reason and <b>what this study shows about it</b>. The tag says how "
                 "sure that is: <span class='pill yes'>tested here</span> = a result of this study, "
@@ -820,6 +822,17 @@ def why_tab(m, pairs, air, band, placebo):
               "(sycophancy, Sharma et al. 2023).",
               f"the twins rate {est(m, 'bias_mean_diff'):+.2f} points higher than the real passengers (H1), and in the "
               f"placebo test {placebo_txt}", "yes"), "#eda100"),
+        ("📢", "Whatever you tell them becomes the story",
+         body("A model takes every sentence of its prompt as important: it can't tell a detail from what the trip "
+              "was really about. A real passenger whose flight was late would hardly mention a new logo; a twin, "
+              "told about it, makes it the reason for its rating.",
+              (f"in the placebo test, the twins' one-sentence reason named the product for free Wi-Fi in "
+               f"<b>{mn.loc['positive', 'mention_with']} of {mn.loc['positive', 'n']}</b>, for the €20 carry-on fee in "
+               f"<b>{mn.loc['negative', 'mention_with']} of {mn.loc['negative', 'n']}</b>, and even for a new logo on "
+               f"the headrests in <b>{mn.loc['neutral', 'mention_with']} of {mn.loc['neutral', 'n']}</b>; without the "
+               f"product, <b>{mn['mention_without'].sum()}</b> of {mn['n'].sum()} reasons named it. Counted by keyword "
+               "(<code>results/14_check_placebo/mentions.csv</code>); descriptive, not one of the hypotheses."
+               if mn is not None else "see the placebo test."), "maybe"), ORANGE),
         ("🌍", "A WEIRD view of the world",
          body("Most training text is English and Western, so models answer like <b>W</b>estern, <b>E</b>ducated, "
               "<b>I</b>ndustrialised, <b>R</b>ich and <b>D</b>emocratic people (Atari et al. 2023). Their picture of "

@@ -17,7 +17,7 @@ uv run streamlit run src/10_app.py
 | Tab | What you can do |
 |---|---|
 | 📊 **Results** | explore real vs. synthetic passengers in interactive charts: the rating distributions, the segment gaps, all 30 airlines side by side, and every hypothesis with its verdict |
-| 🔍 **Why the twins fail** | nine reasons from the research literature, each tied to this study's own numbers and marked as tested, seen, or not tested |
+| 🔍 **Why the twins fail** | ten reasons, from the research literature and from this study, each tied to this study's own numbers and marked as tested, seen, or not tested |
 | 🧪 **Try a new product** | describe a product in one sentence (e.g. *"free high-speed Wi-Fi for the whole flight"*), pick which passengers should answer (airline, seat class, flight length, traveller type), and see how their twins' ratings and recommendations change, with a confidence interval, the real reviewers' ratings for scale, and a placebo benchmark; the answers can be downloaded as .xlsx |
 | ℹ️ **About the study** | the data, the method and the limitations in plain words |
 

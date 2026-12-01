@@ -12,7 +12,12 @@ script recomputes them WITHOUT using 11's code or its pairs.csv:
     a method that uses no resampling at all.
 Input   data/derived/model_calls.jsonl, results/11_placebo/summary.csv (only to compare against)
 Output  results/14_check_placebo/check.csv   per product: 11's value and this script's, for every number
-        results/14_check_placebo/report.md   the same in words
+        results/14_check_placebo/report.md   the same in words, plus the mention count below
+        results/14_check_placebo/mentions.csv        EXPLORATORY (added 2026-12-01 after the user's app check):
+                                                     how many twins name the product in their one-sentence reason,
+                                                     with it and without it
+        results/14_check_placebo/mentions_check.xlsx every reason with its keyword flag, to check the rule by hand
+                                                     (AGENTS.md rules 7 and 9)
 
 Run from the project root:  uv run python src/14_check_placebo.py
 """
@@ -27,6 +32,11 @@ from scipy import stats
 LOG = Path("data/derived/model_calls.jsonl")
 FIRST = Path("results/11_placebo/summary.csv")
 OUT = Path("results/14_check_placebo")
+MENTION = {  # name: keywords that mean a reason names the product (case-insensitive regex)
+    "neutral": r"logo|headrest",
+    "negative": r"\bfee\b|carry-?on|euro",
+    "positive": r"wi-?fi|internet",
+}
 PRODUCTS = {  # name: the sentence the product test appends (writeup.md §1.7)
     "neutral": "a new logo printed on the headrest covers.",
     "negative": "a fee of 20 euros for every carry-on bag.",
@@ -49,8 +59,17 @@ def main():
     print(f"[twins] reviews with a logged answer for all 3 products: {len(twins)}")
 
     first = pd.read_csv(FIRST).set_index("product")
-    rows = []
+    rows, mentions, sheet = [], [], []
     for name in PRODUCTS:
+        r_without = pd.Series([l2[i]["reason"] for i in twins])
+        r_with = pd.Series([with_[(name, i)]["reason"] for i in twins])
+        m_without = r_without.str.contains(MENTION[name], case=False, regex=True)
+        m_with = r_with.str.contains(MENTION[name], case=False, regex=True)
+        mentions.append({"product": name, "description": PRODUCTS[name].rstrip("."), "n": len(twins),
+                         "mention_with": int(m_with.sum()), "mention_without": int(m_without.sum())})
+        sheet += [{"product": name, "reason_without": a, "names_product_without": bool(x),
+                   "reason_with": b, "names_product_with": bool(y)}
+                  for a, x, b, y in zip(r_without, m_without, r_with, m_with)]
         d = pd.DataFrame([{"without": l2[i]["overall"], "with": with_[(name, i)]["overall"],
                            "rec_without": bool(l2[i]["recommended"]), "rec_with": bool(with_[(name, i)]["recommended"])}
                           for i in twins])
@@ -70,6 +89,9 @@ def main():
                      "recommend_14": f"{d.rec_without.mean():.0%} -> {d.rec_with.mean():.0%}"})
     res = pd.DataFrame(rows)
     res.to_csv(OUT / "check.csv", index=False)
+    men = pd.DataFrame(mentions)
+    men.to_csv(OUT / "mentions.csv", index=False)
+    pd.DataFrame(sheet).to_excel(OUT / "mentions_check.xlsx", index=False)
     md = ["# Independent check of the placebo test (rule 12)", "",
           "Made by `src/14_check_placebo.py` from the raw model log, without `11_placebo.py`'s code or `pairs.csv`. "
           "Bootstrap = own percentile bootstrap over the twins (2,000, seed 20595); t = paired t interval.", "",
@@ -78,6 +100,10 @@ def main():
     md += [f"| {r.product} | {r.n} | {r.mean_change_11:+.2f} / {r.mean_change_14:+.2f} | {r.ci_11} | {r.ci_14_bootstrap} | "
            f"{r.ci_14_t} | {r.up_same_down_11} / {r.up_same_down_14} | {r.recommend_11} / {r.recommend_14} |"
            for r in res.itertuples()]
+    md += ["", "## EXPLORATORY: does the twin's reason name the product? (added 2026-12-01)", "",
+           "Keyword rule per product (`MENTION` in the script); every reason and its flag is in `mentions_check.xlsx`.", "",
+           "| Product | n | Reason names it, with the product | … without it (baseline) |", "|---|---|---|---|"]
+    md += [f"| {r.product} ({r.description}) | {r.n} | {r.mention_with} | {r.mention_without} |" for r in men.itertuples()]
     (OUT / "report.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
