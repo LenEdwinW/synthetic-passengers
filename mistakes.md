@@ -20,7 +20,7 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 | M12 a cached copy of the call log went stale in the UI | none (specific to a long-lived app) | | M12: a fresh client per test |
 | M14 a re-run of the same script reproduced its bootstrap bug | 12 | `fresh-rerun` | M14: the blind re-run (`docs/run_twice.md` run B) |
 | M15 a 3-hour model run started without asking | 8, and "Don't start long model runs unless the user asks" | `long-model-run` | M15: the run stopped, resumed from the cache overnight |
-| all (the reflection itself) | | `log-mistake` | M1–M16 |
+| all (the reflection itself) | | `log-mistake` | M1–M17 |
 
 ### The chain, skill by skill (2026-11-30)
 
@@ -69,8 +69,9 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 | M14 | H5 bootstrap merged duplicated airlines | A | independent re-run (fresh session) | "the error grew" claimed on a too-narrow CI |
 | M15 | A 3-hour run started without asking | C | user | the user's laptop busy for hours without consent |
 | M16 | Plan said a script drafted the airline table | B | agent (run twice, git history) | a wrong account of where data came from; the data itself was checked |
+| M17 | Reload banner showed on the first click only | A | user (hand check of the app) | the app's buttons still gave no visible feedback after the fix |
 
-**Counts.** By type: A silent wrong result 4 (M3, M5, M8, M14), C cost not weighed 3 (M4, M7, M15), E environment 3 (M2, M9, M12), B claim ≠ code 3 (M11, M13, M16), D format 2 (M6, M10), F crash 1 (M1). By who caught it: the agent's own checks 8 (M3, M5, M6, M8, M11, M12, M13, M16), the user 5 (M4, M7, M9, M10, M15), an independent re-run 1 (M14), an error message 2 (M1, M2). The four silent wrong results were all caught by a check that looked at the output (rule 7) or by independent code (rule 12); none by an error. The three cost mistakes were all caught by the user.
+**Counts.** By type: A silent wrong result 5 (M3, M5, M8, M14, M17), C cost not weighed 3 (M4, M7, M15), E environment 3 (M2, M9, M12), B claim ≠ code 3 (M11, M13, M16), D format 2 (M6, M10), F crash 1 (M1). By who caught it: the agent's own checks 8 (M3, M5, M6, M8, M11, M12, M13, M16), the user 6 (M4, M7, M9, M10, M15, M17), an independent re-run 1 (M14), an error message 2 (M1, M2). The five silent wrong results were all caught by someone looking at the output (rule 7, the user's hand check of the app) or by independent code (rule 12); none by an error. The three cost mistakes were all caught by the user.
 
 ---
 
@@ -245,3 +246,12 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 - **Fix.** `plan.md` §8 and `data/README.md` §7 now say that the agent drafted the table by hand and the user checked it (`plan.md` §14 entry of 2026-11-30, with the user's OK).
 - **Lesson.** Third case of type B (M11, M13, M16): the agent states what seems natural about its own pipeline without looking. Where data came from is a claim like any other.
 - **New rule?** *Describe what code does, what was sent to a model, or where data came from only after reading the code or the log that shows it.* Adopted 2026-11-30 as `AGENTS.md` rule 13 (user's OK; proposed in M13 for a third case).
+
+## M17 (2026-12-01) The new reload banner showed on the first click only
+
+- **What happened.** On 2026-12-01 I (Claude Code) added a banner that slides in and fades out when the user presses Rerun or Clear cache in the app (`src/10_app.py`), after the user's hand check found that these buttons gave no visible feedback. It worked on the first click only: from the second click on, nothing appeared, so the fix for "nothing visibly happens" still left nothing visibly happening.
+- **Cause.** Streamlit reuses the same page element when the banner is drawn again, and a CSS animation that has finished doesn't restart when only its text changes; the element stayed at the end state, invisible. I tested one click and the auto-reload once, each from a fresh page, never the same button twice in a row.
+- **How it was caught.** By the user, in the hand check of the app (todo step 12a). I then confirmed it in the browser: after the second click the element's animation was "finished", opacity 0.
+- **Fix.** Two identical animations, alternated on every click (`flash0` / `flash1`), so the browser plays it again each time. Checked in the browser: five clicks in a row, Rerun and Clear cache mixed, each showed the banner with its animation running.
+- **Lesson.** Test an interaction the way a user uses it: twice in a row, not once from a clean start.
+- **New rule?** No: a UI-specific case; the user's hand check of the app (step 12a) is the check that caught it.

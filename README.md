@@ -33,7 +33,7 @@ uv run streamlit run src/10_app.py
 |---|---|---|
 | 🤖 **Code of the agents** | [`src/`](src/), [`AGENTS.md`](AGENTS.md), [`.claude/skills/`](.claude/skills/) | the pipeline, the agents inside it, and the instructions and skills of the coding agent ([§ The agents](#-the-agents)) |
 | 📊 **Analysis** | [`writeup.md`](writeup.md) §1 | question, theory, data, method, results, interpretation, limitations |
-| 🐞 **Error analysis** | [`mistakes.md`](mistakes.md) | 16 agent mistakes: what happened, why, how each was caught, the fix, the lesson; error types and who caught what at the top |
+| 🐞 **Error analysis** | [`mistakes.md`](mistakes.md) | 17 agent mistakes: what happened, why, how each was caught, the fix, the lesson; error types and who caught what at the top |
 | 💭 **Reflection** (one page) | [`reflection.md`](reflection.md) | what I learned: what I did, how, why, and how it connects |
 | ✅ **Verification** | [`writeup.md`](writeup.md) §3, [`docs/`](docs/) | hand checks, numbers traced, the analysis run twice, the blind fresh-session re-run |
 | 📐 **Plan** | [`plan.md`](plan.md) | hypotheses and the results that would reject them, fixed **before** any model answer; decision log |
@@ -122,7 +122,7 @@ my-analysis/
 ├── plan.md              📐 question, hypotheses, rejection rules (fixed before any model answer), design, decision log
 ├── writeup.md           📊 the report: analysis (§1) and verification (§3); §2 points to the reflection
 ├── reflection.md        💭 the one-page reflection
-├── mistakes.md          🐞 error analysis: 16 agent mistakes, error types, mistake → rule → skill
+├── mistakes.md          🐞 error analysis: 17 agent mistakes, error types, mistake → rule → skill
 ├── AGENTS.md            📜 the instruction file for any AI agent (CLAUDE.md only imports it)
 ├── CLAUDE.md               one line: @AGENTS.md
 ├── .claude/skills/      🧰 six skills, one SKILL.md each

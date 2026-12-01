@@ -25,7 +25,7 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 
 `todo.md` (root, temporary) is the ordered road to the hand-in (**Sun 6 Dec 2026, 23:59**). Done on 30 Nov: steps 5–11, all committed.
 - Run twice (`docs/run_twice.md`): run A step by step, 70 of 70 files identical; run B = a blind fresh session (`src/12_fresh_rerun.py`), 27 of 28 estimates and all verdicts the same. It found a bug in the H5 CIs (M14, fixed: [−0.44, +0.06]; "the error grew" removed everywhere).
-- `mistakes.md`: M1–M16, error types A–F, the chain mistake → rule → skill; new AGENTS.md rules 12 (CIs by independent code) and 13 (describe code and data origins only from the code or log).
+- `mistakes.md`: M1–M17, error types A–F, the chain mistake → rule → skill; new AGENTS.md rules 12 (CIs by independent code) and 13 (describe code and data origins only from the code or log).
 - Data committed (byte for byte, `.gitattributes`), except `reviews_clean.csv` (rebuilt by `01`); a fresh clone reproduces every result.
 - README rewritten (no results; the app featured); `writeup.md` draft 2 (analysis + verification); `reflection.md` drafted.
 
@@ -59,7 +59,7 @@ Four tabs, redesigned 2026-11-20 at your request (interactive Altair charts, col
 ## Rules that are easy to forget
 
 - `plan.md` changes only for real design changes, and only after asking.
-- Log your own mistakes (M1–M16 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
+- Log your own mistakes (M1–M17 so far) with `log-mistake`; `mistakes.md` starts with the table "From mistakes to rules and skills": keep it current.
 - Every file the user opens in Excel is `.xlsx` with only the needed columns, never CSV (rule 9); anything the user made by hand goes into `data/raw/` (no version history in `data/derived/`).
 - Long runs: macOS Terminal app, OneDrive paused (rule 11).
 - Commit and push straight to `main`.
