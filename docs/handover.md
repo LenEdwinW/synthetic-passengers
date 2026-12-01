@@ -1,4 +1,4 @@
-# Handover (updated 2026-11-30, evening; written with the skill `handover`)
+# Handover (updated 2026-12-01; written with the skill `handover`)
 
 For a new chat: read `AGENTS.md` (the single instruction file; `CLAUDE.md` only imports it) and `plan.md` first. This file is the current state and the road to the hand-in.
 
@@ -29,15 +29,15 @@ First results (`results/09_compare/hypotheses.csv`, not yet read with the user):
 - Data committed (byte for byte, `.gitattributes`), except `reviews_clean.csv` (rebuilt by `01`); a fresh clone reproduces every result.
 - README rewritten (no results; the app featured); `writeup.md` draft 2 (analysis + verification); `reflection.md` drafted.
 
-## What the user does next (planned Tue 1 Dec)
+## What the user does next
 
 1. Step 12: rewrite `reflection.md` in your own voice against the syllabus reflection points; add Galiani, López & Sosa (2026)'s full reference; read `writeup.md`.
-2. Step 12a: check the app by hand (all four tabs, one product test, the download); report bugs.
+2. ~~Step 12a~~ done 1 Dec: app findings fixed (banner for Rerun / Clear cache, Auto-refresh explained, M17), new finding documented (the twins make any product their reason: write-up §1.7, tenth card in the app).
 3. Give the professor access to the private repo.
 
 ## What the agent does next
 
-1. Fix any app bugs from 12a; check the reflection against the syllabus points if sent.
+1. Check the reflection against the syllabus points if the user sends them.
 2. Step 13 (requirements check against the brief and the email), then step 14 with the user (read-through, delete `todo.md`, zip, Blackboard).
 
 ## The UI (`src/10_app.py`, optional, plan.md §9 and §14 2026-11-20)
