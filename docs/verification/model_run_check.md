@@ -1,6 +1,6 @@
 # model_run_check.md: checks of the overnight run before anyone reads the results
 
-Skill `long-model-run`, "After it finished". Run: `src/run_overnight.sh`, started 2026-11-19 22:31 in the macOS Terminal app, finished 2026-11-20 02:23 (log `data/derived/logs/overnight_20261119_2231.log`). Checked by the agent on 2026-11-20.
+Skill `long-model-run`, "After it finished". Run: `src/run_overnight.sh` (since 1 Dec `src/run_model_pipeline.sh`), started 2026-11-19 22:31 in the macOS Terminal app, finished 2026-11-20 02:23 (log `data/derived/logs/overnight_20261119_2231.log`). Checked by the agent on 2026-11-20.
 
 ## 1. Log, end to end
 

@@ -54,7 +54,7 @@ Plus 🖥️ the **app**, [`src/10_app.py`](src/10_app.py) (see the top of this 
 
 **1. The coding agent: Claude Code**, which wrote and ran this project with the user. What makes it behave the same way in every session:
 - 📜 [`AGENTS.md`](AGENTS.md): the single instruction file, loaded at the start of every session (`CLAUDE.md` only imports it). 13 rules: the brief's six starter rules, and rules 7–13, each added after a logged mistake.
-- 🧰 [`.claude/skills/`](.claude/skills/): six skills, loaded only when their task comes up (`log-mistake`, `trace-number`, `design-hand-check`, `long-model-run`, `fresh-rerun`, `handover`). Each names at its top the mistake or requirement it grew from; the chain mistake → rule → skill is in [`mistakes.md`](mistakes.md). OpenCode reads `.claude/skills/` too.
+- 🧰 [`.claude/skills/`](.claude/skills/): five skills, loaded only when their task comes up (`log-mistake`, `trace-number`, `design-hand-check`, `long-model-run`, `fresh-rerun`). Each names at its top the mistake or requirement it grew from; the chain mistake → rule → skill is in [`mistakes.md`](mistakes.md). OpenCode reads `.claude/skills/` too.
 
 **2. The agents inside the code.** Each is a model with one job, fixed instructions and a fixed output format; every call is logged and cached by [`src/llm_log.py`](src/llm_log.py) (prompt, answer, model, digest, seed, temperature).
 
@@ -134,7 +134,7 @@ my-analysis/
 ├── mistakes.md          🐞 error analysis: 19 agent mistakes, error types, mistake → rule → skill
 ├── AGENTS.md            📜 the instruction file for any AI agent (CLAUDE.md only imports it)
 ├── CLAUDE.md               one line: @AGENTS.md
-├── .claude/skills/      🧰 six skills, one SKILL.md each
+├── .claude/skills/      🧰 five skills, one SKILL.md each
 │
 ├── docs/                ✍️ written by hand (with the agent)
 │   ├── definitions/        read by the scripts and the agents (frozen v1.0, moved here unchanged on 1 Dec)
@@ -145,10 +145,9 @@ my-analysis/
 │   │   ├── numbers_traced.md  every headline number: file, script, independent recomputation
 │   │   ├── run_twice.md       the analysis run twice (step by step, and by an agent alone) + choices made without asking
 │   │   └── model_run_check.md checks of the overnight model run (log, invalid answers, leaks, 10 calls read)
-│   ├── agent_briefs/       the instructions given to the two Claude sub-agents, exactly as they got them
-│   │   ├── second_coder.md    the blind second coder (200 check reviews)
-│   │   └── blind_rerun.md     the blind fresh-session re-run of the analysis
-│   └── handover.md         the agent's memory between chats (removed at hand-in)
+│   └── agent_briefs/       the instructions given to the two Claude sub-agents, exactly as they got them
+│       ├── second_coder.md    the blind second coder (200 check reviews)
+│       └── blind_rerun.md     the blind fresh-session re-run of the analysis
 │
 ├── data/
 │   ├── README.md           every file and column, the cleaning rules, and the ontology (things, relations, rules)

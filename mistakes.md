@@ -35,7 +35,7 @@ The pattern is **mistake → rule → skill**: a logged mistake shows what went 
 | `log-mistake` | the brief's `mistakes.md`; format first done by hand in M1–M8 | — | error types A–F (lecture 12) |
 | `trace-number` | the brief's starter rule 3; `plan.md` §7.5 | 3 | M14 → 12 (CIs by independent code) |
 | `fresh-rerun` | the brief's fresh-session re-run; `plan.md` §7.6 | — | M14 → 12, found by its own first use |
-| `handover` | the user's wish to continue in a new chat (context lost on compaction) | — | M16 → 13 (facts from files) |
+| `handover` (removed at hand-in, 2026-12-02, with `docs/handover.md`; both in the git history) | the user's wish to continue in a new chat (context lost on compaction) | — | M16 → 13 (facts from files) |
 
 So two skills grew directly out of mistakes, three out of requirements of the brief, and one out of a need of the user; but **every skill was changed by at least one later mistake**. And the loop also runs the other way: `fresh-rerun`, used for the first time, *found* a mistake (M14), which became rule 12, which changed `trace-number`.
 

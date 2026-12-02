@@ -8,7 +8,7 @@ Course 20595 Business Analytics (Bocconi), "Individual AI Project" (brief: `../I
 
 Brief idea 12, "Synthetic customers": LLM personas, digital twins of real Skytrax reviewers, rate their flights, and the answers are compared with the real reviews. `plan.md` v0.4 is the lean scope (H1–H5); don't add scope back without asking. Local model `llama3.1:8b` via Ollama. Deadline: **Sun 6 Dec 2026, 23:59**; hand-in = one GitHub repo (code of the agents, README, error analysis, one-page reflection), its link and a zip on Blackboard.
 
-**New chat? Read `docs/handover.md` first**: the current state, the professor's answers, and the next steps. `README.md` is the map of every file; keep it current when adding one.
+`README.md` is the map of every file; keep it current when adding one.
 
 ## Layout and pipeline
 
@@ -66,7 +66,6 @@ Repeatable procedures, one Markdown file each, in `.claude/skills/<name>/SKILL.m
 | `design-hand-check` | the user is to check something by hand |
 | `long-model-run` | a model run will take longer than ~15 minutes |
 | `fresh-rerun` | the brief's fresh-session re-run, or any independent replication |
-| `handover` | a work session ends, or the user says they will continue in a new chat |
 
 ## Working with this user
 

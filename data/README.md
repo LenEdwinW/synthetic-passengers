@@ -176,7 +176,7 @@ The agent drafted one row per sampled airline with a Wikipedia source; the user 
 ## 6. Files made by the overnight run
 
 - `data/raw/check_sheet_done.xlsx`: the user's filled blind check sheet (109 items, done 2026-11-18). Original data, so it lives in `raw/`.
-- `data/derived/behaviour.csv` (05), `prompts.jsonl` (07), `synthetic.csv` (08); log in `data/derived/logs/` (`src/run_overnight.sh`).
+- `data/derived/behaviour.csv` (05), `prompts.jsonl` (07), `synthetic.csv` (08); log in `data/derived/logs/` (`src/run_model_pipeline.sh`).
 
 ## 7. Sample files (made by `src/04_sample.py`)
 
