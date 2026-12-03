@@ -8,7 +8,7 @@ Open the CSV and xlsx files in Excel. The data files are in `data/derived/` and 
 
 ## Task 1: Blind check of the behaviour labels (~30–45 min)
 
-*Changed 2026-11-18 (plan.md §5.3, §14; mistakes.md M7). The old task, labelling all 200 full reviews (~2–3 h), is dropped; `handlabel_200.xlsx` is no longer used.*
+*Changed 2026-11-18 (plan.md §5.3, §12; mistakes.md M7). The old task, labelling all 200 full reviews (~2–3 h), is dropped; `handlabel_200.xlsx` is no longer used.*
 
 **File:** `data/derived/check_sheet.xlsx` (made by `06_check_behaviour.py --build`; the blank sheet is not kept, the filled copy is `data/raw/check_sheet_done.xlsx`, which `06` scores)
 **Rules:** `docs/definitions/codebook.md` sections 1 and 2. Keep them open.

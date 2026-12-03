@@ -50,7 +50,7 @@ TRAITS = ["travel_party", "loyalty_status", "airline_familiarity"]
 PURPOSE = "behaviour_extraction_v4_gated"
 
 # Broad cue words per trait (whole words, case-insensitive). Fixed 2026-11-12 before any
-# comparison with the check labels; any later change is logged in plan.md §14.
+# comparison with the check labels; any later change is logged in plan.md §12.
 CUES = {
     "travel_party": ["child", "children", "kid", "kids", "son", "sons", "daughter", "daughters", "baby",
                      "infant", "toddler", "family", "wife", "husband", "partner", "spouse", "boyfriend",

@@ -29,7 +29,7 @@ Before the re-run, the helper compared the first run with itself: 0 files not id
 
 ## Choices the agent made without asking (brief: "a list of the choices the agent made without asking you")
 
-Drafted by the agent on 2026-11-30 from the scripts, by comparing them with `plan.md` (§3, §5, §6, §10). Choices `plan.md` fixes, or that the user approved (§14), are not listed. **To be checked by the user.**
+Drafted by the agent on 2026-11-30 from the scripts, by comparing them with `plan.md` (§3, §5, §6, §10). Choices `plan.md` fixes, or that the user approved (§12), are not listed. **To be checked by the user.**
 
 | # | Choice | Where | Effect, if any |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Drafted by the agent on 2026-11-30 from the scripts, by comparing them with `pla
 | 3 | "Eligible" also requires a non-empty review text (needed for the extraction) | `03`, `04` | 64,540 → 61,927 |
 | 4 | Stratified sampling with proportional allocation by largest remainder | `04_sample.py` | each airline's 100 keep its seat × traveller mix |
 | 5 | The cue-word lists of the cue gate, chosen broad "for recall" | `05_extract_behaviour.py` | 1,179 of 3,000 reviews never sent; misses measured on the random half |
-| 6 | Evidence rule details: quote ≥ 3 words, ≤ 12 words in the prompt, must contain a cue word; one retry, then `invalid` | `05_extract_behaviour.py` | method v4 was approved as a whole (§14), these thresholds not one by one |
+| 6 | Evidence rule details: quote ≥ 3 words, ≤ 12 words in the prompt, must contain a cue word; one retry, then `invalid` | `05_extract_behaviour.py` | method v4 was approved as a whole (§12), these thresholds not one by one |
 | 7 | Check sheet: 5 checked agreements per trait and kind; passage = quoted sentence ± 1 | `06_check_behaviour.py` | 27 checked agreements, 4 overturned |
 | 8 | Persona wording: the system prompt ("writing your review on the Skytrax website"), the sentence per trait, reason asked before the rating | `07_make_personas.py` | see todo step 4 |
 | 9 | Aircraft only if the free-text field names a type (regex) | `07_make_personas.py` | 1,447 of 3,000 L2 prompts name an aircraft |

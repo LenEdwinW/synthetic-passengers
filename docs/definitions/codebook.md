@@ -1,6 +1,6 @@
 # codebook.md: how to label pre-flight behaviours in a review
 
-**Version 1.0, FROZEN on 2026-11-12** together with `docs/taxonomy.json`, before any model label was seen (plan.md §5.3). Sections 1 and 2 (the rules) have not changed since. Sections 3 and 4 were rewritten on 2026-11-18, when the checking procedure changed (plan.md §14). Every change is logged in plan.md §14 with the reason.
+**Version 1.0, FROZEN on 2026-11-12** together with `docs/taxonomy.json`, before any model label was seen (plan.md §5.3). Sections 1 and 2 (the rules) have not changed since. Sections 3 and 4 were rewritten on 2026-11-18, when the checking procedure changed (plan.md §12). Every change is logged in plan.md §12 with the reason.
 
 This codebook covers the **3 extracted behaviours** in `docs/taxonomy.json`. Sections 1 and 2 are used three ways, word for word:
 1. the **instructions in the extraction prompt** of the local model (`05_extract_behaviour.py` copies them at run time),

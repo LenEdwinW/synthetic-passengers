@@ -74,7 +74,7 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
   - It answers in JSON, and each value is checked against the taxonomy. An invalid answer is retried once; if it is still invalid, it is stored as `invalid` and counted, never fixed by hand.
 - **L3 persona** = L2 + the traits found. It is generated **only for the trait subset**: reviews with at least one trait other than `not_mentioned`. For all other reviews, L3 would be identical to L2. The size of the trait subset is reported, and is itself a finding: how much persona detail public reviews contain.
 - **Check set (verification).** **200 reviews**: **100 random** + **100 enriched** (reviews containing a trigger word from the taxonomy, because behaviours are rare: ~6% mention children, ~2% a status tier).
-  - *Changed 2026-11-18 (§14):* instead of the user labelling all 200 full reviews (~31,000 words, 2–3 h), two coders label them independently: the local model and a **blind Claude second coder** (prompt `docs/agent_briefs/second_coder.md`, codebook §1–2 only, no access to model labels).
+  - *Changed 2026-11-18 (§12):* instead of the user labelling all 200 full reviews (~31,000 words, 2–3 h), two coders label them independently: the local model and a **blind Claude second coder** (prompt `docs/agent_briefs/second_coder.md`, codebook §1–2 only, no access to model labels).
   - The user then codes, **blind** (a short passage and the question only, not which coder said what), **every disagreement** plus a check sample of **agreements** (5 per trait on a found trait, 5 per trait on `not_mentioned` in reviews with a trigger word). Sheet: `data/derived/check_sheet.xlsx` from `06_check_behaviour.py --build`.
   - Truth = the user's code where checked, otherwise the code both coders agreed on. The overturn rate of the checked agreements is reported, because errors both models share are only caught there.
   - Accuracy and Cohen's κ of the model vs. truth are reported per trait, separately for each half. A trait with κ < 0.6 on the enriched half is dropped from L3 (confirmed 2026-11-18, before the check was scored).
@@ -188,7 +188,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 
 ---
 
-## 14. Decision log
+## 12. Decision log
 
 | Date | Decision | By |
 |---|---|---|
@@ -212,6 +212,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | 2026-11-18 | Temperature 0.8; κ ≥ 0.6 to keep a trait (fixed before the check was scored); verdict thresholds ρ 0.7 / MAE 0.5 / H4 ρ 0.5 confirmed before any full-run persona answer | User |
 | 2026-11-30 | §8 corrected: the airline business-model table was drafted by hand, not by `04_sample.py` (mistakes.md M16); no design change | User |
 | 2026-12-01 | Repo clean-up, no design change: `docs/` sorted into `definitions/` (taxonomy.json and codebook.md, moved unchanged, byte for byte; their text keeps the old paths, as frozen), `verification/` and `agent_briefs/`; `writeup.md` → `analysis.md`; `run_overnight.sh` → `run_model_pipeline.sh`; `reviews_clean.csv` committed; the pilot test folder of `09` removed | User |
+| 2026-12-03 | plan.md made readable for an outside reader (course references, instructor feedback, timeline and open decisions removed; sources checked, references added); the decision log renumbered §14 → §12, and the pointers to it updated in every file, including the frozen `taxonomy.json` and `codebook.md` (text of the pointers only; no category, code or rule changed, and the extraction prompt, built from codebook §1–2 and the codes, is unchanged) | User |
 
 ---
 

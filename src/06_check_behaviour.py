@@ -1,6 +1,6 @@
 """06_check_behaviour.py: checks the model's behaviour labels on the 200 check reviews (plan.md §5.3, §7.3).
 
-Method (changed 2026-11-18, plan.md §14; replaces the user labelling all 200 full reviews):
+Method (changed 2026-11-18, plan.md §12; replaces the user labelling all 200 full reviews):
   1. Two coders label the 200 reviews independently: the local model (05_extract_behaviour.py --handlabel)
      and a blind Claude second coder (prompt: docs/agent_briefs/second_coder.md).
   2. --build writes a blind check sheet for the user. It contains, for each (review, trait):

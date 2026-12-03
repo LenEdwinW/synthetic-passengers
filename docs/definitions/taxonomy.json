@@ -2,12 +2,12 @@
   "_meta": {
     "name": "docs/taxonomy.json: every category used in the project (plan.md §5)",
     "version": "1.0",
-    "status": "FROZEN on 2026-11-12, before any model label was seen. Any change must be logged in plan.md §14 and forces a re-run of the extraction.",
+    "status": "FROZEN on 2026-11-12, before any model label was seen. Any change must be logged in plan.md §12 and forces a re-run of the extraction.",
     "created_on": "2026-11-12",
     "frozen_on": "2026-11-12",
     "rules": [
       "This file is the single source of truth for category codes. Prompts, validators, hand labels and UI dropdowns read it; they never hard-code codes.",
-      "Codes are lower_snake_case and never renamed after freezing. A change after freezing is logged in plan.md §14 and forces a re-run of the extraction.",
+      "Codes are lower_snake_case and never renamed after freezing. A change after freezing is logged in plan.md §12 and forces a re-run of the extraction.",
       "docs/codebook.md gives the human labelling rules for the 'extracted' variables and uses exactly these codes.",
       "'invalid' is reserved: it is never offered to a model or labeller. It marks a model answer that was still outside the allowed codes after one retry (plan.md §5.3).",
       "'prompt_text' is the exact wording used when a value is shown to a persona. null means the value is not shown (the trait is left out of the prompt).",
