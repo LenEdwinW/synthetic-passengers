@@ -8,7 +8,7 @@
 
 ## 🖥️ The app: try a new product on the synthetic passengers
 
-The project comes with an interactive app (Streamlit). Start it with **one command** and it opens in your browser:
+An interactive app (Streamlit) opens in your browser with **one command**:
 
 ```bash
 uv run streamlit run src/10_app.py
@@ -16,14 +16,16 @@ uv run streamlit run src/10_app.py
 
 | Tab | What you can do |
 |---|---|
-| 📊 **Results** | explore real vs. synthetic passengers in interactive charts: the rating distributions, the segment gaps, all 30 airlines side by side, and every hypothesis with its verdict |
-| 🔍 **Why the twins fail** | ten reasons, from the research literature and from this study, each tied to this study's own numbers and marked as tested, seen, or not tested |
-| 🧪 **Try a new product** | describe a product in one sentence (e.g. *"free high-speed Wi-Fi for the whole flight"*), pick which passengers should answer (airline, seat class, flight length, traveller type), and see how their twins' ratings and recommendations change, with a confidence interval, the real reviewers' ratings for scale, and a placebo benchmark; the answers can be downloaded as .xlsx |
+| 📊 **Results** | real vs. synthetic passengers in interactive charts: rating distributions, segment gaps, all 30 airlines, every hypothesis with its verdict |
+| 🔍 **Why the twins fail** | ten reasons, from the literature and this study, each tied to this study's numbers |
+| 🧪 **Try a new product** | describe a product in one sentence (e.g. *"free high-speed Wi-Fi for the whole flight"*), pick the passengers, and see how their twins' ratings and recommendations change, with a confidence interval and a placebo benchmark |
 | ℹ️ **About the study** | the data, the method and the limitations in plain words |
 
-**How the product test works:** each twin has already answered once *without* the product. It is asked again with one added sentence, *"On this flight, the airline offered something new: …"*, with the same prompt and the same random seed otherwise, so the change in its answer comes from that sentence alone. A placebo check (`src/11_placebo.py`) tests whether the twins react to *what* the product is or just to hearing about something new. At least 30 twins are asked, because single answers are noisy.
+**How the product test works:** each twin is asked again with one added sentence about the product, same prompt and seed otherwise, so the change comes from that sentence alone. At least 30 twins are asked, because single answers are noisy.
 
-**Needs:** the 📊, 🔍 and ℹ️ tabs work right after `uv sync`; the 🧪 product test also needs [Ollama](https://ollama.com) running with `llama3.1:8b` (30 twins take about 3–4 minutes on a laptop). The toolbar has a light/dark switch. Code: [`src/10_app.py`](src/10_app.py).
+**Needs:** 📊, 🔍 and ℹ️ work right after `uv sync`; 🧪 also needs [Ollama](https://ollama.com) with `llama3.1:8b` (30 twins take about 3–4 minutes). Code: [`src/10_app.py`](src/10_app.py).
+
+📊 **Where are the results?** In the app's Results tab, written up in [`analysis.md`](analysis.md) §1.5, and as tables and figures in [`results/`](results/) (one folder per script; the main ones in [`results/09_compare/`](results/09_compare/)).
 
 ---
 
