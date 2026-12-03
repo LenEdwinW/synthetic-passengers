@@ -34,6 +34,14 @@ An interactive app (Streamlit) opens in your browser with **one command**:
 uv run streamlit run src/10_app.py
 ```
 
+<p align="center"><img src="docs/screenshots/app_results.png" width="90%" alt="App: results overview"></p>
+
+<p align="center">
+  <img src="docs/screenshots/app_charts.png" width="49%" alt="App: twins answer the middle whatever the real passenger gave">
+  <img src="docs/screenshots/app_product_test.png" width="49%" alt="App: product test for free Wi-Fi against the placebo benchmark">
+</p>
+<p align="center"><img src="docs/screenshots/app_why.png" width="90%" alt="App: why the twins fail"></p>
+
 | Tab | What you can do |
 |---|---|
 | 📊 **Results** | real vs. synthetic passengers in interactive charts: rating distributions, segment gaps, all 30 airlines, every hypothesis with its verdict |
@@ -154,9 +162,10 @@ synthetic-passengers/
 │   │   ├── numbers_traced.md  every headline number: file, script, independent recomputation
 │   │   ├── run_twice.md       the analysis run twice (step by step, and by an agent alone) + choices made without asking
 │   │   └── model_run_check.md checks of the overnight model run (log, invalid answers, leaks, 10 calls read)
-│   └── agent_briefs/       the instructions given to the two Claude sub-agents, exactly as they got them
-│       ├── second_coder.md    the blind second coder (200 check reviews)
-│       └── blind_rerun.md     the blind fresh-session re-run of the analysis
+│   ├── agent_briefs/       the instructions given to the two Claude sub-agents, exactly as they got them
+│   │   ├── second_coder.md    the blind second coder (200 check reviews)
+│   │   └── blind_rerun.md     the blind fresh-session re-run of the analysis
+│   └── screenshots/        images of the app used on this page
 │
 ├── data/
 │   ├── README.md           every file and column, the cleaning rules, and the ontology (things, relations, rules)
