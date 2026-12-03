@@ -1,6 +1,6 @@
 # Reflection: working with an AI agent on a data analysis
 
-**What I did.** I tested whether LLM "synthetic passengers" can replace real ones: 3,000 Skytrax reviewers each got a digital twin (local `llama3.1:8b`) that knew the trip but not how it went. They can't: the twins pull every rating towards 6, too high and far too uniform, and rank airlines only moderately. Claude Code was my coding agent: I set the question and rejection rules up front, it wrote and ran the code, I checked its work by hand at six points.
+**What I did.** I tested whether LLM "synthetic passengers" can replace real ones: 3,000 Skytrax reviewers each got a digital twin (local `llama3.1:8b`) that knew the trip but not how it went. They can't: the twins pull every rating towards 6, too high and far too uniform, and rank airlines only moderately. Claude Code was my coding agent: I set the question, the rejection rules and the taxonomy (`taxonomy.json`, every allowed category, frozen before any model answered) up front; it wrote and ran the code, I checked its work by hand at six points.
 
 **What went wrong, and why.** I logged 19 agent mistakes in `mistakes.md`, in six types:
 - **Silent wrong results (6):** code ran and gave plausible but wrong output, e.g. places matched by name only, or valid answers that were mostly defaults. Most dangerous: nothing tells you to look.
@@ -13,7 +13,7 @@
 The pattern: the agent optimised what it could see (a finished run, valid output, a match rate), not what was true or what my time was worth. I caught all three cost mistakes; it caught none.
 
 **What helped.** The agent and I worked from the same written state in every session:
-- **A handover file**, updated each session (state, the professor's answers, who waits on whom, next steps) and read first by every new chat, so nothing was lost when a chat ended or was compacted. Deleted at hand-in, as the work is done.
+- **A handover file**, updated each session (state, who waits on whom, next steps) and read first by every new chat, so nothing was lost when a chat ended or was compacted. Deleted at hand-in, as the work is done.
 - **Skills** for procedures done the same way every time, loaded only when needed: `log-mistake`, `trace-number` (every number traced and recomputed), `design-hand-check` (hand tasks sized in minutes first), `long-model-run`, `fresh-rerun`. Most grew from a mistake via a rule in `AGENTS.md` (6 starter rules became 13).
 - **A to-do list** at the end: we decided together what was left and in which order, I approved each step, and deleted the list once all was done.
 - **An independent re-run:** a fresh session redid the analysis from the plan alone and found the one bug my checks missed, because they all re-used the same code.
