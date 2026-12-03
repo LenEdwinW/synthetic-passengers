@@ -893,8 +893,8 @@ def why_tab(m, pairs, air, band, placebo):
             "#008300")], cols=3)
     st.caption("Sources: Bisbee et al. (2024); Wang, Morgenstern & Dickerson (2025); Argyle et al. (2023), all from the "
                "course reading list. Atari et al. (2023), “Which humans?”, and Sharma et al. (2023) on sycophancy are "
-               "outside the list. Every number on this page is read from `results/09_compare/` and "
-               "`results/11_placebo/`.")
+               "outside the list. Every number on this page is read from `results/09_compare/`, "
+               "`results/11_placebo/` and `results/14_check_placebo/`.")
 
 
 def main():

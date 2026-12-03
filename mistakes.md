@@ -1,6 +1,6 @@
 # mistakes.md: where the agent went wrong
 
-*Renamed and moved on 2026-12-01: `writeup.md` → `analysis.md`, `src/run_overnight.sh` → `src/run_model_pipeline.sh`; `docs/` sorted into `definitions/`, `verification/` and `agent_briefs/` (with `src/prompts/second_coder.md`; `after_run_check.md` → `verification/model_run_check.md`, `fresh_rerun_brief.md` → `agent_briefs/blind_rerun.md`). Older entries keep the names of their time where they describe what happened then.*
+*Renamed and moved on 2026-12-01: `writeup.md` → `analysis.md`, `src/run_overnight.sh` → `src/run_model_pipeline.sh`; `docs/` sorted into `definitions/`, `verification/` and `agent_briefs/` (with `src/prompts/second_coder.md`; `after_run_check.md` → `verification/model_run_check.md`, `fresh_rerun_brief.md` → `agent_briefs/blind_rerun.md`). The working files `todo.md` (the hand-in to-do list, closed 2026-12-01) and `docs/handover.md` were removed at hand-in; both are in the git history. Older entries keep the names of their time where they describe what happened then.*
 
 Each entry: what happened, the cause, how it was caught, the fix, the lesson, and whether a new rule is needed. Since 2026-11-19 entries are written with the skill `log-mistake` (`.claude/skills/log-mistake/SKILL.md`), which fixes this format.
 
