@@ -1,29 +1,12 @@
 # plan.md: Synthetic passengers vs. real passengers
 
-> Status: **v0.4, lean scope** (2026-11-12). All open decisions were settled on 2026-11-18 (§13, §14).
-> Under AGENTS.md rule 4, any change to this file needs the user's approval first.
-> v0.4 narrows v0.3 to what the brief needs, so every part can be checked properly. What was cut, and why, is in §11 and §13.
-
----
-
-## 0. Professor feedback (2026-11-11) and how this plan responds
-
-| Feedback | Response |
-|---|---|
-| "Sounds like a plan." | Core design kept. |
-| Use an open-source model if possible; otherwise Claude Haiku is fine. | Local open-source model `llama3.1:8b` via Ollama (§5.4). |
-| "Be explicit on the technique." Q1: demographic variables from a joint distribution? | Yes: each persona is a **digital twin** of one real reviewer, so all its traits come **together** from the empirical joint distribution, never drawn one by one (§5.2). |
-| Q2: how will you derive behavioural variables? | Three pre-flight behaviours are extracted from the review text with a codebook, checked on 200 reviews by a blind second coder and the user (§5.3), and tested as an experiment (H5). |
-
----
-
 ## 1. Value proposition
 
 > We help **airlines and aviation product teams** decide **whether AI-generated "synthetic passengers" can be trusted to predict how real passengers rate a flight** by **testing synthetic twins of real Skytrax reviewers against what those reviewers actually said, and measuring where the synthetic answers are accurate and where they mislead.**
 
 **Why it matters.** Passenger surveys are slow and expensive, and impossible before a product launches. Vendors sell LLM "personas" as a cheap substitute. Before relying on them, an airline needs to know how biased they are, whether they get the spread of opinions right, whether they at least rank airlines correctly, and for which passenger segments they fail.
 
-**Brief alignment.** Idea 12, "Synthetic customers": *"Personas matching your real respondents answer the same survey; you compare their answers with the real ones."* Readings: set C (Argyle et al. 2023; Bisbee et al. 2024; Wang, Morgenstern & Dickerson 2025; Brand, Israeli & Ngwe).
+**Approach.** Synthetic customers: personas matching real respondents answer the same question, and their answers are compared with the real ones. Related work is listed under References at the end.
 
 ---
 
@@ -35,11 +18,11 @@
 
 ## 3. Theory and hypotheses
 
-LLMs learn an "average" voice. When they role-play a person, they tend to be **agreeable and positive**, give **typical, low-variance answers**, and reproduce **group stereotypes** better than the variation within groups. They do carry real knowledge about well-known airlines. Conditioning on richer individual backstories can improve the match with real people (Argyle et al. 2023).
+LLMs learn an "average" voice. When they role-play a person, they tend to be **agreeable and positive**, give **typical, low-variance answers**, and reproduce **group stereotypes** better than the variation within groups. They do carry real knowledge about well-known airlines. Conditioning on richer individual backstories can improve the match with real people (Argyle et al. 2023). In marketing, synthetic customers' answers can be off in level (Brand, Israeli & Ngwe 2023).
 
 | # | Hypothesis | Grounded in |
 |---|---|---|
-| H1 | Synthetic overall ratings are **higher** than real ones (positivity bias). | Sycophancy/positivity findings; Brand et al. |
+| H1 | Synthetic overall ratings are **higher** than real ones (positivity bias). | Sycophancy (Sharma et al. 2023); Brand, Israeli & Ngwe (2023) |
 | H2 | Synthetic ratings have a **smaller spread** (SD ratio < 1). | Bisbee et al. (2024) |
 | H3 | Real **segment gaps** are reproduced **in direction but compressed in size**. | Wang et al. (2025); Argyle et al. (2023) |
 | H4 | Synthetic passengers **rank airlines similarly** to real ones. | Argyle et al. (2023) |
@@ -74,12 +57,12 @@ Every column, its meaning, units and missing share are in `data/README.md`. The 
 ### 5.1 Unit and outcome
 Each sampled **real review = one real passenger**. Each gets a **synthetic twin** that answers the same question: **overall rating 1–10** and **recommended yes/no**, plus a one-sentence reason (used only to read examples, never scored). The comparison is **paired**: same passenger situation, one real and one synthetic answer.
 
-### 5.2 Personas: digital twins from the joint distribution (prof Q1)
+### 5.2 Personas: digital twins from the joint distribution
 - Each persona copies **all** observed traits of **one** real reviewer at once. This keeps the real combinations of traveller type, seat class, route and haul, and never creates impossible people (e.g. a family in first class on a 1-hour flight).
 - Demographics not in the data (age, gender, income) are **not invented**: they could not be validated.
 - **L2 (context) persona:** airline name + traveller type + seat type + route + haul + direct/connecting + month and year flown + aircraft (when known).
 
-### 5.3 Behavioural variables from the review text (prof Q2)
+### 5.3 Behavioural variables from the review text
 - **Three pre-flight traits**, defined in `docs/definitions/taxonomy.json` and `docs/definitions/codebook.md`:
   - `travel_party`: with children / with an elderly or reduced-mobility person / adults only / not mentioned
   - `loyalty_status`: member with status / member / not mentioned
@@ -98,7 +81,7 @@ Each sampled **real review = one real passenger**. Each gets a **synthetic twin*
 - **Leakage check.** Mentions can carry mood ("Gold member for 20 years, never again"). Regress the real rating on L2 attributes, then add the traits. If the traits add more than 0.10 R², the L3 result is reported with that caveat.
 
 ### 5.4 Model
-- **`llama3.1:8b`** via Ollama 0.40.16 (digest `46e0c10c039e`, Q4_K_M, Llama 3.1 Community Licence), on the user's M2 MacBook (16 GB). Nothing leaves the laptop.
+- **`llama3.1:8b`** via Ollama 0.40.16 (digest `46e0c10c039e`, Q4_K_M, Llama 3.1 Community Licence), on the user's M2 MacBook (16 GB); every persona and extraction call runs locally.
 - Persona answers: temperature **0.8** (confirmed 2026-11-18 after the pilot), a **fixed seed per call** derived from the review ID, and JSON output. Same seed + same prompt = same answer (checked 2026-11-12).
 - **Prompt:** a fixed template in `src/07_make_personas.py`. It contains persona and flight attributes only, **never a real rating or review text**. A script asserts this for every prompt.
 - **Logging and cache:** every call goes to `data/derived/model_calls.jsonl` (time, model + digest, parameters, seed, prompt, raw answer, parsed answer, review ID). A call already in the log is never sent again.
@@ -132,7 +115,7 @@ One overnight run (`src/run_model_pipeline.sh`, called `run_overnight.sh` until 
 
 ---
 
-## 7. Verification (20% of the grade)
+## 7. Verification
 
 1. **Cleaning check.** 30 random rows of `reviews_clean.csv` compared by hand with the raw file.
 2. **Haul check.** 30 random matched routes: the script's distance vs. a manual lookup (`results/02_add_haul/haul_check_sample.csv`).
@@ -140,7 +123,7 @@ One overnight run (`src/run_model_pipeline.sh`, called `run_overnight.sh` until 
 4. **Leak check.** An automated assertion that no prompt contains a rating or review text; 10 prompts read by hand; plus the leakage regression (§5.3).
 5. **Headline recomputed without the agent.** Mean paired difference and ρ recomputed in a spreadsheet from `results/09_compare/pairs.csv` (skill `trace-number`; record in `docs/verification/numbers_traced.md`).
 6. **Fresh-session re-run.** A new agent session re-runs the analysis from `plan.md` alone; the differences are explained (skill `fresh-rerun`).
-7. **Run twice (brief).** Once step by step, approving each step, and once by the agent alone; the choices the agent made without asking are listed.
+7. **Run twice.** Once step by step, approving each step, and once by the agent alone; the choices the agent made without asking are listed.
 
 Everything found goes into `mistakes.md` (skill `log-mistake`).
 
@@ -203,39 +186,23 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 - Haul is unknown for ~8% of reviews (ambiguous or unmatched place names).
 - Reviews per airline come in whole pages of 10, so they are not a random sample of each airline's reviews.
 
-**Cut from v0.3 to keep the project checkable (2026-11-12):** the minimal persona L1, the anonymised-airline condition and its memorisation hypothesis, the second model (Claude Haiku; the brief allows a fresh-session re-run instead), the sub-ratings, three of the six behaviours (`flying_frequency`, `fare_or_price_focus`, `itinerary`), alliance and region in the airline table, and the separate 1,000-review behaviour subsample.
-
 ---
-
-## 12. Timeline
-
-| When | Target |
-|---|---|
-| 5–18 Nov | Done: data, cleaning, haul, sample, frozen taxonomy and codebook, airline table, pilot, behaviour check of the 200 |
-| Night of 18–19 Nov | Overnight run: L2 personas, behaviour extraction, L3 personas, analysis (§5.5) |
-| 19–22 Nov | Read the results; run twice (brief); headline recomputed by hand; fresh-session re-run; hand checks 3–5 |
-| 23–30 Nov | `mistakes.md` complete; write-up; repo ready for the professor |
-| Beginning of Dec | Final hand-in |
-
-## 13. Open decisions
-
-None. Settled on 2026-11-18: verdict thresholds (§3), κ threshold (§5.3), temperature (§5.4), extraction method v4 (§5.3).
 
 ## 14. Decision log
 
 | Date | Decision | By |
 |---|---|---|
-| 2026-11-10 | Idea 12 (synthetic customers) with Skytrax airline data | User |
+| 2026-11-10 | Topic: synthetic customers, tested on Skytrax airline reviews | User |
 | 2026-11-10 | Dataset: Mendeley Skytrax (~64k reviews) | User |
 | 2026-11-10 | Sample: 30 airlines, ~3,000 reviews | User |
 | 2026-11-10 | Airline attributes: agent drafts, user verifies and places in `data/raw/` | User |
-| 2026-11-11 | Professor approves; asks for an explicit persona technique; prefers an open-source model, Haiku allowed | Professor |
+| 2026-11-11 | Design reviewed by the course instructor: make the persona technique explicit; prefer an open-source model | Instructor |
 | 2026-11-12 | Local open-source model; joint-distribution personas; behaviour extraction; persona-richness experiment | User |
 | 2026-11-12 | Dataset verified (CC BY 4.0, all key columns present); cleaning rules in `data/README.md` | User |
-| 2026-11-12 | Add `taxonomy.json` as the single source of categories (professor's in-class suggestion) | User |
+| 2026-11-12 | Add `taxonomy.json` as the single source of categories (instructor's suggestion) | User |
 | 2026-11-12 | Local model `llama3.1:8b` | User |
 | 2026-11-12 | Haul via OurAirports; stratified hand labels (100 random + 100 enriched); richness test on the trait subset | User |
-| 2026-11-12 | **v0.4 lean scope:** H1–H5 as above; L2 + L3 only; airline always named; no second model (fresh-session re-run instead); 3 behaviours, extracted for all 3,000; L3 only for the trait subset; airline table = business model only; calibration and UI optional. Reason: keep the project at the brief's size so every part can be checked | User |
+| 2026-11-12 | **v0.4 lean scope:** H1–H5 as above; L2 + L3 only; airline always named; 3 behaviours, extracted for all 3,000; L3 only for the trait subset; airline table = business model only; calibration and UI optional. Reason: keep the project small enough that every part can be checked | User |
 | 2026-11-12 | `docs/definitions/taxonomy.json` v1.0 and `docs/definitions/codebook.md` v1.0 frozen (before any model label and before sampling) | User |
 | 2026-11-12 | Airline business models checked: all 30 agent drafts accepted unchanged | User |
 | 2026-11-18 | Behaviour check changed: no full hand-labelling of 200 reviews (too long). Blind Claude second coder + the user codes all disagreements and 30 sampled agreements from short passages (§5.3, §7.3). Codebook §1–2 unchanged; §3 marked as superseded (mistakes.md M7) | User |
@@ -245,3 +212,13 @@ None. Settled on 2026-11-18: verdict thresholds (§3), κ threshold (§5.3), tem
 | 2026-11-18 | Temperature 0.8; κ ≥ 0.6 to keep a trait (fixed before the check was scored); verdict thresholds ρ 0.7 / MAE 0.5 / H4 ρ 0.5 confirmed before any full-run persona answer | User |
 | 2026-11-30 | §8 corrected: the airline business-model table was drafted by hand, not by `04_sample.py` (mistakes.md M16); no design change | User |
 | 2026-12-01 | Repo clean-up, no design change: `docs/` sorted into `definitions/` (taxonomy.json and codebook.md, moved unchanged, byte for byte; their text keeps the old paths, as frozen), `verification/` and `agent_briefs/`; `writeup.md` → `analysis.md`; `run_overnight.sh` → `run_model_pipeline.sh`; `reviews_clean.csv` committed; the pilot test folder of `09` removed | User |
+
+---
+
+## References
+
+- Argyle, L. P., Busby, E. C., Fulda, N., Gubler, J. R., Rytting, C., & Wingate, D. (2023). Out of one, many: Using language models to simulate human samples. *Political Analysis*, 31(3), 337–351.
+- Bisbee, J., Clinton, J. D., Dorff, C., Kenkel, B., & Larson, J. M. (2024). Synthetic replacements for human survey data? The perils of large language models. *Political Analysis*, 32(4), 401–416.
+- Brand, J., Israeli, A., & Ngwe, D. (2023). Using GPT for market research. Harvard Business School Working Paper 23-062.
+- Sharma, M., Tong, M., Korbak, T., et al. (2023). Towards understanding sycophancy in language models. arXiv:2310.13548.
+- Wang, A., Morgenstern, J., & Dickerson, J. P. (2025). Large language models that replace human participants can harmfully misportray and flatten identity groups. *Nature Machine Intelligence*, 7, 400–411.
