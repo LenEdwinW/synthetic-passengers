@@ -1,8 +1,28 @@
 # ✈️ Synthetic passengers vs. real passengers
 
-**Individual AI Project · 20595 Business Analytics · Bocconi University · 2026**
+> **Can an airline ask an LLM instead of its passengers?** Each of 3,000 real Skytrax reviewers gets a **digital twin**: a local LLM (`llama3.1:8b`) told the reviewer's own trip facts, then asked to rate that same flight. The twins' answers are tested against what the real passengers said, with hypotheses and rejection rules fixed before any model answered.
 
-> Can an airline ask an LLM instead of its passengers? Each of 3,000 real Skytrax reviewers gets a **digital twin**: a local LLM (`llama3.1:8b`) told the reviewer's own trip facts, then asked to rate that same flight. The twins' answers are compared with what the real passengers said, and an app lets anyone try a new product on the twins.
+**Python · pandas · cluster bootstrap · Ollama / Llama 3.1 · Streamlit + Altair · Claude Code as coding agent**
+
+---
+
+## 🎯 Key findings
+
+| | Result (95% CI, cluster bootstrap by airline) |
+|---|---|
+| 📈 **Too positive** | twins rate **+1.76** points higher on a 1–10 scale [+1.28, +2.18] |
+| 📉 **Far too uniform** | their spread is **42%** of the real one [39%, 45%]; they pull every rating towards 6 |
+| 🧩 **Segment gaps compressed** | the business- vs. economy-class gap shrinks to **41%** of its real size |
+| 🏷️ **Weak airline ranking** | Spearman ρ = **0.49** over 30 airlines; they rank brands, not experiences |
+| 🧑‍🤝‍🧑 **More persona detail didn't help** | adding a checked behaviour (frequent-flyer status) did not reduce the error |
+| 🧪 **Product tests are lopsided** | free Wi-Fi raises the rating by **+1.70**, a €20 bag fee barely lowers it, and a placebo changes nothing |
+
+**Bottom line:** synthetic customers are not a substitute for real ratings: not for predicting satisfaction levels, ranking against competitors or sizing segment differences. At most they can give a first read on the *direction* of a clear benefit or cost. Full write-up: [`analysis.md`](analysis.md); every number traces to a file in [`results/`](results/).
+
+<p align="center">
+  <img src="results/09_compare/fig_distribution.png" width="48%" alt="Real vs. synthetic rating distributions">
+  <img src="results/09_compare/fig_airline_means.png" width="48%" alt="Real vs. synthetic airline means">
+</p>
 
 ---
 
@@ -25,37 +45,24 @@ uv run streamlit run src/10_app.py
 
 **Needs:** 📊, 🔍 and ℹ️ work right after `uv sync`; 🧪 also needs [Ollama](https://ollama.com) with `llama3.1:8b` (30 twins take about 3–4 minutes). Code: [`src/10_app.py`](src/10_app.py).
 
-📊 **Where are the results?** In the app's Results tab, written up in [`analysis.md`](analysis.md) §1.5, and as tables and figures in [`results/`](results/) (one folder per script; the main ones in [`results/09_compare/`](results/09_compare/)).
-
 ---
 
-## 🗺️ Where to find each part of the hand-in
+## 🧭 What's in this repo
 
-### 🎓 By grading axis
-
-| Axis (weight) | What is marked | Where to find it |
-|---|---|---|
-| 📊 **Analysis** (50%) | the analysis fits the data and the question; the results are interpreted correctly | [`analysis.md`](analysis.md) §1 (question, theory, data, method, results, interpretation, limitations); [`plan.md`](plan.md) (hypotheses and the results that would reject them, fixed **before** any model answer); the code in [`src/`](src/) and every table and figure in [`results/`](results/) |
-| 💭 **Reflection** (30%) | what went wrong, why, and what it implies for relying on the agent next time | [`reflection.md`](reflection.md) (one page); [`mistakes.md`](mistakes.md) (the error analysis: every mistake, its type, who caught it, and how it became a rule or a skill) |
-| ✅ **Verification** (20%) | what was checked, how, and against what; evidence that the agent's output was tested, not accepted | [`analysis.md`](analysis.md) §3 (overview); the records in [`docs/verification/`](docs/verification/): the user's hand checks, every headline number traced, the analysis run twice and re-run blind, the check of the model run |
-
-### 📬 By the four items the hand-in asks for
-
-| Item | Where |
+| | Where |
 |---|---|
-| 1. 🤖 **Code of the agents** | [`src/`](src/) (the pipeline and the agents inside it), [`AGENTS.md`](AGENTS.md) and [`.claude/skills/`](.claude/skills/) (the coding agent's instructions and skills), [`docs/agent_briefs/`](docs/agent_briefs/) (the instructions given to the two Claude sub-agents); see [§ The agents](#-the-agents) |
-| 2. 📖 **README** | this page |
-| 3. 🐞 **Error analysis** | [`mistakes.md`](mistakes.md) |
-| 4. 💭 **Reflection** | [`reflection.md`](reflection.md) |
-
-Plus 🖥️ the **app**, [`src/10_app.py`](src/10_app.py) (see the top of this page).
+| 📐 **Pre-registered plan:** question, theory, hypotheses and the results that would reject them, fixed before any model answer | [`plan.md`](plan.md) |
+| 📊 **Analysis:** data, method, results, interpretation, limitations, and how it was verified | [`analysis.md`](analysis.md) |
+| ✅ **Verification:** hand checks, every headline number traced and recomputed, the analysis run twice and re-run blind by a fresh agent | [`docs/verification/`](docs/verification/) |
+| 🤖 **Working with an AI agent:** 19 logged agent mistakes, their types and how each became a rule or skill; a one-page reflection | [`mistakes.md`](mistakes.md), [`reflection.md`](reflection.md), [`AGENTS.md`](AGENTS.md) |
+| 🐍 **Code and outputs** | [`src/`](src/) (one script per step), [`results/`](results/) (one folder per script) |
 
 ---
 
 ## 🤖 The agents
 
 **1. The coding agent: Claude Code**, which wrote and ran this project with the user. What makes it behave the same way in every session:
-- 📜 [`AGENTS.md`](AGENTS.md): the single instruction file, loaded at the start of every session (`CLAUDE.md` only imports it). 13 rules: the brief's six starter rules, and rules 7–13, each added after a logged mistake.
+- 📜 [`AGENTS.md`](AGENTS.md): the single instruction file, loaded at the start of every session (`CLAUDE.md` only imports it). 13 rules: six starter rules, and rules 7–13, each added after a logged mistake.
 - 🧰 [`.claude/skills/`](.claude/skills/): five skills, loaded only when their task comes up (`log-mistake`, `trace-number`, `design-hand-check`, `long-model-run`, `fresh-rerun`). Each names at its top the mistake or requirement it grew from; the chain mistake → rule → skill is in [`mistakes.md`](mistakes.md). OpenCode reads `.claude/skills/` too.
 
 **2. The agents inside the code.** Each is a model with one job, fixed instructions and a fixed output format; every call is logged and cached by [`src/llm_log.py`](src/llm_log.py) (prompt, answer, model, digest, seed, temperature).
@@ -77,8 +84,8 @@ Plus 🖥️ the **app**, [`src/10_app.py`](src/10_app.py) (see the top of this 
 **Requirements:** macOS/Linux, [uv](https://docs.astral.sh/uv/) (it installs Python 3.14 and the exact package versions from `uv.lock`). [Ollama](https://ollama.com) only for the model steps.
 
 ```bash
-git clone https://github.com/LenEdwinW/business-analytics-analysis.git
-cd business-analytics-analysis
+git clone https://github.com/LenEdwinW/synthetic-passengers.git
+cd synthetic-passengers
 uv sync                                    # exact package versions from uv.lock
 ```
 
@@ -128,7 +135,7 @@ uv run streamlit run src/10_app.py         # see § The app at the top
 ## 📁 Every file
 
 ```
-my-analysis/
+synthetic-passengers/
 ├── README.md            📖 this page
 ├── plan.md              📐 question, hypotheses, rejection rules (fixed before any model answer), design, decision log
 ├── analysis.md          📊 the report: analysis (§1) and verification (§3); §2 points to the reflection
@@ -142,7 +149,7 @@ my-analysis/
 │   ├── definitions/        read by the scripts and the agents (frozen v1.0; since then only file-path pointers updated)
 │   │   ├── taxonomy.json      every category and its allowed codes
 │   │   └── codebook.md        labelling rules for the 3 behaviours (definition, examples, what not to code)
-│   ├── verification/       the evidence for the verification axis
+│   ├── verification/       the verification evidence
 │   │   ├── hand_checks.md     the user's six hand checks: what, against what, result
 │   │   ├── numbers_traced.md  every headline number: file, script, independent recomputation
 │   │   ├── run_twice.md       the analysis run twice (step by step, and by an agent alone) + choices made without asking

@@ -196,10 +196,10 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | 2026-11-10 | Dataset: Mendeley Skytrax (~64k reviews) | User |
 | 2026-11-10 | Sample: 30 airlines, ~3,000 reviews | User |
 | 2026-11-10 | Airline attributes: agent drafts, user verifies and places in `data/raw/` | User |
-| 2026-11-11 | Design reviewed by the course instructor: make the persona technique explicit; prefer an open-source model | Instructor |
+| 2026-11-11 | External design review: make the persona technique explicit; prefer an open-source model | Reviewer |
 | 2026-11-12 | Local open-source model; joint-distribution personas; behaviour extraction; persona-richness experiment | User |
 | 2026-11-12 | Dataset verified (CC BY 4.0, all key columns present); cleaning rules in `data/README.md` | User |
-| 2026-11-12 | Add `taxonomy.json` as the single source of categories (instructor's suggestion) | User |
+| 2026-11-12 | Add `taxonomy.json` as the single source of categories (reviewer's suggestion) | User |
 | 2026-11-12 | Local model `llama3.1:8b` | User |
 | 2026-11-12 | Haul via OurAirports; stratified hand labels (100 random + 100 enriched); richness test on the trait subset | User |
 | 2026-11-12 | **v0.4 lean scope:** H1–H5 as above; L2 + L3 only; airline always named; 3 behaviours, extracted for all 3,000; L3 only for the trait subset; airline table = business model only; calibration and UI optional. Reason: keep the project small enough that every part can be checked | User |
@@ -212,7 +212,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | 2026-11-18 | Temperature 0.8; κ ≥ 0.6 to keep a trait (fixed before the check was scored); verdict thresholds ρ 0.7 / MAE 0.5 / H4 ρ 0.5 confirmed before any full-run persona answer | User |
 | 2026-11-30 | §8 corrected: the airline business-model table was drafted by hand, not by `04_sample.py` (mistakes.md M16); no design change | User |
 | 2026-12-01 | Repo clean-up, no design change: `docs/` sorted into `definitions/` (taxonomy.json and codebook.md, moved unchanged, byte for byte; their text keeps the old paths, as frozen), `verification/` and `agent_briefs/`; `writeup.md` → `analysis.md`; `run_overnight.sh` → `run_model_pipeline.sh`; `reviews_clean.csv` committed; the pilot test folder of `09` removed | User |
-| 2026-12-03 | plan.md made readable for an outside reader (course references, instructor feedback, timeline and open decisions removed; sources checked, references added); the decision log renumbered §14 → §12, and the pointers to it updated in every file, including the frozen `taxonomy.json` and `codebook.md`, whose file paths were also brought up to date (text of the pointers only; no category, code or rule changed, and the extraction prompt, built from codebook §1–2 and the codes, is unchanged) | User |
+| 2026-12-03 | plan.md made readable for an outside reader (status notes, review feedback, timeline and open decisions removed; sources checked, references added); the decision log renumbered §14 → §12, and the pointers to it updated in every file, including the frozen `taxonomy.json` and `codebook.md`, whose file paths were also brought up to date (text of the pointers only; no category, code or rule changed, and the extraction prompt, built from codebook §1–2 and the codes, is unchanged) | User |
 
 ---
 

@@ -1,7 +1,7 @@
 [project]
-name = "my-analysis"
+name = "synthetic-passengers"
 version = "0.1.0"
-description = "Synthetic passengers vs. real Skytrax reviews (20595 Individual AI Project)"
+description = "Synthetic passengers vs. real Skytrax reviews: can LLM digital twins replace real customers?"
 readme = "README.md"
 authors = [
     { name = "LenEdwinW", email = "len.edwin.wollner@gmail.com" }

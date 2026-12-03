@@ -110,7 +110,7 @@ A tool like this is only worth something if the twins react to *what* the produc
 
 ## 2. Reflection
 
-Moved to its own files, as the hand-in asks: the **error analysis** is [`mistakes.md`](mistakes.md) (19 agent mistakes, their types, who caught each, and how each became a rule or skill) and the **one-page reflection** is [`reflection.md`](reflection.md).
+In their own files: the **error analysis** is [`mistakes.md`](mistakes.md) (19 agent mistakes, their types, who caught each, and how each became a rule or skill) and the **one-page reflection** is [`reflection.md`](reflection.md).
 
 ---
 

@@ -11,7 +11,7 @@ wheels/
 .env
 .venv/
 
-# Data: all of data/ is committed (data/derived/reviews_clean.csv, 60 MB, since 2026-12-01), so the professor can
+# Data: all of data/ is committed (data/derived/reviews_clean.csv, 60 MB, since 2026-12-01), so anyone can
 # rerun everything right after cloning.
 # Excel lock files
 ~$*

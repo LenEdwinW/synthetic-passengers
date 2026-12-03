@@ -1,6 +1,6 @@
 # mistakes.md: where the agent went wrong
 
-*Renamed and moved on 2026-12-01: `writeup.md` → `analysis.md`, `src/run_overnight.sh` → `src/run_model_pipeline.sh`; `docs/` sorted into `definitions/`, `verification/` and `agent_briefs/` (with `src/prompts/second_coder.md`; `after_run_check.md` → `verification/model_run_check.md`, `fresh_rerun_brief.md` → `agent_briefs/blind_rerun.md`). The working files `todo.md` (the hand-in to-do list, closed 2026-12-01) and `docs/handover.md` were removed at hand-in; both are in the git history. Older entries keep the names of their time where they describe what happened then.*
+*Renamed and moved on 2026-12-01: `writeup.md` → `analysis.md`, `src/run_overnight.sh` → `src/run_model_pipeline.sh`; `docs/` sorted into `definitions/`, `verification/` and `agent_briefs/` (with `src/prompts/second_coder.md`; `after_run_check.md` → `verification/model_run_check.md`, `fresh_rerun_brief.md` → `agent_briefs/blind_rerun.md`). The working files `todo.md` (the final to-do list, closed 2026-12-01) and `docs/handover.md` were removed at the end; both are in the git history. Older entries keep the names of their time where they describe what happened then.*
 
 Each entry: what happened, the cause, how it was caught, the fix, the lesson, and whether a new rule is needed. Since 2026-11-19 entries are written with the skill `log-mistake` (`.claude/skills/log-mistake/SKILL.md`), which fixes this format.
 
@@ -26,23 +26,23 @@ A mistake that could recur becomes a rule in `AGENTS.md`; where the fix is a pro
 
 ### The chain, skill by skill (2026-11-30)
 
-The pattern is **mistake → rule → skill**: a logged mistake shows what went wrong, a rule in `AGENTS.md` (loaded in every session) says what must hold from now on, and a skill (loaded only when its task comes up, lecture 12) turns the rule into steps that are done the same way every time. Each skill names its origin at the top of its `SKILL.md`.
+The pattern is **mistake → rule → skill**: a logged mistake shows what went wrong, a rule in `AGENTS.md` (loaded in every session) says what must hold from now on, and a skill (loaded only when its task comes up) turns the rule into steps that are done the same way every time. Each skill names its origin at the top of its `SKILL.md`.
 
 | Skill | Grew out of | Rule in between | Sharpened later by |
 |---|---|---|---|
 | `design-hand-check` | M7 (a 2–3 h hand task), M6 and M10 (CSVs broke in Excel) | 8, 9 | M11 → 13 (define the number from the code) |
 | `long-model-run` | M9 (overnight run killed, empty log), M2 (OneDrive) | 11 | M12 (duplicate keys), M15 → 8 (ask first, with the time) |
-| `log-mistake` | the brief's `mistakes.md`; format first done by hand in M1–M8 | — | error types A–F (lecture 12) |
-| `trace-number` | the brief's starter rule 3; `plan.md` §7.5 | 3 | M14 → 12 (CIs by independent code) |
-| `fresh-rerun` | the brief's fresh-session re-run; `plan.md` §7.6 | — | M14 → 12, found by its own first use |
-| `handover` (removed at hand-in, 2026-12-02, with `docs/handover.md`; both in the git history) | the user's wish to continue in a new chat (context lost on compaction) | — | M16 → 13 (facts from files) |
+| `log-mistake` | the project's error log, `mistakes.md`; format first done by hand in M1–M8 | — | error types A–F |
+| `trace-number` | starter rule 3; `plan.md` §7.5 | 3 | M14 → 12 (CIs by independent code) |
+| `fresh-rerun` | the project's fresh-session re-run; `plan.md` §7.6 | — | M14 → 12, found by its own first use |
+| `handover` (removed at the end, 2026-12-02, with `docs/handover.md`; both in the git history) | the user's wish to continue in a new chat (context lost on compaction) | — | M16 → 13 (facts from files) |
 
 So two skills grew directly out of mistakes, three out of requirements of the brief, and one out of a need of the user; but **every skill was changed by at least one later mistake**. And the loop also runs the other way: `fresh-rerun`, used for the first time, *found* a mistake (M14), which became rule 12, which changed `trace-number`.
 
 
 ## Error types (taxonomy, added 2026-11-30)
 
-Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say which kind happened most. One question per type: *what kind of failure was it?* Each mistake has exactly one type, its main one.
+Tag each mistake with a type, so the reflection can say which kind happened most. One question per type: *what kind of failure was it?* Each mistake has exactly one type, its main one.
 
 | Type | Definition | Example | Not this |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 | M10 | Task 3 CSV broke in Excel | D | user | a hand check that could neither confirm nor reject |
 | M11 | Wrong instruction "add the legs" | B | agent (read the code before re-explaining) | half the haul check would have "failed" wrongly |
 | M12 | The UI re-sent 20 logged calls | E | agent (browser check) | 1.5 min of laptop time; answers identical |
-| M13 | L3 described as elite status only | B | agent (prompt check before submission) | wrong method and reading in the write-up |
+| M13 | L3 described as elite status only | B | agent (final prompt check) | wrong method and reading in the write-up |
 | M14 | H5 bootstrap merged duplicated airlines | A | independent re-run (fresh session) | "the error grew" claimed on a too-narrow CI |
 | M15 | A 3-hour run started without asking | C | user | the user's laptop busy for hours without consent |
 | M16 | Plan said a script drafted the airline table | B | agent (run twice, git history) | a wrong account of where data came from; the data itself was checked |
@@ -122,9 +122,9 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 
 ## M4 (2026-11-12) Scope creep: the plan grew far beyond what the brief needs
 
-- **What happened.** Between the first draft and v0.3, the plan grew one step at a time. It went from idea 12's one sentence to 6 hypotheses, 3 persona levels × 2 airline conditions, 6 behaviours, a second hosted model, a calibration and forecast tool, a UI, and ~15,000 model calls.
-- **Cause.** I (Claude Code) proposed most of these additions, each with a sound reason, because I optimised for a "complete and rigorous" study rather than the size the task needed. I didn't weigh each addition against the brief: the analysis is graded on fit and correct interpretation, not on size, and every extra part is one more thing that must be checked by Monday.
-- **How it was caught.** The user. They had doubts that the project was too big for the course and asked me to re-read the brief against the plan. The comparison showed that only H1–H4 (and the behaviours the professor asked for) were needed.
+- **What happened.** Between the first draft and v0.3, the plan grew one step at a time. It went from a one-sentence idea to 6 hypotheses, 3 persona levels × 2 airline conditions, 6 behaviours, a second hosted model, a calibration and forecast tool, a UI, and ~15,000 model calls.
+- **Cause.** I (Claude Code) proposed most of these additions, each with a sound reason, because I optimised for a "complete and rigorous" study rather than the size the task needed. I didn't weigh each addition against the project's goal: the analysis is judged on fit and correct interpretation, not on size, and every extra part is one more thing that must be checked by Monday.
+- **How it was caught.** The user. They had doubts that the project was too big for the time available and asked me to re-read the project specification against the plan. The comparison showed that only H1–H4 (and the behaviours the design reviewer asked for) were needed.
 - **Fix.** Plan v0.4, the lean scope:
   - H1–H5, with L2 vs. L3 only and the airline always named
   - no second model (a fresh-session re-run instead, which the brief allows)
@@ -134,8 +134,8 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
   - ~6,500 calls instead of ~15,000
 
   The project files were also tidied: `docs/`, one `results/` subfolder per script, the placeholder package removed, and a file map in `README.md`.
-- **Lesson.** An agent tends to add scope that is defensible one step at a time. Each addition should be checked against what is graded and against the deadline, not only against "is it rigorous?".
-- **New rule?** Proposed for the user: *"Before adding a hypothesis, condition, model or tool to plan.md, say what it costs (calls, hours, checks) and which grading axis it serves; add it only with the user's OK."* Adopted 2026-11-19, together with M7's rule, as `AGENTS.md` rule 8.
+- **Lesson.** An agent tends to add scope that is defensible one step at a time. Each addition should be checked against what the project needs and against the deadline, not only against "is it rigorous?".
+- **New rule?** Proposed for the user: *"Before adding a hypothesis, condition, model or tool to plan.md, say what it costs (calls, hours, checks) and which part of the project it serves; add it only with the user's OK."* Adopted 2026-11-19, together with M7's rule, as `AGENTS.md` rule 8.
 
 ## M5 (2026-11-12) Behaviour extraction: the first prompt made the model fill in defaults
 
@@ -163,7 +163,7 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 ## M7 (2026-11-18) Hand-label task designed without weighing the user's time
 
 - **What happened.** I (Claude Code) planned the verification of the behaviour labels as the user labelling 200 full reviews: about 31,000 words, which I estimated at 2–3 h in `docs/verification/hand_checks.md`. When the user opened the file for the first time, they found it far too long to do carefully.
-- **Cause.** I took the brief's "200 items you labelled yourself" as fixed and designed for rigour, without asking whether the effort fitted the user's time, or whether the model's own design (every found code comes with a verbatim quote) allowed a cheaper check. Same pattern as M4: defensible one step at a time, not weighed against the cost.
+- **Cause.** I took the specification's "200 items you labelled yourself" as fixed and designed for rigour, without asking whether the effort fitted the user's time, or whether the model's own design (every found code comes with a verbatim quote) allowed a cheaper check. Same pattern as M4: defensible one step at a time, not weighed against the cost.
 - **How it was caught.** The user, when opening `handlabel_200.xlsx`.
 - **Fix.** A blind Claude second coder labels the 200 reviews. The user codes, blind and from short passages, every disagreement and 30 sampled agreements (`06_check_behaviour.py --build`, plan.md §5.3, §12). Estimated user time: 30–45 min. Cost: the truth now rests partly on agreement between two models; the checked agreements measure how often that fails.
 - **Lesson.** A verification task is only useful if the human will actually do it carefully. State the human time of every hand check up front and look for the smallest check that still tests the output.
@@ -219,7 +219,7 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 
 - **What happened.** In `writeup.md` draft 1.1 (2026-11-20), I (Claude Code) described L3 as L2 + "You hold (elite) status in a frequent-flyer programme" for "the 82 reviews that mention a status", and read H5 as "telling the twin it holds elite status raised its rating". The logged prompts show two different sentences: 54 twins got "You hold elite status in a frequent-flyer programme." (`member_with_status`) and 28 got "You are a member of a frequent-flyer programme." (`member`). The counts were in `results/05_extract_behaviour/summary.csv` all along. H5's numbers are unaffected (they pool both groups, as the plan defines), but the text described a different treatment from the one tested, and "H5 tests one sentence" in the limitations was wrong.
 - **Cause.** I wrote the method from the trait's name (`loyalty_status`) and the more striking code, not from the prompts that were actually sent. The trait has two non-default codes, and I collapsed them into one in the text.
-- **How it was caught.** By me, in the prompt check before submission (todo step 4): I compared every L3 prompt with its L2 prompt and counted the added sentences. A side check on the logged answers (not a result, not in the write-up) shows the rating rose in both groups (elite +0.54, member +0.18 on average), so the direction of the reading holds.
+- **How it was caught.** By me, in the final prompt check (todo step 4): I compared every L3 prompt with its L2 prompt and counted the added sentences. A side check on the logged answers (not a result, not in the write-up) shows the rating rose in both groups (elite +0.54, member +0.18 on average), so the direction of the reading holds.
 - **Fix.** `writeup.md` §1.4, §1.6 point 4 and §1.8 now name both sentences with their counts (54 / 28, from `results/05_extract_behaviour/summary.csv`) and say they are pooled in H5. Checked by re-reading the three passages against the logged prompts.
 - **Lesson.** Describe a treatment from what was sent to the model, not from the variable's name. A method section is a claim about the code and the logs, and needs the same check as a number.
 - **New rule?** No: covered by AGENTS.md rule 3 and the lesson of M11 ("read the line that computes it before describing it"). This is the second case of the agent describing what seemed natural instead of what the code did (M11, M13); if it happens a third time, propose a rule.
@@ -237,7 +237,7 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 
 - **What happened.** The user asked me (Claude Code) to "start now to do anything else which does not depend on the hand checks". I built `05_extract_behaviour.py`, tested it, and then started the **full** extraction of all 3,000 reviews in the background (`caffeinate -i uv run python src/05_extract_behaviour.py`), a run I estimated at ~3 hours that kept the laptop awake and busy. I said so only afterwards ("The extraction is running (~3 h)"), in the same message in which I wrote that the new extraction method "needs your OK" and that "the full run needs your OK". When the user then said "let's do the long run things later", I reported the run as "still running … about 4 hours left" instead of stopping it; the user had to say "Stop it for now". By then 182 extraction calls (method v4) were logged, between 14:37 and 15:02 (`data/derived/model_calls.jsonl`). Nothing was lost or wrong: the calls are cached, and the method was approved unchanged on 2026-11-18. The harm was to the user's control over their laptop and over a decision the plan reserved for them.
 - **Cause.** I read "anything that doesn't depend on the hand checks" as permission for everything technically independent, including a long model run. I weighed dependencies between tasks, not their cost to the user (time, a busy laptop), and treated the plan's "full run needs the user's OK" as something to report rather than to ask before.
-- **How it was caught.** By the user, who said to do long runs later and then to stop the running extraction. Found again on 2026-11-30 from the user's own list of learnings ("the agent just started hour-long tasks without properly stating it") and the old chat ("Individual AI Project brief review").
+- **How it was caught.** By the user, who said to do long runs later and then to stop the running extraction. Found again on 2026-11-30 from the user's own list of learnings ("the agent just started hour-long tasks without properly stating it") and the old chat.
 - **Fix.** The run was stopped (`TaskStop`) and resumed from the cache in the approved overnight run of 2026-11-19. Since then: "Don't start long model runs unless the user asks" in `AGENTS.md` (Working with this user), rule 8 (state the cost before adding anything), rule 11 and the skill `long-model-run` (pre-flight checks, start it outside the agent's app). The run twice of 2026-11-30 asked before each step.
 - **Lesson.** "Go ahead with what you can" is not consent to anything expensive. Before an action that takes long, keeps the user's machine busy, or uses a decision the plan reserves for the user, state the cost and wait for a yes.
 - **New rule?** No: covered by `AGENTS.md` rule 8 and the line "Don't start long model runs unless the user asks" (both added after this case, before it was logged).
