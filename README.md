@@ -137,7 +137,7 @@ my-analysis/
 ├── .claude/skills/      🧰 five skills, one SKILL.md each
 │
 ├── docs/                ✍️ written by hand (with the agent)
-│   ├── definitions/        read by the scripts and the agents (frozen v1.0, moved here unchanged on 1 Dec)
+│   ├── definitions/        read by the scripts and the agents (frozen v1.0; since then only file-path pointers updated)
 │   │   ├── taxonomy.json      every category and its allowed codes
 │   │   └── codebook.md        labelling rules for the 3 behaviours (definition, examples, what not to code)
 │   ├── verification/       the evidence for the verification axis
