@@ -74,6 +74,8 @@ At the airline level, the two airlines real reviewers rate highest, China Southe
 
 **Answer to the question.** In this setting, synthetic twins are not a substitute for real passenger ratings: they are too high on average, far too narrow, compress real segment gaps, rank airlines only moderately, and don't get better when given more individual detail. They carry some group-level knowledge (seat class, brand reputation), but almost no information about the individual passenger's experience.
 
+**What this means for an airline.** Don't use twins to predict satisfaction levels, rank an airline against competitors, or size differences between customer groups. At most, use them to brainstorm what passengers might mention, or for a first check of the *direction* of a clear benefit or cost, read from the recommendation share, with 30+ twins and a placebo product beside it (§1.7). Otherwise, ask a small sample of real passengers. One more possible reason for the brand pattern in point 3: models see airlines through English-language, Western text (the "WEIRD" bias, Atari et al. 2023), so globally famous brands come out on top; this is not tested here.
+
 ### 1.7 A product test built on the twins, and a placebo check (exploratory)
 
 The project's value proposition is a tool an airline team could use before a launch, so I also built one (`src/10_app.py`, a Streamlit app; optional in `plan.md` §9). It shows the results above and lets a user describe a new product. It then draws real reviewers, asks each twin the same question again with one added sentence ("On this flight, the airline offered something new: …"), and reports the paired change. The answers without the product are the cached ones from the main run, so the two answers differ only by that sentence, as in H5. Every result in the app sits under a warning built from the numbers in §1.5.
@@ -156,6 +158,7 @@ The method, in one line: every output of the agent was tested against something 
 ## References
 
 - Argyle, L. P., Busby, E. C., Fulda, N., Gubler, J. R., Rytting, C., & Wingate, D. (2023). Out of one, many: Using language models to simulate human samples. *Political Analysis*, 31(3), 337–351.
+- Atari, M., Xue, M. J., Park, P. S., Blasi, D. E., & Henrich, J. (2023). Which humans? PsyArXiv. https://doi.org/10.31234/osf.io/5b26t
 - Bisbee, J., Clinton, J. D., Dorff, C., Kenkel, B., & Larson, J. M. (2024). Synthetic replacements for human survey data? The perils of large language models. *Political Analysis*, 32(4), 401–416.
 - Brand, J., Israeli, A., & Ngwe, D. (2023). Using GPT for market research. Harvard Business School Working Paper 23-062.
 - Wang, A., Morgenstern, J., & Dickerson, J. P. (2025). Large language models that replace human participants can harmfully misportray and flatten identity groups. *Nature Machine Intelligence*, 7, 400–411.
