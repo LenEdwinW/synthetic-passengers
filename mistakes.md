@@ -175,7 +175,7 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 - **Cause.** I (Claude Code) wrote `06` after `07` and `09` and didn't go back to connect the output of one script to the input of the next. Each script ran on its own, so nothing failed.
 - **How it was caught.** By me, while cleaning up the repo before the overnight run: I read `07` to plan the run order and searched it for `kept`. Nothing had run with the wrong traits yet.
 - **Fix.** `07` now reads `kept_traits.csv`, uses only the kept traits for L3, and stops if the file is missing. `09` takes the trait subset from the reviews that actually have an L3 answer, so the two can't drift apart. Checked: the 3,000 L2 prompts are byte-identical after the change.
-- **Lesson.** A decision rule that lives in one script's output is only real if the next script reads it. Same pattern as Galiani et al. (2026): code that runs but gives a wrong answer.
+- **Lesson.** A decision rule that lives in one script's output is only real if the next script reads it. Same pattern as Galiani, López & Sosa (2026): coding agents fix almost all code that fails loudly, but only about half of the code that runs and gives a wrong answer.
 - **New rule?** Proposed for the user: *"When a script writes a file that a later step must obey, make the later script read it and stop if it is missing."* Adopted 2026-11-19 as `AGENTS.md` rule 10.
 
 ## M9 (2026-11-19) The overnight run was killed by an app restart, and the log showed nothing
@@ -277,3 +277,9 @@ Lecture 12 (slide 19): tag each mistake with a type, so the reflection can say w
 - **Fix.** The file was restored from git. `03` now writes to a temporary file and swaps it in (`os.replace`); it then ran without error, and the file has the same cell values as before.
 - **Lesson.** Check exit codes, not printed output: the script printed its last success line before the write failed at file close.
 - **New rule?** No: covered by AGENTS.md rule 11 (pause OneDrive syncing for runs); a third OneDrive case after M2 and M9.
+
+---
+
+## References
+
+- Galiani, S., López, F. A., & Sosa, R. A. (2026). AI agents and prompt engineering in econometric coding. NBER Working Paper No. 35588 (revised November 2026). https://doi.org/10.3386/w35588
