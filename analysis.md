@@ -1,6 +1,6 @@
 # Synthetic passengers vs. real passengers: analysis and verification
 
-*Individual AI Project, 20595 Business Analytics (Bocconi), December 2026. Draft 2, 2026-11-30, written with Claude Code from the project files; to be read and edited by the author before hand-in. Every number names its source file and the script that made it; all of them are listed in `docs/verification/numbers_traced.md`. The error analysis is [`mistakes.md`](mistakes.md), the one-page reflection [`reflection.md`](reflection.md).*
+*Every number names its source file and the script that made it; all of them are listed in `docs/verification/numbers_traced.md`. The error analysis is [`mistakes.md`](mistakes.md), the one-page reflection [`reflection.md`](reflection.md).*
 
 ---
 
@@ -8,7 +8,7 @@
 
 ### 1.1 Question
 
-Vendors sell LLM "personas" as a cheap substitute for passenger surveys. Before an airline relies on them, it needs to know whether they answer like real passengers. I asked: **how closely do synthetic passengers, built as digital twins of real Skytrax reviewers, reproduce those reviewers' overall ratings of their flights, in level, spread, segment differences and airline ranking? And does adding pre-flight behaviours taken from the review text make them more accurate?** (brief idea 12; `plan.md` §1–2).
+Vendors sell LLM "personas" as a cheap substitute for passenger surveys. Before an airline relies on them, it needs to know whether they answer like real passengers. I asked: **how closely do synthetic passengers, built as digital twins of real Skytrax reviewers, reproduce those reviewers' overall ratings of their flights, in level, spread, segment differences and airline ranking? And does adding pre-flight behaviours taken from the review text make them more accurate?** (`plan.md` §1–2).
 
 ### 1.2 Theory and hypotheses
 
