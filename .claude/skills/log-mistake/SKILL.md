@@ -5,9 +5,9 @@ description: Writes an entry in mistakes.md when an agent (including you) got so
 
 # log-mistake
 
-**Where it comes from.** The brief's requirement to keep `mistakes.md`. The format was first done by hand in M1–M8; the skill fixed it on 2026-11-19. Sharpened by the error types of 2026-11-30 (lecture 12, slide 19).
+**Where it comes from.** The project's requirement to keep an error log, `mistakes.md`. The format was first done by hand in M1–M8; the skill fixed it on 2026-11-19. Sharpened by the error types of 2026-11-30 (a taxonomy of agent failures).
 
-`mistakes.md` is graded (reflection, 30%): *what went wrong, why, and what that implies for relying on the agent next time*. An honest entry about your own error is worth more than a clean record.
+`mistakes.md` is the project's error analysis: *what went wrong, why, and what that implies for relying on the agent next time*. An honest entry about your own error is worth more than a clean record.
 
 ## Steps
 

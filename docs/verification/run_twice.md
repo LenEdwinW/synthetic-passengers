@@ -1,9 +1,9 @@
-# run_twice.md: the main analysis run twice (brief, session of 12 Nov)
+# run_twice.md: the main analysis run twice
 
-The brief asks for the main analysis "run twice: once step by step, approving each step (a workflow), and once by the agent on its own (an agent)", plus "a list of the choices the agent made without asking you".
+The project asks for the main analysis "run twice: once step by step, approving each step (a workflow), and once by the agent on its own (an agent)", plus "a list of the choices the agent made without asking you".
 
 - **Run A, workflow** (this file, 2026-11-30): the pipeline `01` → `09` re-run one script at a time in the Claude Code session, each step proposed by the agent and started only after the user's OK. Every model call comes from the cache (`data/derived/model_calls.jsonl`), so no new model call is sent. After each step, `src/check_identical.py` compares every output with the first run: `results/` against the last commit, `data/derived/` against a copy taken before the re-run (it is not in git).
-- **Run B, agent** (see the section below once done): a fresh Claude Code session with no memory of this one gets only `plan.md`, the data description and the stored model answers, writes and runs its own analysis without asking, and lists every choice it made. The same session is the brief's fresh-session re-run (`plan.md` §7.6).
+- **Run B, agent** (see the section below once done): a fresh Claude Code session with no memory of this one gets only `plan.md`, the data description and the stored model answers, writes and runs its own analysis without asking, and lists every choice it made. The same session is the fresh-session re-run (`plan.md` §7.6).
 
 ## Run A: step by step, with approval
 
@@ -27,9 +27,9 @@ Before the re-run, the helper compared the first run with itself: 0 files not id
 - `plan.md` §8 says `04_sample.py` drafts the airline business-model table. No script ever wrote `airline_business_model_draft.csv`: the agent wrote it directly on 2026-11-12 from its own knowledge, the user checked all 30 rows and saved them in `data/raw/` (hand check Task 2). The data is checked; the description of where it came from is wrong. To decide in todo step 8 whether this is M14.
 - `06 --build` writes `check_sheet.xlsx`, which the user then fills and saves under `data/raw/`; it rebuilt identical to the sheet the user labelled (same 109 items, same passages).
 
-## Choices the agent made without asking (brief: "a list of the choices the agent made without asking you")
+## Choices the agent made without asking
 
-Drafted by the agent on 2026-11-30 from the scripts, by comparing them with `plan.md` (§3, §5, §6, §10). Choices `plan.md` fixes, or that the user approved (§12), are not listed. **To be checked by the user.**
+Drafted by the agent on 2026-11-30 from the scripts, by comparing them with `plan.md` (§3, §5, §6, §10). Choices `plan.md` fixes, or that the user approved (§12), are not listed. Checked by the user on 2026-12-03.
 
 | # | Choice | Where | Effect, if any |
 |---|---|---|---|

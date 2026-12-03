@@ -751,7 +751,7 @@ def about_tab(m):
     st.subheader("Can AI “synthetic passengers” stand in for real ones?")
     st.markdown("<div class='banner'>Vendors sell AI personas as a cheap substitute for passenger surveys. This study "
                 "tests that claim on real data: 3,000 real airline reviewers each get an AI twin, and the twins' "
-                "ratings are compared with the real ones. Course 20595 Business Analytics, Bocconi.</div>",
+                "ratings are compared with the real ones.</div>",
                 unsafe_allow_html=True)
     cards([("🗂️", "The data",
             "<ul><li>64,740 Skytrax airline reviews (2015–2025), cleaned to 64,540.</li>"
@@ -891,9 +891,8 @@ def why_tab(m, pairs, air, band, placebo):
             "<ul><li>ask a small sample of real passengers</li><li>if twins are used at all, first compare them with "
             "real ratings, as this study does, before trusting them (a correction was not tested here)</li></ul>",
             "#008300")], cols=3)
-    st.caption("Sources: Bisbee et al. (2024); Wang, Morgenstern & Dickerson (2025); Argyle et al. (2023), all from the "
-               "course reading list. Atari et al. (2023), “Which humans?”, and Sharma et al. (2023) on sycophancy are "
-               "outside the list. Every number on this page is read from `results/09_compare/`, "
+    st.caption("Sources: Bisbee et al. (2024); Wang, Morgenstern & Dickerson (2025); Argyle et al. (2023), Atari et al. (2023), "
+               "“Which humans?”; Sharma et al. (2023) on sycophancy. Every number on this page is read from `results/09_compare/`, "
                "`results/11_placebo/` and `results/14_check_placebo/`.")
 
 

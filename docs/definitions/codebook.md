@@ -1,13 +1,13 @@
 # codebook.md: how to label pre-flight behaviours in a review
 
-**Version 1.0, FROZEN on 2026-11-12** together with `docs/taxonomy.json`, before any model label was seen (plan.md §5.3). Sections 1 and 2 (the rules) have not changed since. Sections 3 and 4 were rewritten on 2026-11-18, when the checking procedure changed (plan.md §12). Every change is logged in plan.md §12 with the reason.
+**Version 1.0, FROZEN on 2026-11-12** together with `docs/definitions/taxonomy.json`, before any model label was seen (plan.md §5.3). Sections 1 and 2 (the rules) have not changed since. Sections 3 and 4 were rewritten on 2026-11-18, when the checking procedure changed (plan.md §12). Every change is logged in plan.md §12 with the reason.
 
-This codebook covers the **3 extracted behaviours** in `docs/taxonomy.json`. Sections 1 and 2 are used three ways, word for word:
+This codebook covers the **3 extracted behaviours** in `docs/definitions/taxonomy.json`. Sections 1 and 2 are used three ways, word for word:
 1. the **instructions in the extraction prompt** of the local model (`05_extract_behaviour.py` copies them at run time),
-2. the instructions of the blind **Claude second coder** (`src/prompts/second_coder.md`), and
-3. the rules **you** follow when you settle the check items (`docs/hand_checks.md` Task 1).
+2. the instructions of the blind **Claude second coder** (`docs/agent_briefs/second_coder.md`), and
+3. the rules **you** follow when you settle the check items (`docs/verification/hand_checks.md` Task 1).
 
-The codes are copied from `docs/taxonomy.json`. If the two ever disagree, the taxonomy wins and this file is corrected.
+The codes are copied from `docs/definitions/taxonomy.json`. If the two ever disagree, the taxonomy wins and this file is corrected.
 
 ---
 
@@ -74,7 +74,7 @@ The codes are copied from `docs/taxonomy.json`. If the two ever disagree, the ta
 ## 3. Checking procedure (the 200 check reviews)
 
 1. `src/04_sample.py` draws the **200 check reviews**: 100 random reviews from the sample and 100 "enriched" reviews that contain a trigger word from the taxonomy (`handlabel_200_key.csv` says which half). A trigger word is **not** a label: most hits don't count (G1, G3).
-2. Two coders label all 200 independently, each following sections 1 and 2: the local model (`05_extract_behaviour.py --handlabel`) and a blind Claude second coder (`src/prompts/second_coder.md`), which never sees the model's labels.
+2. Two coders label all 200 independently, each following sections 1 and 2: the local model (`05_extract_behaviour.py --handlabel`) and a blind Claude second coder (`docs/agent_briefs/second_coder.md`), which never sees the model's labels.
 3. `06_check_behaviour.py --build` writes the blind check sheet: every (review, trait) where the coders disagree, plus 5 agreements on a found trait and 5 agreements on `not_mentioned` (in reviews with a trigger word) per trait, mixed together. You see a short passage and the question, never who said what.
 4. You pick a code for every item, using only the taxonomy codes (`not_mentioned` when the passage doesn't state it), open the full review when needed, and save the sheet as `data/raw/check_sheet_done.xlsx`.
 

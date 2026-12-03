@@ -1,6 +1,6 @@
 # hand_checks.md: what the user checks by hand, and what they found
 
-This is the evidence for the verification part of the grade (20%): *what you checked, how, and against what*. Fill in the "Result" lines as you go. If something is wrong, write it down here **and** tell the agent, so it goes into `mistakes.md`.
+The evidence of the user's own checks: *what was checked, how, and against what*, with the result of each. Anything found wrong went into `mistakes.md`.
 
 Open the CSV and xlsx files in Excel. The data files are in `data/derived/` and `data/raw/`.
 

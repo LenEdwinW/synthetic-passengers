@@ -1,4 +1,4 @@
-"""03_describe.py: first data report on the cleaned reviews (brief, session 1).
+"""03_describe.py: first data report on the cleaned reviews.
 
 Input   data/derived/reviews_clean.csv   (01_clean_reviews.py)
         data/derived/route_haul.csv      (02_add_haul.py)
@@ -201,7 +201,7 @@ With ~3,000 sampled reviews, at most about **{int(round(any_hit.mean() * 3000, -
 
 Mean ratings range from **{top['mean_rating'].min():.2f}** to **{top['mean_rating'].max():.2f}**. A wide range makes the ranking test (H4) meaningful.
 
-## 7. Three claims for the hand check (brief, session 1)
+## 7. Three claims for the hand check
 
 Check these yourself in Excel in `data/derived/task3_check.xlsx` (all rows of `reviews_clean.csv`, only the columns needed; the CSV itself breaks in Excel because of its review text, M10). "Eligible" means: `seat_type` and `type_of_traveller` not empty and `has_text` = TRUE (all rows already have a rating). Filter those first, then:
 1. The share of eligible reviews with overall rating 1 is {pct((r == 1).mean())}.

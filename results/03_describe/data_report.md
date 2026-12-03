@@ -102,7 +102,7 @@ With ~3,000 sampled reviews, at most about **540** would have a trigger word. Th
 
 Mean ratings range from **2.28** to **7.99**. A wide range makes the ranking test (H4) meaningful.
 
-## 7. Three claims for the hand check (brief, session 1)
+## 7. Three claims for the hand check
 
 Check these yourself in Excel in `data/derived/task3_check.xlsx` (all rows of `reviews_clean.csv`, only the columns needed; the CSV itself breaks in Excel because of its review text, M10). "Eligible" means: `seat_type` and `type_of_traveller` not empty and `has_text` = TRUE (all rows already have a rating). Filter those first, then:
 1. The share of eligible reviews with overall rating 1 is 38.0%.

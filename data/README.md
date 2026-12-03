@@ -6,7 +6,7 @@ Every count below comes from `results/01_clean_reviews/` (written by `src/01_cle
 
 ## 0. The ontology: what the data describes, how it connects, and which rules always hold
 
-Lecture 12: a data description becomes an ontology once it names the things, their relations and the rules, and "every rule is a check you can run". Column details follow in §1–8.
+A data description becomes an ontology once it names the things, their relations and the rules, and "every rule is a check you can run". Column details follow in §1–8.
 
 **Things** (with their key)
 - **Real passenger** = one review (`raw_row`): ratings, recommendation, text. One review is one passenger on one trip.
